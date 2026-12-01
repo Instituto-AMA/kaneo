@@ -1,7 +1,7 @@
 import { client } from "@kaneo/libs";
 
 import { HttpError } from "@/lib/http-error";
-import type { Milestone } from "@/types/milestone";
+import type { Milestone, MilestoneCheckpointInput } from "@/types/milestone";
 
 export type UpdateMilestoneRequest = {
   id: string;
@@ -9,6 +9,7 @@ export type UpdateMilestoneRequest = {
   description?: string | null;
   startDate?: string | null;
   targetDate?: string | null;
+  checkpoints?: MilestoneCheckpointInput[];
 };
 
 async function updateMilestone({
@@ -17,10 +18,11 @@ async function updateMilestone({
   description,
   startDate,
   targetDate,
+  checkpoints,
 }: UpdateMilestoneRequest) {
   const response = await client.milestone[":id"].$put({
     param: { id },
-    json: { name, description, startDate, targetDate },
+    json: { name, description, startDate, targetDate, checkpoints },
   });
 
   if (!response.ok) {

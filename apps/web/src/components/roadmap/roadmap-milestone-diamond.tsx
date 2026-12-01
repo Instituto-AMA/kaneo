@@ -3,22 +3,26 @@ import { milestoneState } from "@/components/timeline/milestone-state";
 import { cn } from "@/lib/cn";
 import { formatDateMedium } from "@/lib/format";
 import type { MilestoneWithProgress } from "@/types/milestone";
+import { ROADMAP_LANE_HEIGHT, ROADMAP_LANES_TOP } from "./roadmap-row-layout";
 
 type RoadmapMilestoneDiamondProps = {
   milestone: MilestoneWithProgress;
   date: Date;
   x: number;
-  /** Room for the name under the diamond; null leaves it to the tooltip. */
-  labelWidth: number | null;
+  /** Lane under the project bar; close milestones take separate lanes. */
+  lane: number;
+  /** Width kept for the name to the right of the diamond. */
+  labelWidth: number;
 };
 
-/** Vertical centre of the project bar (top-7 + half of h-5): the diamonds sit on it. */
-const BAR_CENTER_Y = 38;
+/** Bottom of the project bar (top-7 + h-5): the marks hang from it. */
+const BAR_BOTTOM_Y = 48;
 
 export function RoadmapMilestoneDiamond({
   milestone,
   date,
   x,
+  lane,
   labelWidth,
 }: RoadmapMilestoneDiamondProps) {
   const { t } = useTranslation();
@@ -26,34 +30,41 @@ export function RoadmapMilestoneDiamond({
   const title = `${milestone.name} · ${t("tasks:milestones.due", {
     date: formatDateMedium(date),
   })}`;
+  const centerY =
+    ROADMAP_LANES_TOP + lane * ROADMAP_LANE_HEIGHT + ROADMAP_LANE_HEIGHT / 2;
 
   return (
-    // The zero-size box is the anchor: the diamond sits on the date, on the
-    // project bar, and the name hangs under it.
-    <div
-      className="absolute z-10 h-0 w-0"
-      style={{ left: x, top: BAR_CENTER_Y }}
-    >
+    <>
+      {/* A hairline from the project bar down to the diamond ties each lane
+          back to its date on the bar. */}
       <span
-        role="img"
-        aria-label={title}
-        title={title}
-        className={cn(
-          "absolute size-2.5 -translate-x-1/2 -translate-y-1/2 rotate-45 rounded-[1px] border",
-          state === "completed" && "border-emerald-500 bg-emerald-500",
-          state === "overdue" && "border-red-500 bg-red-500/20",
-          state === "open" && "border-muted-foreground bg-background",
-        )}
+        aria-hidden="true"
+        className="pointer-events-none absolute w-px bg-border"
+        style={{ left: x, top: BAR_BOTTOM_Y, height: centerY - BAR_BOTTOM_Y }}
       />
-      {labelWidth !== null ? (
+      {/* The zero-size box is the anchor: the diamond sits on the date and the
+          name runs to its right. */}
+      <div className="absolute z-10 h-0 w-0" style={{ left: x, top: centerY }}>
+        <span
+          role="img"
+          aria-label={title}
+          title={title}
+          className={cn(
+            "absolute size-2.5 -translate-x-1/2 -translate-y-1/2 rotate-45 rounded-[1px] border",
+            state === "completed" && "border-emerald-500 bg-emerald-500",
+            state === "overdue" && "border-red-500 bg-red-500/20",
+            state === "open" && "border-muted-foreground bg-background",
+          )}
+        />
         <span
           aria-hidden="true"
-          className="absolute top-3 -left-1.5 truncate text-[10px] leading-3 text-muted-foreground"
+          title={title}
+          className="absolute left-2.5 -translate-y-1/2 truncate whitespace-nowrap text-[10px] leading-3 text-muted-foreground"
           style={{ maxWidth: labelWidth }}
         >
           {milestone.name}
         </span>
-      ) : null}
-    </div>
+      </div>
+    </>
   );
 }

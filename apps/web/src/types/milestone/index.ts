@@ -1,7 +1,24 @@
 export type MilestoneProgress = {
+  /** Tasks in the milestone, leaving out canceled ones. */
   total: number;
   completed: number;
   planned: number;
+  /** Tasks in a canceled final column; not part of total. */
+  canceled: number;
+};
+
+/** A named date inside a milestone; it may fall outside its range. */
+export type MilestoneCheckpoint = {
+  id: string;
+  name: string;
+  date: string;
+};
+
+/** A checkpoint as sent to the API: a new one has no id yet. */
+export type MilestoneCheckpointInput = {
+  id?: string;
+  name: string;
+  date: string;
 };
 
 export type Milestone = {
@@ -11,6 +28,7 @@ export type Milestone = {
   description: string | null;
   startDate: string | null;
   targetDate: string | null;
+  checkpoints: MilestoneCheckpoint[];
   position: number;
   createdAt: string;
   updatedAt: string;

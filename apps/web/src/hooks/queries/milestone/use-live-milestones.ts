@@ -3,7 +3,7 @@ import { boardMilestoneProgress } from "@/components/milestones/board-milestone-
 import useGetMilestones from "@/hooks/queries/milestone/use-get-milestones";
 import { useGetTasks } from "@/hooks/queries/task/use-get-tasks";
 
-const EMPTY = { total: 0, completed: 0, planned: 0 };
+const EMPTY = { total: 0, completed: 0, planned: 0, canceled: 0 };
 
 /**
  * The project's milestones with progress taken from the live board once it

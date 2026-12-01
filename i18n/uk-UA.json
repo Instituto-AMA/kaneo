@@ -4170,7 +4170,24 @@
 			"zoomYear": "Year",
 			"dragHint": "Left and right arrows move it by a day, Shift by a week. Enter saves, Escape cancels.",
 			"barEnd": "Target date of {{name}}",
-			"barStart": "Start date of {{name}}"
+			"barStart": "Start date of {{name}}",
+			"addCheckpoint": "Add checkpoint",
+			"canceledCount_few": "{{count}} canceled",
+			"canceledCount_many": "{{count}} canceled",
+			"canceledCount_one": "{{count}} canceled",
+			"canceledCount_other": "{{count}} canceled",
+			"checkpointDate": "Checkpoint {{number}} date",
+			"checkpointIncomplete": "Give every checkpoint a name and a date, or remove it.",
+			"checkpointName": "Checkpoint {{number}} name",
+			"checkpointNamePlaceholder": "e.g. Migration starts",
+			"checkpoints": "Checkpoints",
+			"checkpointsHint": "Named dates inside the milestone, such as a migration start or a cutover. They may fall before the start or after the target date.",
+			"checkpointTitle": "{{name}} · {{date}}",
+			"collapseTasks": "Hide the dated tasks of {{name}}",
+			"expandTasks": "Show the dated tasks of {{name}}",
+			"noScheduledTasks": "No tasks with dates",
+			"removeCheckpoint": "Remove checkpoint {{number}}",
+			"timelineHint": "Drag the empty area to move · double-click a milestone to see its tasks"
 		}
 	},
 	"invitations": {
@@ -4349,7 +4366,12 @@
 			"openProject": "Open {{name}} milestones",
 			"pageTitle": "Roadmap",
 			"progress": "{{completed}}/{{total}}",
-			"title": "Roadmap"
+			"title": "Roadmap",
+			"collapseTasks": "Hide the dated tasks of {{name}}",
+			"expandTasks": "Show the dated tasks of {{name}}",
+			"loadingTasks": "Loading tasks…",
+			"tasksLoadError": "Couldn't load this project's tasks.",
+			"timelineHint": "Drag the empty area to move · double-click a project to see its tasks"
 		}
 	},
 	"team": {

@@ -1,6 +1,14 @@
 import { format } from "date-fns";
 import { type FormEvent, useEffect, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
+import {
+  type CheckpointDraft,
+  checkpointDrafts,
+  checkpointInputs,
+  checkpointsChanged,
+  isIncompleteDraft,
+} from "@/components/milestones/checkpoint-drafts";
+import { MilestoneCheckpointsField } from "@/components/milestones/milestone-checkpoints-field";
 import { MilestoneDateField } from "@/components/milestones/milestone-date-field";
 import { errorMessage } from "@/components/project/error-message";
 import { parseDate } from "@/components/timeline/parse-date";
@@ -47,6 +55,8 @@ export function MilestoneFormDialog({
   const [startDate, setStartDate] = useState<Date | null>(null);
   const [targetDate, setTargetDate] = useState<Date | null>(null);
   const [invalidDates, setInvalidDates] = useState(false);
+  const [checkpoints, setCheckpoints] = useState<CheckpointDraft[]>([]);
+  const [showCheckpointErrors, setShowCheckpointErrors] = useState(false);
 
   const { mutateAsync: createMilestone, isPending: creating } =
     useCreateMilestone();
@@ -61,6 +71,8 @@ export function MilestoneFormDialog({
     setStartDate(parseDate(milestone?.startDate));
     setTargetDate(parseDate(milestone?.targetDate));
     setInvalidDates(false);
+    setCheckpoints(checkpointDrafts(milestone?.checkpoints));
+    setShowCheckpointErrors(false);
   }, [open, milestone]);
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
@@ -76,6 +88,12 @@ export function MilestoneFormDialog({
     }
     setInvalidDates(false);
 
+    if (checkpoints.some(isIncompleteDraft)) {
+      setShowCheckpointErrors(true);
+      return;
+    }
+    const nextCheckpoints = checkpointInputs(checkpoints);
+
     const startDateIso = startDate ? startDate.toISOString() : null;
     const targetDateIso = targetDate ? targetDate.toISOString() : null;
 
@@ -86,6 +104,7 @@ export function MilestoneFormDialog({
           description?: string | null;
           startDate?: string | null;
           targetDate?: string | null;
+          checkpoints?: typeof nextCheckpoints;
         } = {};
 
         if (trimmedName !== milestone.name) patch.name = trimmedName;
@@ -114,6 +133,10 @@ export function MilestoneFormDialog({
               format(currentTarget, "yyyy-MM-dd"));
         if (targetChanged) patch.targetDate = targetDateIso;
 
+        if (checkpointsChanged(milestone.checkpoints, nextCheckpoints)) {
+          patch.checkpoints = nextCheckpoints;
+        }
+
         await updateMilestone({
           id: milestone.id,
           projectId,
@@ -127,6 +150,7 @@ export function MilestoneFormDialog({
           description: description.trim() || null,
           startDate: startDateIso,
           targetDate: targetDateIso,
+          checkpoints: nextCheckpoints,
         });
         toast.success(t("tasks:milestones.created"));
       }
@@ -138,7 +162,7 @@ export function MilestoneFormDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogPopup className="sm:max-w-120">
+      <DialogPopup className="sm:max-w-140">
         <form className="contents" noValidate onSubmit={submit}>
           <DialogHeader>
             <DialogTitle>
@@ -201,6 +225,11 @@ export function MilestoneFormDialog({
                 {t("tasks:milestones.invalidDates")}
               </p>
             ) : null}
+            <MilestoneCheckpointsField
+              value={checkpoints}
+              onChange={setCheckpoints}
+              showErrors={showCheckpointErrors}
+            />
           </DialogPanel>
           <DialogFooter>
             <Button

@@ -16575,6 +16575,63 @@
 						"plannedCount_other": {
 							"type": "string"
 						},
+						"checkpoints": {
+							"type": "string"
+						},
+						"checkpointsHint": {
+							"type": "string"
+						},
+						"checkpointName": {
+							"type": "string"
+						},
+						"checkpointNamePlaceholder": {
+							"type": "string"
+						},
+						"checkpointDate": {
+							"type": "string"
+						},
+						"removeCheckpoint": {
+							"type": "string"
+						},
+						"checkpointIncomplete": {
+							"type": "string"
+						},
+						"addCheckpoint": {
+							"type": "string"
+						},
+						"checkpointTitle": {
+							"type": "string"
+						},
+						"noScheduledTasks": {
+							"type": "string"
+						},
+						"expandTasks": {
+							"type": "string"
+						},
+						"collapseTasks": {
+							"type": "string"
+						},
+						"timelineHint": {
+							"type": "string"
+						},
+						"canceledCount_one": {
+							"type": "string"
+						},
+						"canceledCount_zero": {
+							"type": "string"
+						},
+						"canceledCount_two": {
+							"type": "string"
+						},
+						"canceledCount_few": {
+							"type": "string"
+						},
+						"canceledCount_many": {
+							"type": "string"
+						},
+						"canceledCount_other": {
+							"type": "string"
+						},
 						"noTasks": {
 							"type": "string"
 						},
@@ -16732,6 +16789,19 @@
 						"noMilestone",
 						"noMilestoneSection",
 						"progress",
+						"checkpoints",
+						"checkpointsHint",
+						"checkpointName",
+						"checkpointNamePlaceholder",
+						"checkpointDate",
+						"removeCheckpoint",
+						"checkpointIncomplete",
+						"addCheckpoint",
+						"checkpointTitle",
+						"noScheduledTasks",
+						"expandTasks",
+						"collapseTasks",
+						"timelineHint",
 						"noTasks",
 						"overdue",
 						"modeList",
@@ -17493,6 +17563,21 @@
 						"noMilestonesHint": {
 							"type": "string"
 						},
+						"expandTasks": {
+							"type": "string"
+						},
+						"collapseTasks": {
+							"type": "string"
+						},
+						"loadingTasks": {
+							"type": "string"
+						},
+						"tasksLoadError": {
+							"type": "string"
+						},
+						"timelineHint": {
+							"type": "string"
+						},
 						"loadError": {
 							"type": "string"
 						},
@@ -17509,6 +17594,11 @@
 						"empty",
 						"noMilestones",
 						"noMilestonesHint",
+						"expandTasks",
+						"collapseTasks",
+						"loadingTasks",
+						"tasksLoadError",
+						"timelineHint",
 						"loadError",
 						"progress",
 						"openProject"

@@ -1,15 +1,13 @@
 import { useTranslation } from "react-i18next";
 import { barGeometry } from "@/components/timeline/bar-geometry";
 import { parseDate } from "@/components/timeline/parse-date";
-import {
-  dateToX,
-  PIXELS_PER_DAY,
-  type TimelineRange,
-  type TimelineZoom,
+import type {
+  TimelineRange,
+  TimelineZoom,
 } from "@/components/timeline/timeline-scale";
-import type { MilestoneWithProgress, RoadmapProject } from "@/types/milestone";
-import { milestoneLabelWidths } from "./milestone-label-widths";
+import type { RoadmapProject } from "@/types/milestone";
 import { RoadmapMilestoneDiamond } from "./roadmap-milestone-diamond";
+import type { RoadmapRowLayout } from "./roadmap-row-layout";
 
 /** A short bar still shows a readable project name above it. */
 const NAME_MIN_WIDTH = 160;
@@ -18,12 +16,14 @@ type RoadmapProjectRowProps = {
   project: RoadmapProject;
   range: TimelineRange;
   zoom: TimelineZoom;
+  layout: RoadmapRowLayout;
 };
 
 export function RoadmapProjectRow({
   project,
   range,
   zoom,
+  layout,
 }: RoadmapProjectRowProps) {
   const { t } = useTranslation();
   const geometry = barGeometry(
@@ -32,20 +32,6 @@ export function RoadmapProjectRow({
     range,
     zoom,
   );
-  const milestones = project.milestones
-    .map((milestone) => ({
-      milestone,
-      date: parseDate(milestone.targetDate) ?? parseDate(milestone.startDate),
-    }))
-    .filter(
-      (entry): entry is { milestone: MilestoneWithProgress; date: Date } =>
-        entry.date !== null,
-    )
-    .map((entry) => ({
-      ...entry,
-      x: dateToX(entry.date, range, zoom) + PIXELS_PER_DAY[zoom] / 2,
-    }));
-  const labelWidths = milestoneLabelWidths(milestones.map(({ x }) => x));
   const { total, completed } = project.progress;
   const done = total > 0 ? completed / total : 0;
   const nameX = geometry
@@ -55,7 +41,10 @@ export function RoadmapProjectRow({
     : 0;
 
   return (
-    <div className="relative h-16 border-border border-b">
+    <div
+      className="relative border-border border-b"
+      style={{ height: layout.height }}
+    >
       {geometry ? (
         <span
           className="absolute top-1.5 block truncate text-xs font-medium"
@@ -81,14 +70,15 @@ export function RoadmapProjectRow({
           />
         </span>
       ) : null}
-      {milestones.length ? (
-        milestones.map(({ milestone, date, x }, index) => (
+      {layout.milestones.length ? (
+        layout.milestones.map(({ milestone, date, x, lane, labelWidth }) => (
           <RoadmapMilestoneDiamond
             key={milestone.id}
             milestone={milestone}
             date={date}
             x={x}
-            labelWidth={labelWidths[index] ?? null}
+            lane={lane}
+            labelWidth={labelWidth}
           />
         ))
       ) : (

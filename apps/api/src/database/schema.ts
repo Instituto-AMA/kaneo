@@ -18,6 +18,7 @@ import type { AuditWebhookPayload } from "../admin/webhooks/audit-webhook-payloa
 import type { GitHubImportState } from "../github-integration/import-state";
 import type { ImportRunProject } from "../import/import-run-project";
 import type { TaskRecurrence } from "../task/recurrence/schema";
+import type { MilestoneCheckpoint } from "../milestone/checkpoint";
 import type { TangledOutcome } from "../plugins/tangled/outcome-types";
 
 // Timestamp columns without a time zone hold UTC (Drizzle reads and writes
@@ -700,6 +701,10 @@ export const milestoneTable = pgTable(
     description: text("description"),
     startDate: timestamp("start_date", { mode: "date" }),
     targetDate: timestamp("target_date", { mode: "date" }),
+    checkpoints: jsonb("checkpoints")
+      .$type<MilestoneCheckpoint[]>()
+      .notNull()
+      .default(sql`'[]'::jsonb`),
     position: integer("position").notNull().default(0),
     createdAt: timestamp("created_at", { mode: "date" })
       .default(utcNow)

@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import updateMilestone from "@/fetchers/milestone/update-milestone";
+import type { MilestoneCheckpointInput } from "@/types/milestone";
 
 export type UpdateMilestoneVariables = {
   id: string;
@@ -8,6 +9,7 @@ export type UpdateMilestoneVariables = {
   description?: string | null;
   startDate?: string | null;
   targetDate?: string | null;
+  checkpoints?: MilestoneCheckpointInput[];
 };
 
 function useUpdateMilestone() {
@@ -21,6 +23,7 @@ function useUpdateMilestone() {
         description: variables.description,
         startDate: variables.startDate,
         targetDate: variables.targetDate,
+        checkpoints: variables.checkpoints,
       }),
     // Returning the refetch makes callers resolve once the list shows the
     // saved dates, so a dragged timeline bar does not flicker back.

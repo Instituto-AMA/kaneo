@@ -40,6 +40,7 @@ export default async function getWorkspaceRoadmap(
       description: milestoneTable.description,
       startDate: milestoneTable.startDate,
       targetDate: milestoneTable.targetDate,
+      checkpoints: milestoneTable.checkpoints,
       position: milestoneTable.position,
       createdAt: milestoneTable.createdAt,
       updatedAt: milestoneTable.updatedAt,

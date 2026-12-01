@@ -12,6 +12,8 @@ import {
 } from "@/components/timeline/timeline-scale";
 import { TimelineTodayLine } from "@/components/timeline/timeline-today-line";
 import { TimelineZoomSelect } from "@/components/timeline/timeline-zoom-select";
+import { useDragToPan } from "@/components/timeline/use-drag-to-pan";
+import { useGrowingRange } from "@/components/timeline/use-growing-range";
 import { useScrollToToday } from "@/components/timeline/use-scroll-to-today";
 import { Button } from "@/components/ui/button";
 import {
@@ -23,20 +25,21 @@ import {
 } from "@/components/ui/empty";
 import { Skeleton } from "@/components/ui/skeleton";
 import useGetRoadmap from "@/hooks/queries/milestone/use-get-roadmap";
-import { RoadmapProjectLabel } from "./roadmap-project-label";
-import { RoadmapProjectRow } from "./roadmap-project-row";
-
-const ROW_HEIGHT = 64;
+import { ROADMAP_LABEL_WIDTH } from "./roadmap-label-width";
+import { RoadmapProjectGroup } from "./roadmap-project-group";
 
 type RoadmapViewProps = {
   workspaceId: string;
+  onOpenTask: (projectId: string, taskId: string) => void;
 };
 
-export function RoadmapView({ workspaceId }: RoadmapViewProps) {
+export function RoadmapView({ workspaceId, onOpenTask }: RoadmapViewProps) {
   const { t } = useTranslation();
   const { data: projects, isLoading, isError } = useGetRoadmap(workspaceId);
   const [zoom, setZoom] = useState<TimelineZoom>("quarter");
+  const [expanded, setExpanded] = useState<ReadonlySet<string>>(new Set());
   const scrollRef = useRef<HTMLDivElement>(null);
+  const hasRows = Boolean(projects?.length);
 
   const dates = useMemo(() => {
     const parsed: Date[] = [];
@@ -55,13 +58,23 @@ export function RoadmapView({ workspaceId }: RoadmapViewProps) {
     return parsed;
   }, [projects]);
 
-  const range = useMemo<TimelineRange>(
+  const baseRange = useMemo<TimelineRange>(
     // Projects without a date still need a range to be laid out on.
     () => buildTimelineRange(dates.length ? dates : [new Date()], zoom),
     [dates, zoom],
   );
+  const range = useGrowingRange(scrollRef, baseRange, zoom, hasRows);
   const width = timelineWidth(range, zoom);
   const scrollToToday = useScrollToToday(scrollRef, range, zoom);
+  useDragToPan(scrollRef, hasRows);
+
+  const toggle = (projectId: string) =>
+    setExpanded((current) => {
+      const next = new Set(current);
+      if (next.has(projectId)) next.delete(projectId);
+      else next.add(projectId);
+      return next;
+    });
 
   if (isLoading) {
     return (
@@ -108,44 +121,49 @@ export function RoadmapView({ workspaceId }: RoadmapViewProps) {
     <div className="flex h-full min-h-0 flex-col">
       <div className="flex h-10 shrink-0 items-center gap-2 border-b px-3">
         <TimelineZoomSelect value={zoom} onChange={setZoom} />
-        <Button variant="outline" size="sm" onClick={scrollToToday}>
+        <Button variant="outline" size="sm" onClick={() => scrollToToday()}>
           {t("tasks:milestones.today")}
         </Button>
+        <span className="ml-auto hidden text-muted-foreground text-xs md:inline">
+          {t("workspace:roadmap.timelineHint")}
+        </span>
       </div>
-      <div ref={scrollRef} className="min-h-0 flex-1 overflow-auto">
-        {/* One grid, so the left column and the track share every row height. */}
-        <div
-          className="grid min-w-max"
-          style={{ gridTemplateColumns: "16rem max-content" }}
-        >
-          <div className="sticky left-0 z-30 flex items-center gap-2 border-border border-b border-r bg-background px-3 text-muted-foreground text-xs font-medium">
-            {t("workspace:roadmap.title")}
+      <div
+        ref={scrollRef}
+        className="min-h-0 flex-1 cursor-grab overflow-auto data-[panning]:cursor-grabbing"
+      >
+        <div style={{ width: ROADMAP_LABEL_WIDTH + width }}>
+          <div className="sticky top-0 z-30 flex bg-background">
+            <div
+              className="sticky left-0 z-40 flex shrink-0 cursor-default items-center gap-2 border-border border-r border-b bg-background px-3 text-muted-foreground text-xs font-medium"
+              style={{ width: ROADMAP_LABEL_WIDTH }}
+            >
+              {t("workspace:roadmap.title")}
+            </div>
+            <div className="relative" style={{ width }}>
+              <TimelineHeader range={range} zoom={zoom} width={width} />
+            </div>
           </div>
-          <div className="relative" style={{ width }}>
-            <TimelineHeader range={range} zoom={zoom} width={width} />
-          </div>
-          <div className="sticky left-0 z-20 flex flex-col border-border border-r bg-background">
+          <div className="relative">
+            {/* Month lines and today run behind every row, expanded or not. */}
+            <div
+              className="pointer-events-none absolute inset-y-0"
+              style={{ left: ROADMAP_LABEL_WIDTH, width }}
+            >
+              <TimelineGrid range={range} zoom={zoom} />
+              <TimelineTodayLine range={range} zoom={zoom} />
+            </div>
             {projects.map((project) => (
-              <RoadmapProjectLabel
+              <RoadmapProjectGroup
                 key={project.id}
                 project={project}
                 workspaceId={workspaceId}
-              />
-            ))}
-          </div>
-          <div className="relative" style={{ width }}>
-            <TimelineGrid range={range} zoom={zoom} />
-            <TimelineTodayLine
-              range={range}
-              zoom={zoom}
-              height={projects.length * ROW_HEIGHT}
-            />
-            {projects.map((project) => (
-              <RoadmapProjectRow
-                key={project.id}
-                project={project}
                 range={range}
                 zoom={zoom}
+                width={width}
+                expanded={expanded.has(project.id)}
+                onToggle={() => toggle(project.id)}
+                onOpenTask={onOpenTask}
               />
             ))}
           </div>

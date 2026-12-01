@@ -16,6 +16,8 @@ type MilestoneDateFieldProps = {
   label: string;
   value: Date | null;
   onChange: (date: Date | null) => void;
+  /** Names the button when no visible <Label> points at it. */
+  ariaLabel?: string;
 };
 
 export function MilestoneDateField({
@@ -23,15 +25,20 @@ export function MilestoneDateField({
   label,
   value,
   onChange,
+  ariaLabel,
 }: MilestoneDateFieldProps) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
+  const display = value
+    ? format(value, "yyyy-MM-dd")
+    : t("tasks:milestones.noDate");
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <Button
           id={id}
+          aria-label={ariaLabel ? `${ariaLabel}: ${display}` : undefined}
           type="button"
           variant="outline"
           size="sm"
@@ -41,7 +48,7 @@ export function MilestoneDateField({
           )}
         >
           <CalendarIcon aria-hidden="true" />
-          {value ? format(value, "yyyy-MM-dd") : t("tasks:milestones.noDate")}
+          {display}
         </Button>
       </PopoverTrigger>
       <PopoverContent align="start" className="w-65 p-0">

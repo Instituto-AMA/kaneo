@@ -3,6 +3,7 @@ import { HTTPException } from "hono/http-exception";
 import db from "../../database";
 import { milestoneTable } from "../../database/schema";
 import { publishEvent } from "../../events";
+import { parseCheckpoints } from "./parse-checkpoints";
 import {
   assertMilestoneRange,
   parseMilestoneDate,
@@ -15,6 +16,7 @@ async function updateMilestone(
     description?: string | null;
     startDate?: string | null;
     targetDate?: string | null;
+    checkpoints?: { id?: string; name: string; date: string }[];
   },
 ) {
   const existing = await db.query.milestoneTable.findFirst({
@@ -43,6 +45,9 @@ async function updateMilestone(
       ...(body.description !== undefined && { description: body.description }),
       ...(parsedStartDate !== undefined && { startDate: parsedStartDate }),
       ...(parsedTargetDate !== undefined && { targetDate: parsedTargetDate }),
+      ...(body.checkpoints !== undefined && {
+        checkpoints: parseCheckpoints(body.checkpoints),
+      }),
     })
     .where(eq(milestoneTable.id, id))
     .returning();

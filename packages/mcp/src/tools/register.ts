@@ -34,6 +34,15 @@ const optionalNonEmptyString = nonEmptyString.optional();
 const nullableOptionalNonEmptyString = nonEmptyString.nullable().optional();
 const isoDateTimeSchema = z.string().datetime({ offset: true });
 const optionalIsoDateTimeSchema = isoDateTimeSchema.optional();
+const milestoneCheckpointsSchema = z
+  .array(
+    z.object({
+      id: z.string().optional(),
+      name: nonEmptyString,
+      date: isoDateTimeSchema,
+    }),
+  )
+  .max(30);
 const nullableOptionalIsoDateTimeSchema = isoDateTimeSchema
   .nullable()
   .optional();
@@ -1005,7 +1014,7 @@ export function registerTools(
     {
       ...readOnly,
       description:
-        "List a project's milestones in order, with task progress (total, completed, planned).",
+        "List a project's milestones in order, with task progress (total, completed, planned, canceled; canceled tasks are not in total).",
       inputSchema: z.object({ projectId: nonEmptyString }),
     },
     async (args) =>
@@ -1020,13 +1029,14 @@ export function registerTools(
     "create_milestone",
     {
       description:
-        "Create a milestone in a project. Dates are ISO 8601; the start can't be after the target.",
+        "Create a milestone in a project. Dates are ISO 8601; the start can't be after the target. Checkpoints are named dates inside it and may fall outside its range.",
       inputSchema: z.object({
         projectId: nonEmptyString,
         name: nonEmptyString,
         description: z.string().optional(),
         startDate: optionalIsoDateTimeSchema,
         targetDate: optionalIsoDateTimeSchema,
+        checkpoints: milestoneCheckpointsSchema.optional(),
       }),
     },
     async ({ projectId, ...fields }) =>
@@ -1042,13 +1052,14 @@ export function registerTools(
     "update_milestone",
     {
       description:
-        "Update a milestone. Only the fields sent change; null clears a date or the description.",
+        "Update a milestone. Only the fields sent change; null clears a date or the description. checkpoints replaces the whole list: send the existing ones (with their id) to keep them.",
       inputSchema: z.object({
         milestoneId: nonEmptyString,
         name: optionalNonEmptyString,
         description: z.string().nullable().optional(),
         startDate: nullableOptionalIsoDateTimeSchema,
         targetDate: nullableOptionalIsoDateTimeSchema,
+        checkpoints: milestoneCheckpointsSchema.optional(),
       }),
     },
     async ({ milestoneId, ...fields }) =>

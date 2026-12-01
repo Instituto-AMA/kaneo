@@ -3,6 +3,7 @@ import { HTTPException } from "hono/http-exception";
 import db from "../../database";
 import { milestoneTable } from "../../database/schema";
 import { publishEvent } from "../../events";
+import { parseCheckpoints } from "./parse-checkpoints";
 import {
   assertMilestoneRange,
   parseMilestoneDate,
@@ -15,6 +16,7 @@ async function createMilestone(
     description?: string | null;
     startDate?: string | null;
     targetDate?: string | null;
+    checkpoints?: { id?: string; name: string; date: string }[];
   },
 ) {
   const startDate = parseMilestoneDate(body.startDate) ?? null;
@@ -35,6 +37,7 @@ async function createMilestone(
       description: body.description ?? null,
       startDate,
       targetDate,
+      checkpoints: parseCheckpoints(body.checkpoints ?? []),
       position: (maxPositionResult?.maxPosition ?? 0) + 1,
     })
     .returning();

@@ -8,6 +8,18 @@ export const milestoneSchema = z
     description: z.string().nullable(),
     startDate: nullableResponseTimestamp,
     targetDate: nullableResponseTimestamp,
+    checkpoints: z
+      .array(
+        z.object({
+          id: z.string(),
+          name: z.string(),
+          date: z.string().openapi({ description: "ISO 8601 date-time." }),
+        }),
+      )
+      .openapi({
+        description:
+          "Named dates inside the milestone, earliest first. They may fall outside the start and target dates.",
+      }),
     position: z.number(),
     createdAt: responseTimestamp,
     updatedAt: responseTimestamp,
@@ -16,12 +28,19 @@ export const milestoneSchema = z
 
 export const milestoneProgressSchema = z
   .object({
-    total: z.number().int().nonnegative(),
+    total: z.number().int().nonnegative().openapi({
+      description: "Tasks in the milestone, leaving out canceled ones.",
+    }),
     completed: z.number().int().nonnegative().openapi({
-      description: "Tasks in a final column, or with status done or archived.",
+      description:
+        "Tasks in a final column, or with status done or archived. Canceled tasks are not counted.",
     }),
     planned: z.number().int().nonnegative().openapi({
       description: "Tasks still in the backlog (status planned).",
+    }),
+    canceled: z.number().int().nonnegative().openapi({
+      description:
+        "Tasks in a final column named as canceled, such as Canceled or Duplicate. They are not part of total.",
     }),
   })
   .openapi("MilestoneProgress");

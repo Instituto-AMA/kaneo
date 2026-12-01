@@ -8,7 +8,7 @@ type MilestoneProgressBarProps = {
 
 export function MilestoneProgressBar({ progress }: MilestoneProgressBarProps) {
   const { t } = useTranslation();
-  const { total, completed, planned } = progress;
+  const { total, completed, planned, canceled } = progress;
   const percentage = total > 0 ? (completed / total) * 100 : 0;
 
   return (
@@ -21,6 +21,11 @@ export function MilestoneProgressBar({ progress }: MilestoneProgressBarProps) {
         {planned > 0 ? (
           <span className="tabular-nums">
             {t("tasks:milestones.plannedCount", { count: planned })}
+          </span>
+        ) : null}
+        {canceled > 0 ? (
+          <span className="tabular-nums">
+            {t("tasks:milestones.canceledCount", { count: canceled })}
           </span>
         ) : null}
       </div>

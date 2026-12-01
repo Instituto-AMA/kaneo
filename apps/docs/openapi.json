@@ -4877,23 +4877,30 @@
         "properties": {
           "total": {
             "type": "integer",
-            "minimum": 0
+            "minimum": 0,
+            "description": "Tasks in the milestone, leaving out canceled ones."
           },
           "completed": {
             "type": "integer",
             "minimum": 0,
-            "description": "Tasks in a final column, or with status done or archived."
+            "description": "Tasks in a final column, or with status done or archived. Canceled tasks are not counted."
           },
           "planned": {
             "type": "integer",
             "minimum": 0,
             "description": "Tasks still in the backlog (status planned)."
+          },
+          "canceled": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Tasks in a final column named as canceled, such as Canceled or Duplicate. They are not part of total."
           }
         },
         "required": [
           "total",
           "completed",
-          "planned"
+          "planned",
+          "canceled"
         ]
       },
       "Milestone": {
@@ -4928,6 +4935,30 @@
             ],
             "format": "date-time"
           },
+          "checkpoints": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "date": {
+                  "type": "string",
+                  "description": "ISO 8601 date-time."
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "date"
+              ]
+            },
+            "description": "Named dates inside the milestone, earliest first. They may fall outside the start and target dates."
+          },
           "position": {
             "type": "number"
           },
@@ -4947,6 +4978,7 @@
           "description",
           "startDate",
           "targetDate",
+          "checkpoints",
           "position",
           "createdAt",
           "updatedAt"
@@ -26631,6 +26663,35 @@
                     ],
                     "description": "ISO 8601 date or date-time. Stored as a timestamp.",
                     "example": "2026-12-15T00:00:00.000Z"
+                  },
+                  "checkpoints": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "maxLength": 64,
+                          "description": "Keep an existing checkpoint's id; omit it for a new one."
+                        },
+                        "name": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 120
+                        },
+                        "date": {
+                          "type": "string",
+                          "description": "ISO 8601 date or date-time. Stored as a timestamp.",
+                          "example": "2026-12-15T00:00:00.000Z"
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "date"
+                      ]
+                    },
+                    "maxItems": 30,
+                    "description": "Named dates inside the milestone, shown as dots on its timeline bar. They may fall outside the start and target dates. The list replaces the stored one."
                   }
                 },
                 "required": [
@@ -26928,6 +26989,35 @@
                     ],
                     "description": "Send null to clear the target date.",
                     "example": "2026-12-15T00:00:00.000Z"
+                  },
+                  "checkpoints": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "maxLength": 64,
+                          "description": "Keep an existing checkpoint's id; omit it for a new one."
+                        },
+                        "name": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 120
+                        },
+                        "date": {
+                          "type": "string",
+                          "description": "ISO 8601 date or date-time. Stored as a timestamp.",
+                          "example": "2026-12-15T00:00:00.000Z"
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "date"
+                      ]
+                    },
+                    "maxItems": 30,
+                    "description": "Named dates inside the milestone, shown as dots on its timeline bar. They may fall outside the start and target dates. The list replaces the stored one."
                   }
                 },
                 "description": "Only the fields sent change. The start date can't be after the target date."

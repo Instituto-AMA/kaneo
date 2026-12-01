@@ -8,6 +8,7 @@ import { GanttTaskRow } from "./gantt-task-row.js";
 import type { ScheduledTask } from "./scheduled-task.js";
 import { statusLabel } from "./status-label.js";
 import type { GanttTimeline } from "./timeline.js";
+import { usePanAndSlide } from "./use-pan-and-slide.js";
 import { usePixelsPerDay } from "./use-pixels-per-day.js";
 
 type GanttChartProps = {
@@ -38,12 +39,15 @@ export function GanttChart({
   const t = useT();
   const timelineTrackRef = useRef<HTMLDivElement>(null);
   const pixelsPerDay = usePixelsPerDay(timelineTrackRef, timeline);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  usePanAndSlide(scrollRef, timeline, pixelsPerDay, onShowDate);
   const railOffsetRem = showTaskRail ? railWidthRem : 0;
 
   return (
     <div
+      ref={scrollRef}
       data-testid="gantt-scroll-container"
-      className="gantt:min-h-0 gantt:flex-1 gantt:overflow-auto gantt:overscroll-x-contain gantt:[-webkit-overflow-scrolling:touch]"
+      className="gantt:min-h-0 gantt:flex-1 gantt:cursor-grab gantt:overflow-auto gantt:overscroll-x-contain gantt:[-webkit-overflow-scrolling:touch] gantt:data-[panning]:cursor-grabbing"
       style={{ scrollPaddingLeft: `${railOffsetRem}rem` }}
     >
       <div className="gantt:relative gantt:min-w-max gantt:touch-pan-x gantt:touch-pan-y">

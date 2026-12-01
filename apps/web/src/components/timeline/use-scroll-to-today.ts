@@ -22,7 +22,9 @@ export function useScrollToToday(
       0,
       dateToX(new Date(), range, zoom) - el.clientWidth / 3,
     );
-    el.scrollTo({ left, behavior: "smooth" });
+    // Instant, not smooth: the timeline may grow at an edge while it
+    // scrolls, and moving scrollLeft then would cut a smooth scroll short.
+    el.scrollTo({ left });
     return true;
   }, [scrollRef, range, zoom]);
 

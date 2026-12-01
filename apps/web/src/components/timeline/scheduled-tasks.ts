@@ -1,0 +1,52 @@
+import { isCanceledColumn } from "@/components/milestones/canceled-column";
+import type { ProjectWithTasks } from "@/types/project";
+import type Task from "@/types/task";
+import { parseDate } from "./parse-date";
+
+type BoardSlice = Pick<ProjectWithTasks, "columns" | "plannedTasks">;
+
+export type TaskTimelineState = "open" | "done" | "canceled";
+
+export type ScheduledTask = {
+  task: Task;
+  start: Date | null;
+  due: Date | null;
+  state: TaskTimelineState;
+};
+
+/**
+ * The board's tasks that have a start or due date, earliest first, for the
+ * timelines. Pass a milestone id to keep only that milestone's tasks.
+ * Archived tasks stay out: they are not part of the work being planned.
+ */
+export function scheduledTasks(
+  board: BoardSlice,
+  milestoneId?: string,
+): ScheduledTask[] {
+  const list: ScheduledTask[] = [];
+  const add = (task: Task, state: TaskTimelineState) => {
+    if (milestoneId !== undefined && task.milestoneId !== milestoneId) return;
+    const start = parseDate(task.startDate);
+    const due = parseDate(task.dueDate);
+    if (!start && !due) return;
+    list.push({ task, start, due, state });
+  };
+
+  for (const column of board.columns) {
+    const state: TaskTimelineState = isCanceledColumn(column)
+      ? "canceled"
+      : column.isFinal || column.slug === "done"
+        ? "done"
+        : "open";
+    for (const task of column.tasks ?? []) add(task, state);
+  }
+  for (const task of board.plannedTasks) add(task, "open");
+
+  const firstDate = (item: ScheduledTask) =>
+    (item.start ?? item.due)?.getTime() ?? 0;
+  return list.sort(
+    (left, right) =>
+      firstDate(left) - firstDate(right) ||
+      (left.task.number ?? 0) - (right.task.number ?? 0),
+  );
+}

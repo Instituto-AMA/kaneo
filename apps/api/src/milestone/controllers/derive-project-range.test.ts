@@ -58,13 +58,18 @@ describe("sumProgress", () => {
   it("adds the counts of every item", () => {
     expect(
       sumProgress([
-        { total: 3, completed: 1, planned: 1 },
-        { total: 4, completed: 2, planned: 3 },
+        { total: 3, completed: 1, planned: 1, canceled: 0 },
+        { total: 4, completed: 2, planned: 3, canceled: 2 },
       ]),
-    ).toEqual({ total: 7, completed: 3, planned: 4 });
+    ).toEqual({ total: 7, completed: 3, planned: 4, canceled: 2 });
   });
 
   it("returns zeroed progress for an empty list", () => {
-    expect(sumProgress([])).toEqual({ total: 0, completed: 0, planned: 0 });
+    expect(sumProgress([])).toEqual({
+      total: 0,
+      completed: 0,
+      planned: 0,
+      canceled: 0,
+    });
   });
 });

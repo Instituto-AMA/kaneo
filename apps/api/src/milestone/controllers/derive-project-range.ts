@@ -45,7 +45,8 @@ export function sumProgress(items: MilestoneProgress[]): MilestoneProgress {
       total: total.total + item.total,
       completed: total.completed + item.completed,
       planned: total.planned + item.planned,
+      canceled: total.canceled + item.canceled,
     }),
-    { total: 0, completed: 0, planned: 0 },
+    { total: 0, completed: 0, planned: 0, canceled: 0 },
   );
 }

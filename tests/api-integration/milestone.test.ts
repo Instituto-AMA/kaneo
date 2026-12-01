@@ -44,6 +44,7 @@ describe("milestones API", () => {
       description?: string;
       startDate?: string;
       targetDate?: string;
+      checkpoints?: { id?: string; name: string; date: string }[];
     },
   ) {
     const response = await app.request(`/api/milestone/project/${projectId}`, {
@@ -121,6 +122,7 @@ describe("milestones API", () => {
         total: 0,
         completed: 0,
         planned: 0,
+        canceled: 0,
       });
     }
   });
@@ -154,6 +156,42 @@ describe("milestones API", () => {
       number: 3,
     });
 
+    const [canceledColumn, wontDoColumn] = await db
+      .insert(schema.columnTable)
+      .values([
+        // A suffixed slug, as a second column named Canceled would get.
+        {
+          projectId: project.id,
+          name: "Canceled",
+          slug: "canceled-2",
+          position: 10,
+          isFinal: true,
+        },
+        // Not final: a canceled name alone does not drop the task.
+        {
+          projectId: project.id,
+          name: "Won't do",
+          slug: "won-t-do",
+          position: 11,
+          isFinal: false,
+        },
+      ])
+      .returning();
+    await insertTask(project.id, {
+      title: "Canceled task",
+      status: canceledColumn.slug,
+      columnId: canceledColumn.id,
+      milestoneId: milestone.id,
+      number: 4,
+    });
+    await insertTask(project.id, {
+      title: "Parked task",
+      status: wontDoColumn.slug,
+      columnId: wontDoColumn.id,
+      milestoneId: milestone.id,
+      number: 5,
+    });
+
     const listResponse = await app.request(
       `/api/milestone/project/${project.id}`,
     );
@@ -166,10 +204,72 @@ describe("milestones API", () => {
 
     expect(milestones).toHaveLength(1);
     expect(milestones[0].progress).toEqual({
-      total: 3,
+      total: 4,
       completed: 1,
       planned: 1,
+      canceled: 1,
     });
+  });
+
+  it("stores checkpoints sorted by date, even past the target date, and replaces them on update", async () => {
+    const { app, project, member } = await createFixture();
+
+    const milestone = await createMilestone(app, project.id, {
+      name: "Pilot",
+      startDate: "2026-11-01T12:00:00.000Z",
+      targetDate: "2026-11-30T12:00:00.000Z",
+      checkpoints: [
+        { name: "Cutover", date: "2026-12-10T12:00:00.000Z" },
+        { name: "Migration starts", date: "2026-11-15T12:00:00.000Z" },
+      ],
+    });
+
+    expect(
+      milestone.checkpoints.map(({ name }: { name: string }) => name),
+    ).toEqual(["Migration starts", "Cutover"]);
+    expect(milestone.checkpoints[1].date).toBe("2026-12-10T12:00:00.000Z");
+    const kept = milestone.checkpoints[0];
+    expect(kept.id).toEqual(expect.any(String));
+
+    const updateResponse = await app.request(`/api/milestone/${milestone.id}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        checkpoints: [
+          { id: kept.id, name: "Migration starts", date: kept.date },
+          { name: "Go-live", date: "2026-11-28T12:00:00.000Z" },
+        ],
+      }),
+    });
+    const updated = JSON.parse(await updateResponse.text());
+
+    expect(updateResponse.status).toBe(200);
+    expect(updated.checkpoints).toEqual([
+      { id: kept.id, name: "Migration starts", date: kept.date },
+      {
+        id: expect.any(String),
+        name: "Go-live",
+        date: "2026-11-28T12:00:00.000Z",
+      },
+    ]);
+
+    const invalidResponse = await app.request(
+      `/api/milestone/${milestone.id}`,
+      {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          checkpoints: [{ name: "Broken", date: "not a date" }],
+        }),
+      },
+    );
+    expect(invalidResponse.status).toBe(400);
+
+    const roadmapResponse = await app.request(
+      `/api/milestone/workspace/${member.workspace.id}/roadmap`,
+    );
+    const roadmap = JSON.parse(await roadmapResponse.text());
+    expect(roadmap[0].milestones[0].checkpoints).toHaveLength(2);
   });
 
   it("rejects a start date after the target date and applies a partial update", async () => {

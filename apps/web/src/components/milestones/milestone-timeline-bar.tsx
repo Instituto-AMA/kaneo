@@ -150,7 +150,7 @@ export function MilestoneTimelineBar({
             aria-label={t("tasks:milestones.barStart", {
               name: milestone.name,
             })}
-            className="absolute inset-y-0 left-0 z-20 w-1.5 cursor-ew-resize touch-none bg-foreground/10 outline-none transition-colors hover:bg-foreground/25 focus-visible:bg-primary"
+            className="absolute inset-y-0 left-0 z-20 w-2.5 cursor-ew-resize touch-none border-foreground/30 border-r bg-foreground/10 outline-none transition-colors hover:bg-foreground/30 focus-visible:bg-primary"
             onPointerDown={(event) => beginDrag("start", event)}
             onKeyDown={(event) => nudge("start", event)}
             onBlur={endNudge}
@@ -162,7 +162,7 @@ export function MilestoneTimelineBar({
           <button
             type="button"
             aria-label={milestone.name}
-            className="relative z-10 flex h-full min-w-0 flex-1 cursor-grab touch-none items-center px-1.5 text-left outline-none active:cursor-grabbing focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+            className="relative z-10 flex h-full min-w-0 flex-1 cursor-move touch-none items-center px-3 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
             title={title}
             onPointerDown={(event) => beginDrag("move", event)}
             onKeyDown={(event) => nudge("move", event)}
@@ -191,7 +191,7 @@ export function MilestoneTimelineBar({
             aria-label={t("tasks:milestones.barEnd", {
               name: milestone.name,
             })}
-            className="absolute inset-y-0 right-0 z-20 w-1.5 cursor-ew-resize touch-none bg-foreground/10 outline-none transition-colors hover:bg-foreground/25 focus-visible:bg-primary"
+            className="absolute inset-y-0 right-0 z-20 w-2.5 cursor-ew-resize touch-none border-foreground/30 border-l bg-foreground/10 outline-none transition-colors hover:bg-foreground/30 focus-visible:bg-primary"
             onPointerDown={(event) => beginDrag("end", event)}
             onKeyDown={(event) => nudge("end", event)}
             onBlur={endNudge}
