@@ -6,7 +6,7 @@ import bulkOperation from "@/fetchers/task/bulk-operation";
 import deleteTask from "@/fetchers/task/delete-task";
 import { removeTasksFromRelations } from "./remove-task-from-relations";
 
-export function useBulkOperations() {
+export function useBulkOperations(projectId?: string) {
   const queryClientRef = useQueryClient();
 
   const invalidateCommon = () => {
@@ -97,6 +97,29 @@ export function useBulkOperations() {
     onSuccess: invalidateCommon,
   });
 
+  const bulkSetMilestone = useMutation({
+    mutationFn: async ({
+      taskIds,
+      milestoneId,
+    }: {
+      taskIds: string[];
+      milestoneId: string | null;
+    }) => {
+      await bulkOperation({
+        taskIds,
+        operation: "updateMilestone",
+        value: milestoneId,
+      });
+    },
+    onSuccess: () => {
+      invalidateCommon();
+      queryClientRef.invalidateQueries({
+        queryKey: projectId ? ["milestones", projectId] : ["milestones"],
+      });
+      queryClientRef.invalidateQueries({ queryKey: ["roadmap"] });
+    },
+  });
+
   const bulkAddLabel = useMutation({
     mutationFn: async ({
       taskIds,
@@ -144,6 +167,7 @@ export function useBulkOperations() {
     bulkMoveToBacklog: bulkMoveToBacklog.mutateAsync,
     bulkMoveToBoard: bulkMoveToBoard.mutateAsync,
     bulkPriority: bulkPriority.mutateAsync,
+    bulkSetMilestone: bulkSetMilestone.mutateAsync,
     bulkAddLabel: bulkAddLabel.mutateAsync,
     bulkDueDate: bulkDueDate.mutateAsync,
   };

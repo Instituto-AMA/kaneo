@@ -1,6 +1,8 @@
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
+import { Milestone } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import useGetMilestones from "@/hooks/queries/milestone/use-get-milestones";
 import { getColumnIcon } from "@/lib/column";
 import { getInitials } from "@/lib/get-initials";
 import { getPriorityLabel } from "@/lib/i18n/domain";
@@ -13,7 +15,8 @@ const PRIORITIES = ["urgent", "high", "medium", "low", "no-priority"];
 
 export function useBulkOptions(actions: BulkActions) {
   const { t } = useTranslation();
-  const { columns, members, labels } = actions;
+  const { columns, members, labels, projectId } = actions;
+  const { data: milestones = [] } = useGetMilestones(projectId);
 
   return useMemo(() => {
     const columnOptions: OptionMenuItem[] = columns.map((column) => ({
@@ -48,6 +51,20 @@ export function useBulkOptions(actions: BulkActions) {
         />
       ),
     }));
-    return { columnOptions, priorityOptions, memberOptions, labelOptions };
-  }, [columns, members, labels, t]);
+    const milestoneOptions: OptionMenuItem[] = [
+      { value: "none", label: t("tasks:milestones.noMilestone") },
+      ...milestones.map((milestone) => ({
+        value: milestone.id,
+        label: milestone.name,
+        icon: <Milestone className="size-4" />,
+      })),
+    ];
+    return {
+      columnOptions,
+      priorityOptions,
+      milestoneOptions,
+      memberOptions,
+      labelOptions,
+    };
+  }, [columns, members, labels, milestones, t]);
 }
