@@ -1,6 +1,7 @@
-import { Calendar, CalendarDays } from "lucide-react";
+import { Calendar, CalendarDays, Milestone } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import icons from "@/constants/project-icons";
+import useGetMilestones from "@/hooks/queries/milestone/use-get-milestones";
 import { getColumnIcon } from "@/lib/column";
 import { cn } from "@/lib/cn";
 import { formatDateShort } from "@/lib/format";
@@ -10,6 +11,7 @@ import { TaskCustomFieldRows } from "../custom-fields/task-custom-field-rows";
 import TaskAssigneePopover from "../task-assignee-popover";
 import TaskDueDatePopover from "../task-due-date-popover";
 import TaskLabelsPopover from "../task-labels-popover";
+import TaskMilestonePopover from "../task-milestone-popover";
 import TaskMovePopover from "../task-move-popover";
 import TaskPriorityPopover from "../task-priority-popover";
 import { TaskRecurrenceBadge } from "../task-recurrence-badge";
@@ -38,8 +40,13 @@ export function PropertiesRail({
   const { t } = useTranslation();
   const { task, project, labels, status, assignee, dueStatus, canMoveTask } =
     useTaskProperties(taskId, projectId, workspaceId);
+  const { data: milestones = [] } = useGetMilestones(projectId);
 
   if (!task) return null;
+
+  const milestoneName = task.milestoneId
+    ? milestones.find((m) => m.id === task.milestoneId)?.name
+    : undefined;
 
   const ProjectIcon =
     icons[project?.icon as keyof typeof icons] || icons.Layout;
@@ -77,6 +84,22 @@ export function PropertiesRail({
               </span>
             </PropertyValue>
           </TaskPriorityPopover>
+        </PropertyRow>
+
+        <PropertyRow label={t("tasks:milestones.label")}>
+          <TaskMilestonePopover task={task}>
+            <PropertyValue data-task-action="milestone">
+              <Milestone className="size-4 text-muted-foreground" />
+              <span
+                className={cn(
+                  "truncate",
+                  !milestoneName && "text-muted-foreground",
+                )}
+              >
+                {milestoneName ?? t("tasks:milestones.noMilestone")}
+              </span>
+            </PropertyValue>
+          </TaskMilestonePopover>
         </PropertyRow>
 
         <PropertyRow label={t("tasks:assignee.label")}>
