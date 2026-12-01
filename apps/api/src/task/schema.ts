@@ -157,6 +157,11 @@ export const updateAssigneeBody = z.object({
   userId: z.string().nullable().openapi({ description: "Null unassigns." }),
 });
 export const updateDueDateBody = z.object({ dueDate: z.string().optional() });
+export const updateMilestoneBody = z.object({
+  milestoneId: z.string().nullable().openapi({
+    description: "Null removes the task from its milestone.",
+  }),
+});
 export const updateRecurrenceBody = z.object({
   recurrence: z
     .union([taskRecurrenceSchema, z.null()])
