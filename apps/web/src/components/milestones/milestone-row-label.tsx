@@ -1,4 +1,4 @@
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, PanelRightOpen } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { milestoneState } from "@/components/timeline/milestone-state";
 import { Button } from "@/components/ui/button";
@@ -9,7 +9,8 @@ type MilestoneRowLabelProps = {
   milestone: MilestoneWithProgress;
   expanded: boolean;
   onToggle: () => void;
-  onFocusBar: () => void;
+  /** Opens the milestone's details panel. */
+  onOpenDetails: () => void;
 };
 
 const STATE_DOT: Record<ReturnType<typeof milestoneState>, string> = {
@@ -18,12 +19,16 @@ const STATE_DOT: Record<ReturnType<typeof milestoneState>, string> = {
   overdue: "border-red-500 bg-red-500/20",
 };
 
-/** A milestone's name in the timeline's left column, with its expander. */
+/**
+ * A milestone's name in the timeline's left column, with its expander.
+ * Clicking the name, or the panel button that shows on hover, opens the
+ * milestone's details.
+ */
 export function MilestoneRowLabel({
   milestone,
   expanded,
   onToggle,
-  onFocusBar,
+  onOpenDetails,
 }: MilestoneRowLabelProps) {
   const { t } = useTranslation();
   const { completed, total } = milestone.progress;
@@ -60,9 +65,8 @@ export function MilestoneRowLabel({
       />
       <button
         type="button"
-        onClick={onFocusBar}
-        onDoubleClick={onToggle}
-        className="min-w-0 flex-1 truncate rounded-sm py-1 text-left font-medium text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        onClick={onOpenDetails}
+        className="min-w-0 flex-1 truncate rounded-sm py-1 text-left font-medium text-sm text-foreground underline-offset-4 outline-none decoration-muted-foreground/60 hover:underline focus-visible:ring-2 focus-visible:ring-ring"
       >
         {milestone.name}
       </button>
@@ -71,6 +75,19 @@ export function MilestoneRowLabel({
           {completed}/{total}
         </span>
       ) : null}
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon-xs"
+        aria-label={t("tasks:milestones.details.open", {
+          name: milestone.name,
+        })}
+        title={t("tasks:milestones.details.open", { name: milestone.name })}
+        onClick={onOpenDetails}
+        className="shrink-0 text-muted-foreground opacity-0 transition-opacity duration-150 group-hover/line:opacity-100 focus-visible:opacity-100 hover:text-foreground pointer-coarse:opacity-100"
+      >
+        <PanelRightOpen aria-hidden="true" />
+      </Button>
     </div>
   );
 }

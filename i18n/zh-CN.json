@@ -3984,6 +3984,15 @@
 				"undo": "Undo",
 				"undoFailed": "Couldn't undo: {{action}}",
 				"undone": "Undone: {{action}}"
+			},
+			"details": {
+				"blocks": "Blocks",
+				"completed": "Completed",
+				"dependencies": "Dependencies",
+				"edit": "Edit",
+				"open": "Open the details of {{name}}",
+				"progress": "Progress",
+				"tasks": "Tasks"
 			}
 		}
 	},

@@ -4139,7 +4139,16 @@
 			"bulkSetSuccess_other": "{{count}} tarefas atualizadas",
 			"bulkSetSuccess_many": "{{count}} tarefas atualizadas",
 			"plannedCount_many": "{{count}} no backlog",
-			"taskCount_many": "{{count}} tarefas"
+			"taskCount_many": "{{count}} tarefas",
+			"details": {
+				"open": "Abrir os detalhes de {{name}}",
+				"edit": "Editar",
+				"progress": "Progresso",
+				"dependencies": "Dependências",
+				"blocks": "Bloqueia",
+				"tasks": "Tarefas",
+				"completed": "Concluída"
+			}
 		}
 	},
 	"invitations": {

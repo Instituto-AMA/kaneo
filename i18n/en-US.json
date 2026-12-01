@@ -4061,7 +4061,16 @@
 			"filter": "Milestone",
 			"bulkSet": "Set milestone",
 			"bulkSetSuccess_one": "Updated {{count}} task",
-			"bulkSetSuccess_other": "Updated {{count}} tasks"
+			"bulkSetSuccess_other": "Updated {{count}} tasks",
+			"details": {
+				"open": "Open the details of {{name}}",
+				"edit": "Edit",
+				"progress": "Progress",
+				"dependencies": "Dependencies",
+				"blocks": "Blocks",
+				"tasks": "Tasks",
+				"completed": "Completed"
+			}
 		}
 	},
 	"invitations": {

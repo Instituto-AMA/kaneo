@@ -39,7 +39,10 @@ import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { cn } from "@/lib/cn";
 import { toast } from "@/lib/toast";
 import type { MilestoneWithProgress } from "@/types/milestone";
+import type Task from "@/types/task";
 import { dependencyOrder } from "./dependency-order";
+import { groupTasksByMilestone } from "./group-tasks-by-milestone";
+import { MilestoneDetailsSheet } from "./milestone-details-sheet";
 import { MilestoneRowLabel } from "./milestone-row-label";
 import { MilestoneTimelineRow } from "./milestone-timeline-row";
 import {
@@ -77,6 +80,7 @@ export function MilestonesTimeline({
   const layerRef = useRef<HTMLDivElement>(null);
   const [selectedArrow, setSelectedArrow] = useState<string | null>(null);
   const [hoveredArrow, setHoveredArrow] = useState<string | null>(null);
+  const [detailsId, setDetailsId] = useState<string | null>(null);
   // Task arrows are many; only the hovered task's show, so they explain one
   // task at a time instead of covering the bars.
   const [hoveredTask, setHoveredTask] = useState<string | null>(null);
@@ -282,6 +286,18 @@ export function MilestonesTimeline({
     };
   }, [selectedArrow]);
 
+  const details =
+    (milestones ?? []).find((milestone) => milestone.id === detailsId) ?? null;
+  const detailsTasks = useMemo(() => {
+    if (!detailsId || !board) return [];
+    const tasks: Task[] = [
+      ...board.columns.flatMap((column) => column.tasks ?? []),
+      ...(board.plannedTasks ?? []),
+      ...(board.archivedTasks ?? []),
+    ];
+    return groupTasksByMilestone(tasks).get(detailsId) ?? [];
+  }, [board, detailsId]);
+
   const toggle = (milestoneId: string) =>
     setExpanded((current) => {
       const next = new Set(current);
@@ -321,7 +337,10 @@ export function MilestonesTimeline({
         milestone={row.milestone}
         expanded={expanded.has(row.milestone.id)}
         onToggle={() => toggle(row.milestone.id)}
-        onFocusBar={() => scrollToMilestone(row.milestone)}
+        onOpenDetails={() => {
+          scrollToMilestone(row.milestone);
+          setDetailsId(row.milestone.id);
+        }}
       />
     );
   };
@@ -488,6 +507,20 @@ export function MilestonesTimeline({
             </div>
           </div>
 
+          <MilestoneDetailsSheet
+            projectId={projectId}
+            milestone={details}
+            milestones={milestones ?? []}
+            tasks={detailsTasks}
+            canManage={canEdit}
+            onClose={() => setDetailsId(null)}
+            onSelectMilestone={setDetailsId}
+            onOpenTask={(taskId) => {
+              setDetailsId(null);
+              onOpenTask(taskId);
+            }}
+          />
+
           {unscheduled.length > 0 ? (
             <div className="border-t p-4">
               <p className="text-sm font-medium text-foreground">
@@ -499,9 +532,13 @@ export function MilestonesTimeline({
                     key={milestone.id}
                     className="text-sm text-muted-foreground"
                   >
-                    <span className="font-medium text-foreground">
+                    <button
+                      type="button"
+                      onClick={() => setDetailsId(milestone.id)}
+                      className="rounded-sm font-medium text-foreground underline-offset-4 outline-none decoration-muted-foreground/60 hover:underline focus-visible:ring-2 focus-visible:ring-ring"
+                    >
                       {milestone.name}
-                    </span>
+                    </button>
                     <span className="ml-2 text-xs">
                       {t("tasks:milestones.unscheduledHint")}
                     </span>
