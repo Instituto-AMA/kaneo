@@ -12,13 +12,14 @@ import { roadmapRowLayout } from "./roadmap-row-layout";
 
 type RoadmapProjectGroupProps = {
   project: RoadmapProject;
-  workspaceId: string;
   range: TimelineRange;
   zoom: TimelineZoom;
   width: number;
   expanded: boolean;
   onToggle: () => void;
   onOpenTask: (projectId: string, taskId: string) => void;
+  onOpenDetails: () => void;
+  onOpenMilestone: (milestoneId: string) => void;
 };
 
 /**
@@ -27,13 +28,14 @@ type RoadmapProjectGroupProps = {
  */
 export function RoadmapProjectGroup({
   project,
-  workspaceId,
   range,
   zoom,
   width,
   expanded,
   onToggle,
   onOpenTask,
+  onOpenDetails,
+  onOpenMilestone,
 }: RoadmapProjectGroupProps) {
   const layout = useMemo(
     () => roadmapRowLayout(project, range, zoom),
@@ -49,9 +51,9 @@ export function RoadmapProjectGroup({
         >
           <RoadmapProjectLabel
             project={project}
-            workspaceId={workspaceId}
             expanded={expanded}
             onToggle={onToggle}
+            onOpenDetails={onOpenDetails}
           />
         </div>
         <div style={{ width }} onDoubleClick={onToggle}>
@@ -60,6 +62,7 @@ export function RoadmapProjectGroup({
             range={range}
             zoom={zoom}
             layout={layout}
+            onOpenMilestone={onOpenMilestone}
           />
         </div>
       </div>

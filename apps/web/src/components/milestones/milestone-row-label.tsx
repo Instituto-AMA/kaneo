@@ -1,4 +1,4 @@
-import { ChevronRight, PanelRightOpen } from "lucide-react";
+import { ChevronRight, ExternalLink } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { milestoneState } from "@/components/timeline/milestone-state";
 import { Button } from "@/components/ui/button";
@@ -21,7 +21,7 @@ const STATE_DOT: Record<ReturnType<typeof milestoneState>, string> = {
 
 /**
  * A milestone's name in the timeline's left column, with its expander.
- * Clicking the name, or the panel button that shows on hover, opens the
+ * Clicking the name, or the open button that shows on hover, opens the
  * milestone's details.
  */
 export function MilestoneRowLabel({
@@ -86,7 +86,7 @@ export function MilestoneRowLabel({
         onClick={onOpenDetails}
         className="shrink-0 text-muted-foreground opacity-0 transition-opacity duration-150 group-hover/line:opacity-100 focus-visible:opacity-100 hover:text-foreground pointer-coarse:opacity-100"
       >
-        <PanelRightOpen aria-hidden="true" />
+        <ExternalLink aria-hidden="true" />
       </Button>
     </div>
   );

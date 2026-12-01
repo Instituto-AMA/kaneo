@@ -27,7 +27,9 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import useGetRoadmap from "@/hooks/queries/milestone/use-get-roadmap";
 import { ROADMAP_LABEL_WIDTH } from "./roadmap-label-width";
+import { RoadmapMilestoneSheet } from "./roadmap-milestone-sheet";
 import { RoadmapProjectGroup } from "./roadmap-project-group";
+import { RoadmapProjectSheet } from "./roadmap-project-sheet";
 
 type RoadmapViewProps = {
   workspaceId: string;
@@ -39,6 +41,11 @@ export function RoadmapView({ workspaceId, onOpenTask }: RoadmapViewProps) {
   const { data: projects, isLoading, isError } = useGetRoadmap(workspaceId);
   const [zoom, setZoom] = useState<TimelineZoom>("quarter");
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(new Set());
+  // The open details panel: a project, or one of its milestones.
+  const [details, setDetails] = useState<{
+    projectId: string;
+    milestoneId: string | null;
+  } | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const hasRows = Boolean(projects?.length);
   const undoKeys = useTimelineUndo();
@@ -69,6 +76,9 @@ export function RoadmapView({ workspaceId, onOpenTask }: RoadmapViewProps) {
   const width = timelineWidth(range, zoom);
   const scrollToToday = useScrollToToday(scrollRef, range, zoom);
   useDragToPan(scrollRef, hasRows);
+
+  const detailsProject =
+    projects?.find((project) => project.id === details?.projectId) ?? null;
 
   const toggle = (projectId: string) =>
     setExpanded((current) => {
@@ -159,18 +169,40 @@ export function RoadmapView({ workspaceId, onOpenTask }: RoadmapViewProps) {
               <RoadmapProjectGroup
                 key={project.id}
                 project={project}
-                workspaceId={workspaceId}
                 range={range}
                 zoom={zoom}
                 width={width}
                 expanded={expanded.has(project.id)}
                 onToggle={() => toggle(project.id)}
                 onOpenTask={onOpenTask}
+                onOpenDetails={() =>
+                  setDetails({ projectId: project.id, milestoneId: null })
+                }
+                onOpenMilestone={(milestoneId) =>
+                  setDetails({ projectId: project.id, milestoneId })
+                }
               />
             ))}
           </div>
         </div>
       </div>
+      <RoadmapProjectSheet
+        workspaceId={workspaceId}
+        project={details && !details.milestoneId ? detailsProject : null}
+        onClose={() => setDetails(null)}
+        onOpenMilestone={(milestoneId) =>
+          setDetails((current) => current && { ...current, milestoneId })
+        }
+      />
+      <RoadmapMilestoneSheet
+        project={details?.milestoneId ? detailsProject : null}
+        milestoneId={details?.milestoneId ?? null}
+        onClose={() => setDetails(null)}
+        onSelectMilestone={(milestoneId) =>
+          setDetails((current) => current && { ...current, milestoneId })
+        }
+        onOpenTask={onOpenTask}
+      />
     </div>
   );
 }

@@ -4238,7 +4238,6 @@
 			"loadError": "Couldn't load the roadmap",
 			"noMilestones": "No milestones",
 			"noMilestonesHint": "Add milestones with dates to a project to see it on the roadmap.",
-			"openProject": "Open {{name}} milestones",
 			"pageTitle": "Roadmap",
 			"progress": "{{completed}}/{{total}}",
 			"title": "Roadmap",
@@ -4246,7 +4245,12 @@
 			"expandTasks": "Show the dated tasks of {{name}}",
 			"loadingTasks": "Loading tasks…",
 			"tasksLoadError": "Couldn't load this project's tasks.",
-			"timelineHint": "Drag the empty area to move · double-click a project to see its tasks"
+			"timelineHint": "Drag the empty area to move · double-click a project to see its tasks",
+			"details": {
+				"milestones": "Milestones",
+				"openProject": "Open project",
+				"project": "Project"
+			}
 		}
 	},
 	"team": {

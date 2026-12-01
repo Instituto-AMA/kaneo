@@ -13,6 +13,8 @@ type RoadmapMilestoneDiamondProps = {
   lane: number;
   /** Width kept for the name to the right of the diamond. */
   labelWidth: number;
+  /** Opens the milestone's details panel. */
+  onOpen: () => void;
 };
 
 /** Bottom of the project bar (top-7 + h-5): the marks hang from it. */
@@ -24,6 +26,7 @@ export function RoadmapMilestoneDiamond({
   x,
   lane,
   labelWidth,
+  onOpen,
 }: RoadmapMilestoneDiamondProps) {
   const { t } = useTranslation();
   const state = milestoneState(milestone);
@@ -45,12 +48,21 @@ export function RoadmapMilestoneDiamond({
       {/* The zero-size box is the anchor: the diamond sits on the date and the
           name runs to its right. */}
       <div className="absolute z-10 h-0 w-0" style={{ left: x, top: centerY }}>
-        <span
-          role="img"
+        {/* Diamond and name together are one target that opens the
+            milestone; it starts at the diamond's left edge. */}
+        <button
+          type="button"
           aria-label={title}
           title={title}
+          onClick={onOpen}
+          onDoubleClick={(event) => event.stopPropagation()}
+          className="peer absolute -left-2 h-4 -translate-y-1/2 cursor-pointer rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          style={{ width: labelWidth + 20 }}
+        />
+        <span
+          aria-hidden="true"
           className={cn(
-            "absolute size-2.5 -translate-x-1/2 -translate-y-1/2 rotate-45 rounded-[1px] border",
+            "pointer-events-none absolute size-2.5 transition-transform duration-150 peer-hover:scale-125 -translate-x-1/2 -translate-y-1/2 rotate-45 rounded-[1px] border",
             state === "completed" && "border-emerald-500 bg-emerald-500",
             state === "overdue" && "border-red-500 bg-red-500/20",
             state === "open" && "border-muted-foreground bg-background",
@@ -58,8 +70,7 @@ export function RoadmapMilestoneDiamond({
         />
         <span
           aria-hidden="true"
-          title={title}
-          className="absolute left-2.5 -translate-y-1/2 truncate whitespace-nowrap text-[10px] leading-3 text-muted-foreground"
+          className="pointer-events-none absolute left-2.5 -translate-y-1/2 truncate whitespace-nowrap text-[10px] leading-3 text-muted-foreground transition-colors duration-150 peer-hover:text-foreground peer-hover:underline peer-focus-visible:text-foreground"
           style={{ maxWidth: labelWidth }}
         >
           {milestone.name}

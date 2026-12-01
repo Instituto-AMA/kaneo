@@ -39,9 +39,8 @@ import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { cn } from "@/lib/cn";
 import { toast } from "@/lib/toast";
 import type { MilestoneWithProgress } from "@/types/milestone";
-import type Task from "@/types/task";
 import { dependencyOrder } from "./dependency-order";
-import { groupTasksByMilestone } from "./group-tasks-by-milestone";
+import { milestoneBoardTasks } from "./milestone-board-tasks";
 import { MilestoneDetailsSheet } from "./milestone-details-sheet";
 import { MilestoneRowLabel } from "./milestone-row-label";
 import { MilestoneTimelineRow } from "./milestone-timeline-row";
@@ -288,15 +287,10 @@ export function MilestonesTimeline({
 
   const details =
     (milestones ?? []).find((milestone) => milestone.id === detailsId) ?? null;
-  const detailsTasks = useMemo(() => {
-    if (!detailsId || !board) return [];
-    const tasks: Task[] = [
-      ...board.columns.flatMap((column) => column.tasks ?? []),
-      ...(board.plannedTasks ?? []),
-      ...(board.archivedTasks ?? []),
-    ];
-    return groupTasksByMilestone(tasks).get(detailsId) ?? [];
-  }, [board, detailsId]);
+  const detailsTasks = useMemo(
+    () => milestoneBoardTasks(board, detailsId),
+    [board, detailsId],
+  );
 
   const toggle = (milestoneId: string) =>
     setExpanded((current) => {

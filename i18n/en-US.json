@@ -4246,7 +4246,11 @@
 			"timelineHint": "Drag the empty area to move · double-click a project to see its tasks · {{undo}} undoes",
 			"loadError": "Couldn't load the roadmap",
 			"progress": "{{completed}}/{{total}}",
-			"openProject": "Open {{name}} milestones"
+			"details": {
+				"project": "Project",
+				"openProject": "Open project",
+				"milestones": "Milestones"
+			}
 		}
 	},
 	"team": {

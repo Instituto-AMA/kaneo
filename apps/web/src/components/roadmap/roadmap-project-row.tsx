@@ -17,6 +17,7 @@ type RoadmapProjectRowProps = {
   range: TimelineRange;
   zoom: TimelineZoom;
   layout: RoadmapRowLayout;
+  onOpenMilestone: (milestoneId: string) => void;
 };
 
 export function RoadmapProjectRow({
@@ -24,6 +25,7 @@ export function RoadmapProjectRow({
   range,
   zoom,
   layout,
+  onOpenMilestone,
 }: RoadmapProjectRowProps) {
   const { t } = useTranslation();
   const geometry = barGeometry(
@@ -79,6 +81,7 @@ export function RoadmapProjectRow({
             x={x}
             lane={lane}
             labelWidth={labelWidth}
+            onOpen={() => onOpenMilestone(milestone.id)}
           />
         ))
       ) : (
