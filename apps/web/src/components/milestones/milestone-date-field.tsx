@@ -36,7 +36,7 @@ export function MilestoneDateField({
           variant="outline"
           size="sm"
           className={cn(
-            "w-full justify-start font-normal sm:w-48",
+            "w-full justify-start font-normal",
             !value && "text-muted-foreground",
           )}
         >
@@ -44,7 +44,7 @@ export function MilestoneDateField({
           {value ? format(value, "yyyy-MM-dd") : t("tasks:milestones.noDate")}
         </Button>
       </PopoverTrigger>
-      <PopoverContent align="end" className="w-65 p-0">
+      <PopoverContent align="start" className="w-65 p-0">
         <DatePickerMenu
           label={label}
           placeholder={t("tasks:datePicker.datePlaceholder")}

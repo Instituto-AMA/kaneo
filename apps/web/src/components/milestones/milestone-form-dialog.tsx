@@ -172,27 +172,29 @@ export function MilestoneFormDialog({
                 onChange={(event) => setDescription(event.target.value)}
               />
             </div>
-            <div className="space-y-2">
-              <Label htmlFor={startDateId}>
-                {t("tasks:milestones.startDate")}
-              </Label>
-              <MilestoneDateField
-                id={startDateId}
-                label={t("tasks:milestones.startDate")}
-                value={startDate}
-                onChange={setStartDate}
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor={targetDateId}>
-                {t("tasks:milestones.targetDate")}
-              </Label>
-              <MilestoneDateField
-                id={targetDateId}
-                label={t("tasks:milestones.targetDate")}
-                value={targetDate}
-                onChange={setTargetDate}
-              />
+            <div className="grid gap-5 sm:grid-cols-2">
+              <div className="flex flex-col gap-2">
+                <Label htmlFor={startDateId}>
+                  {t("tasks:milestones.startDate")}
+                </Label>
+                <MilestoneDateField
+                  id={startDateId}
+                  label={t("tasks:milestones.startDate")}
+                  value={startDate}
+                  onChange={setStartDate}
+                />
+              </div>
+              <div className="flex flex-col gap-2">
+                <Label htmlFor={targetDateId}>
+                  {t("tasks:milestones.targetDate")}
+                </Label>
+                <MilestoneDateField
+                  id={targetDateId}
+                  label={t("tasks:milestones.targetDate")}
+                  value={targetDate}
+                  onChange={setTargetDate}
+                />
+              </div>
             </div>
             {invalidDates ? (
               <p className="text-xs text-destructive">

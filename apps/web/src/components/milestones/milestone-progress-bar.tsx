@@ -13,7 +13,7 @@ export function MilestoneProgressBar({ progress }: MilestoneProgressBarProps) {
 
   return (
     <div className="flex min-w-0 flex-col gap-1">
-      <Progress value={percentage} className="h-1.5 w-full max-w-32" />
+      <Progress value={percentage} className="h-1.5 w-full" />
       <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
         <span className="tabular-nums">
           {t("tasks:milestones.progress", { completed, total })}

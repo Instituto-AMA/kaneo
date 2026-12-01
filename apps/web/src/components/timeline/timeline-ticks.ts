@@ -3,7 +3,6 @@ import {
   addMonths,
   addYears,
   eachDayOfInterval,
-  format,
   startOfMonth,
   startOfWeek,
   startOfYear,
@@ -13,9 +12,19 @@ import {
   type TimelineRange,
   type TimelineZoom,
 } from "./timeline-scale";
+import { formatDate } from "@/lib/format";
 
-type FormatOptions = NonNullable<Parameters<typeof format>[2]>;
-type Locale = FormatOptions["locale"];
+const DAY: Intl.DateTimeFormatOptions = { day: "numeric" };
+const MONTH: Intl.DateTimeFormatOptions = { month: "short" };
+const MONTH_DAY: Intl.DateTimeFormatOptions = {
+  month: "short",
+  day: "numeric",
+};
+const MONTH_YEAR: Intl.DateTimeFormatOptions = {
+  month: "short",
+  year: "numeric",
+};
+const YEAR: Intl.DateTimeFormatOptions = { year: "numeric" };
 
 export type TimelineTick = {
   date: Date;
@@ -57,29 +66,30 @@ function toTicks(
   dates: Date[],
   range: TimelineRange,
   zoom: TimelineZoom,
-  pattern: string,
-  locale?: Locale,
+  options: Intl.DateTimeFormatOptions,
+  locale?: string,
 ): TimelineTick[] {
   return dates.map((date) => ({
     date,
     x: dateToX(date, range, zoom),
-    label: format(date, pattern, locale ? { locale } : undefined),
+    label: formatDate(date, options, locale),
   }));
 }
 
 export function buildTicks(
   range: TimelineRange,
   zoom: TimelineZoom,
-  locale?: Locale,
+  /** BCP 47 locale; the app's language when omitted. */
+  locale?: string,
 ): { major: TimelineTick[]; minor: TimelineTick[] } {
   if (zoom === "week") {
     return {
-      major: toTicks(weekStarts(range), range, zoom, "MMM d", locale),
+      major: toTicks(weekStarts(range), range, zoom, MONTH_DAY, locale),
       minor: toTicks(
         eachDayOfInterval({ start: range.start, end: range.end }),
         range,
         zoom,
-        "d",
+        DAY,
         locale,
       ),
     };
@@ -87,8 +97,8 @@ export function buildTicks(
 
   if (zoom === "month") {
     return {
-      major: toTicks(monthStarts(range), range, zoom, "MMM yyyy", locale),
-      minor: toTicks(weekStarts(range), range, zoom, "d", locale),
+      major: toTicks(monthStarts(range), range, zoom, MONTH_YEAR, locale),
+      minor: toTicks(weekStarts(range), range, zoom, DAY, locale),
     };
   }
 
@@ -97,20 +107,20 @@ export function buildTicks(
     const major = months.map((date, index) => ({
       date,
       x: dateToX(date, range, zoom),
-      label: format(
+      label: formatDate(
         date,
-        date.getMonth() === 0 || index === 0 ? "MMM yyyy" : "MMM",
-        locale ? { locale } : undefined,
+        date.getMonth() === 0 || index === 0 ? MONTH_YEAR : MONTH,
+        locale,
       ),
     }));
     return {
       major,
-      minor: toTicks(weekStarts(range), range, zoom, "d", locale),
+      minor: toTicks(weekStarts(range), range, zoom, DAY, locale),
     };
   }
 
   return {
-    major: toTicks(yearStarts(range), range, zoom, "yyyy", locale),
-    minor: toTicks(monthStarts(range), range, zoom, "MMM", locale),
+    major: toTicks(yearStarts(range), range, zoom, YEAR, locale),
+    minor: toTicks(monthStarts(range), range, zoom, MONTH, locale),
   };
 }

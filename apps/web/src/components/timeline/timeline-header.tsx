@@ -1,5 +1,11 @@
 import { useMemo } from "react";
-import type { TimelineRange, TimelineZoom } from "./timeline-scale";
+import { useTranslation } from "react-i18next";
+import {
+  dateToX,
+  PIXELS_PER_DAY,
+  type TimelineRange,
+  type TimelineZoom,
+} from "./timeline-scale";
 import { buildTicks } from "./timeline-ticks";
 
 type TimelineHeaderProps = {
@@ -9,9 +15,15 @@ type TimelineHeaderProps = {
 };
 
 export function TimelineHeader({ range, zoom, width }: TimelineHeaderProps) {
+  const { t, i18n } = useTranslation();
+  const today = new Date();
+  const todayX =
+    today >= range.start && today <= range.end
+      ? dateToX(today, range, zoom) + PIXELS_PER_DAY[zoom] / 2
+      : null;
   const { major, minor } = useMemo(
-    () => buildTicks(range, zoom),
-    [range, zoom],
+    () => buildTicks(range, zoom, i18n.language),
+    [range, zoom, i18n.language],
   );
 
   return (
@@ -40,6 +52,14 @@ export function TimelineHeader({ range, zoom, width }: TimelineHeaderProps) {
             {tick.label}
           </span>
         ))}
+        {todayX !== null ? (
+          <span
+            className="absolute top-1 -translate-x-1/2 whitespace-nowrap rounded-full bg-primary px-1.5 text-[10px] leading-4 text-primary-foreground"
+            style={{ left: todayX }}
+          >
+            {t("tasks:milestones.today")}
+          </span>
+        ) : null}
       </div>
     </div>
   );

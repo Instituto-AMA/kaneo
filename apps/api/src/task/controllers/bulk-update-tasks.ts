@@ -541,27 +541,31 @@ async function bulkUpdateTasks({
 
       const projectIds = [...new Set(tasks.map((t) => t.projectId))];
 
-      if (milestoneId) {
-        const [projectId] = projectIds;
-        if (!projectId || projectIds.length !== 1) {
-          throw new HTTPException(400, {
-            message: "Milestone does not belong to the tasks' project",
-          });
-        }
-        await assertMilestoneInProject(milestoneId, projectId);
+      const milestoneProjectId = projectIds[0];
+      if (milestoneId && (!milestoneProjectId || projectIds.length !== 1)) {
+        throw new HTTPException(400, {
+          message: "Milestone does not belong to the tasks' project",
+        });
       }
 
-      const updated = await db
-        .update(taskTable)
-        .set({ milestoneId })
-        // A task moved to another project meanwhile must not get this milestone.
-        .where(
-          and(
-            inArray(taskTable.id, foundIds),
-            inArray(taskTable.projectId, projectIds),
-          ),
-        )
-        .returning({ id: taskTable.id });
+      const updated = await db.transaction(async (tx) => {
+        if (milestoneId && milestoneProjectId)
+          await assertMilestoneInProject(milestoneId, milestoneProjectId, tx);
+
+        return (
+          tx
+            .update(taskTable)
+            .set({ milestoneId })
+            // A task moved to another project meanwhile must not get this milestone.
+            .where(
+              and(
+                inArray(taskTable.id, foundIds),
+                inArray(taskTable.projectId, projectIds),
+              ),
+            )
+            .returning({ id: taskTable.id })
+        );
+      });
 
       updatedCount = updated.length;
 

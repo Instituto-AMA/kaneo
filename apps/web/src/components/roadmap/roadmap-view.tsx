@@ -16,6 +16,7 @@ import { useScrollToToday } from "@/components/timeline/use-scroll-to-today";
 import { Button } from "@/components/ui/button";
 import {
   Empty,
+  EmptyDescription,
   EmptyHeader,
   EmptyMedia,
   EmptyTitle,
@@ -95,6 +96,9 @@ export function RoadmapView({ workspaceId }: RoadmapViewProps) {
             <ChartGantt />
           </EmptyMedia>
           <EmptyTitle>{t("workspace:roadmap.empty")}</EmptyTitle>
+          <EmptyDescription>
+            {t("workspace:roadmap.noMilestonesHint")}
+          </EmptyDescription>
         </EmptyHeader>
       </Empty>
     );

@@ -4157,10 +4157,8 @@
 			"bulkSetSuccess_one": "Updated {{count}} task",
 			"bulkSetSuccess_other": "Updated {{count}} tasks",
 			"cancel": "Cancel",
-			"change": "Change milestone",
 			"clearDate": "Clear date",
 			"collapse": "Hide tasks",
-			"completed": "Completed",
 			"create": "Create milestone",
 			"created": "Milestone created",
 			"createNamed": "Create \"{{name}}\"",
@@ -4192,7 +4190,6 @@
 			"noDate": "No date",
 			"noMilestone": "No milestone",
 			"noMilestoneSection": "Tasks without a milestone",
-			"noResults": "No milestones found",
 			"noTasks": "No tasks in this milestone",
 			"openTask": "Open task",
 			"overdue": "Overdue",
@@ -4207,7 +4204,6 @@
 			"save": "Save",
 			"saveError": "Couldn't save the milestone",
 			"searchPlaceholder": "Search milestones…",
-			"set": "Set milestone",
 			"startDate": "Start date",
 			"targetDate": "Target date",
 			"taskCount_few": "{{count}} tasks",
@@ -4223,7 +4219,10 @@
 			"zoomMonth": "Month",
 			"zoomQuarter": "Quarter",
 			"zoomWeek": "Week",
-			"zoomYear": "Year"
+			"zoomYear": "Year",
+			"dragHint": "Left and right arrows move it by a day, Shift by a week. Enter saves, Escape cancels.",
+			"barEnd": "Target date of {{name}}",
+			"barStart": "Start date of {{name}}"
 		}
 	},
 	"invitations": {
@@ -4395,7 +4394,6 @@
 			"title": "Рабочая область архивирована"
 		},
 		"roadmap": {
-			"allProjects": "All projects",
 			"empty": "No projects yet",
 			"loadError": "Couldn't load the roadmap",
 			"noMilestones": "No milestones",

@@ -8,7 +8,11 @@ import {
   type TimelineZoom,
 } from "@/components/timeline/timeline-scale";
 import type { MilestoneWithProgress, RoadmapProject } from "@/types/milestone";
+import { milestoneLabelWidths } from "./milestone-label-widths";
 import { RoadmapMilestoneDiamond } from "./roadmap-milestone-diamond";
+
+/** A short bar still shows a readable project name above it. */
+const NAME_MIN_WIDTH = 160;
 
 type RoadmapProjectRowProps = {
   project: RoadmapProject;
@@ -36,37 +40,55 @@ export function RoadmapProjectRow({
     .filter(
       (entry): entry is { milestone: MilestoneWithProgress; date: Date } =>
         entry.date !== null,
-    );
+    )
+    .map((entry) => ({
+      ...entry,
+      x: dateToX(entry.date, range, zoom) + PIXELS_PER_DAY[zoom] / 2,
+    }));
+  const labelWidths = milestoneLabelWidths(milestones.map(({ x }) => x));
+  const { total, completed } = project.progress;
+  const done = total > 0 ? completed / total : 0;
+  const nameX = geometry
+    ? geometry.kind === "bar"
+      ? geometry.x
+      : geometry.x - 5
+    : 0;
 
   return (
     <div className="relative h-16 border-border border-b">
-      {geometry?.kind === "bar" ? (
-        <>
-          <span
-            className="absolute top-2 block truncate text-xs font-medium"
-            style={{ left: geometry.x, maxWidth: geometry.width }}
-          >
-            {project.name}
-          </span>
-          <span
-            className="absolute top-10 block h-5 rounded-md border border-border bg-muted"
-            style={{ left: geometry.x, width: geometry.width }}
-          />
-        </>
-      ) : null}
-      {geometry?.kind === "diamond" ? (
+      {geometry ? (
         <span
-          className="absolute top-10 size-2.5 rotate-45 rounded-[1px] border border-border bg-muted"
-          style={{ left: geometry.x }}
-        />
+          className="absolute top-1.5 block truncate text-xs font-medium"
+          style={{
+            left: nameX,
+            maxWidth:
+              geometry.kind === "bar"
+                ? Math.max(geometry.width, NAME_MIN_WIDTH)
+                : NAME_MIN_WIDTH,
+          }}
+        >
+          {project.name}
+        </span>
+      ) : null}
+      {geometry?.kind === "bar" ? (
+        <span
+          className="absolute top-7 block h-5 overflow-hidden rounded-md border border-border bg-muted"
+          style={{ left: geometry.x, width: geometry.width }}
+        >
+          <span
+            className="absolute inset-y-0 left-0 bg-foreground/10"
+            style={{ width: `${Math.round(done * 100)}%` }}
+          />
+        </span>
       ) : null}
       {milestones.length ? (
-        milestones.map(({ milestone, date }) => (
+        milestones.map(({ milestone, date, x }, index) => (
           <RoadmapMilestoneDiamond
             key={milestone.id}
             milestone={milestone}
             date={date}
-            x={dateToX(date, range, zoom) + PIXELS_PER_DAY[zoom] / 2}
+            x={x}
+            labelWidth={labelWidths[index] ?? null}
           />
         ))
       ) : (

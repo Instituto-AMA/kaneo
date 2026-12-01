@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { PointerEvent as ReactPointerEvent } from "react";
+import type {
+  KeyboardEvent as ReactKeyboardEvent,
+  PointerEvent as ReactPointerEvent,
+} from "react";
 import { dragDates, type DragKind } from "@/components/timeline/drag-dates";
 import {
   PIXELS_PER_DAY,
@@ -20,7 +23,15 @@ export type UseBarDragResult = {
   /** Dates shown during a gesture and its save; null otherwise. */
   preview: BarDragDates | null;
   beginDrag: (kind: DragKind, event: ReactPointerEvent<HTMLElement>) => void;
+  /** Arrow keys nudge by a day (Shift: a week); Enter saves, Escape cancels. */
+  nudge: (kind: DragKind, event: ReactKeyboardEvent<HTMLElement>) => void;
+  /** Leaving the control saves a pending keyboard change. */
+  endNudge: () => void;
 };
+
+const sameDates = (left: BarDragDates, right: BarDragDates) =>
+  left.start.getTime() === right.start.getTime() &&
+  left.end.getTime() === right.end.getTime();
 
 /**
  * Pointer drag for a timeline bar: `move` shifts the whole bar, `start` and
@@ -35,10 +46,21 @@ export function useBarDrag({
 }: UseBarDragOptions): UseBarDragResult {
   const [preview, setPreview] = useState<BarDragDates | null>(null);
   const commitRef = useRef(onCommit);
+  // The dates a keyboard adjustment has reached, before it is saved.
+  const pendingRef = useRef<BarDragDates | null>(null);
 
   useEffect(() => {
     commitRef.current = onCommit;
   }, [onCommit]);
+
+  const save = useCallback((next: BarDragDates) => {
+    // Keep the new dates on screen until the save settles, so the bar does
+    // not jump back to its old dates while the request runs.
+    setPreview(next);
+    void Promise.resolve(commitRef.current(next)).finally(() =>
+      setPreview(null),
+    );
+  }, []);
 
   const beginDrag = useCallback(
     (kind: DragKind, event: ReactPointerEvent<HTMLElement>) => {
@@ -65,19 +87,11 @@ export function useBarDrag({
       const onPointerUp = (upEvent: PointerEvent) => {
         cleanup();
         const next = datesAt(upEvent.clientX);
-        if (
-          next.start.getTime() === origin.start.getTime() &&
-          next.end.getTime() === origin.end.getTime()
-        ) {
+        if (sameDates(next, origin)) {
           setPreview(null);
           return;
         }
-        // Keep the dropped dates on screen until the save settles, so the bar
-        // does not jump back to its old dates while the request runs.
-        setPreview(next);
-        void Promise.resolve(commitRef.current(next)).finally(() =>
-          setPreview(null),
-        );
+        save(next);
       };
 
       const onPointerCancel = () => {
@@ -115,8 +129,47 @@ export function useBarDrag({
       window.addEventListener("pointercancel", onPointerCancel);
       window.addEventListener("keydown", onKeyDown);
     },
-    [initial, range.days, zoom],
+    [initial, range.days, save, zoom],
   );
 
-  return { preview, beginDrag };
+  const endNudge = useCallback(() => {
+    const pending = pendingRef.current;
+    pendingRef.current = null;
+    if (!pending) return;
+    if (sameDates(pending, initial)) setPreview(null);
+    else save(pending);
+  }, [initial, save]);
+
+  const nudge = useCallback(
+    (kind: DragKind, event: ReactKeyboardEvent<HTMLElement>) => {
+      if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+        event.preventDefault();
+        event.stopPropagation();
+        const days =
+          (event.key === "ArrowLeft" ? -1 : 1) * (event.shiftKey ? 7 : 1);
+        const from = pendingRef.current ?? {
+          start: initial.start,
+          end: initial.end,
+        };
+        // One pixel per day turns the day count into the drag delta.
+        const next = dragDates(kind, from, days, 1);
+        pendingRef.current = next;
+        setPreview(next);
+        return;
+      }
+      if (!pendingRef.current) return;
+      if (event.key === "Enter") {
+        event.preventDefault();
+        endNudge();
+      } else if (event.key === "Escape") {
+        event.preventDefault();
+        event.stopPropagation();
+        pendingRef.current = null;
+        setPreview(null);
+      }
+    },
+    [endNudge, initial],
+  );
+
+  return { preview, beginDrag, nudge, endNudge };
 }

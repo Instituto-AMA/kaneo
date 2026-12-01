@@ -21,7 +21,7 @@ import {
 } from "@/components/ui/empty";
 import { Skeleton } from "@/components/ui/skeleton";
 import useReorderMilestones from "@/hooks/mutations/milestone/use-reorder-milestones";
-import useGetMilestones from "@/hooks/queries/milestone/use-get-milestones";
+import useLiveMilestones from "@/hooks/queries/milestone/use-live-milestones";
 import { useGetTasks } from "@/hooks/queries/task/use-get-tasks";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { cn } from "@/lib/cn";
@@ -38,7 +38,7 @@ type MilestoneListProps = {
 export function MilestoneList({ projectId, onOpenTask }: MilestoneListProps) {
   const { t } = useTranslation();
   const { canUpdateProjects } = useWorkspacePermission();
-  const { data: milestones, isLoading, isError } = useGetMilestones(projectId);
+  const { data: milestones, isLoading, isError } = useLiveMilestones(projectId);
   const { data: board } = useGetTasks(projectId);
   const { mutateAsync: reorderMilestones } = useReorderMilestones();
   const [editing, setEditing] = useState<MilestoneWithProgress | null>(null);

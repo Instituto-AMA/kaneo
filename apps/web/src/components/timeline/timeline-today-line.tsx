@@ -1,4 +1,3 @@
-import { useTranslation } from "react-i18next";
 import {
   dateToX,
   PIXELS_PER_DAY,
@@ -12,12 +11,12 @@ type TimelineTodayLineProps = {
   height?: number;
 };
 
+/** The vertical line through today; the header carries its label. */
 export function TimelineTodayLine({
   range,
   zoom,
   height,
 }: TimelineTodayLineProps) {
-  const { t } = useTranslation();
   const today = new Date();
 
   if (today < range.start || today > range.end) {
@@ -33,10 +32,6 @@ export function TimelineTodayLine({
         left,
         ...(height !== undefined ? { height } : {}),
       }}
-    >
-      <span className="absolute top-0 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-primary px-1.5 text-[10px] leading-4 text-primary-foreground">
-        {t("tasks:milestones.today")}
-      </span>
-    </div>
+    />
   );
 }

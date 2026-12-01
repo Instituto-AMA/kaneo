@@ -14,7 +14,7 @@ import {
 import { useScrollToToday } from "@/components/timeline/use-scroll-to-today";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import useGetMilestones from "@/hooks/queries/milestone/use-get-milestones";
+import useLiveMilestones from "@/hooks/queries/milestone/use-live-milestones";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import type { MilestoneWithProgress } from "@/types/milestone";
 import { MilestoneTimelineRow } from "./milestone-timeline-row";
@@ -44,7 +44,7 @@ export function MilestonesTimeline({ projectId }: MilestonesTimelineProps) {
   // timeline header takes to keep the names aligned with the rows.
   const [headerHeight, setHeaderHeight] = useState(0);
 
-  const { data: milestones, isLoading, isError } = useGetMilestones(projectId);
+  const { data: milestones, isLoading, isError } = useLiveMilestones(projectId);
   const { canUpdateProjects } = useWorkspacePermission();
   const canEdit = canUpdateProjects();
 

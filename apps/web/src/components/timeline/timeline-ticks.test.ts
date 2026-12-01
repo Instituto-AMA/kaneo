@@ -9,7 +9,7 @@ describe("buildTicks", () => {
       "month",
       new Date(2026, 0, 15),
     );
-    const { major, minor } = buildTicks(range, "month");
+    const { major, minor } = buildTicks(range, "month", "en-US");
 
     expect(major.map((tick) => tick.label)).toEqual([
       "Jan 2026",
@@ -29,7 +29,7 @@ describe("buildTicks", () => {
       "month",
       new Date(2026, 0, 15),
     );
-    const { major, minor } = buildTicks(range, "month");
+    const { major, minor } = buildTicks(range, "month", "en-US");
 
     for (const tick of [...major, ...minor]) {
       expect(tick.date >= range.start).toBe(true);
@@ -43,7 +43,7 @@ describe("buildTicks", () => {
       "quarter",
       new Date(2026, 1, 10),
     );
-    const { major } = buildTicks(range, "quarter");
+    const { major } = buildTicks(range, "quarter", "en-US");
 
     expect(major.map((tick) => tick.label)).toEqual(["Jan 2026", "Feb", "Mar"]);
   });
@@ -54,7 +54,7 @@ describe("buildTicks", () => {
       "quarter",
       new Date(2026, 3, 15),
     );
-    const { major } = buildTicks(range, "quarter");
+    const { major } = buildTicks(range, "quarter", "en-US");
 
     expect(major.map((tick) => tick.label)).toEqual(["Mar 2026", "Apr", "May"]);
   });
@@ -65,7 +65,7 @@ describe("buildTicks", () => {
       "year",
       new Date(2026, 0, 15),
     );
-    const { major, minor } = buildTicks(range, "year");
+    const { major, minor } = buildTicks(range, "year", "en-US");
 
     expect(major.map((tick) => tick.label)).toEqual(["2026"]);
     expect(minor.map((tick) => tick.label)).toEqual([
@@ -84,7 +84,7 @@ describe("buildTicks", () => {
       "week",
       new Date(2026, 0, 15),
     );
-    const { major, minor } = buildTicks(range, "week");
+    const { major, minor } = buildTicks(range, "week", "en-US");
 
     expect(major[0].label).toBe("Dec 28");
     expect(minor[0].label).toBe("25");

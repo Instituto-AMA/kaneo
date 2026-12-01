@@ -1,4 +1,4 @@
-import { useCallback, useMemo } from "react";
+import { useCallback, useId, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { barGeometry } from "@/components/timeline/bar-geometry";
 import {
@@ -77,7 +77,8 @@ export function MilestoneTimelineBar({
     return { start: start ?? fallback, end: target ?? fallback };
   }, [start, target]);
 
-  const { preview, beginDrag } = useBarDrag({
+  const hintId = useId();
+  const { preview, beginDrag, nudge, endNudge } = useBarDrag({
     range,
     zoom,
     initial,
@@ -96,13 +97,12 @@ export function MilestoneTimelineBar({
   if (geometry.kind === "diamond") {
     const date = start ?? target;
     return (
-      <div
-        className="absolute top-3 flex h-6 items-center gap-1.5"
-        style={{ left: geometry.x }}
-      >
+      // A zero-width anchor on the day's centre: the diamond is centred on it
+      // and the name starts just past the diamond.
+      <div className="absolute top-3 h-6 w-0" style={{ left: geometry.x }}>
         <div
           className={cn(
-            "size-2.5 rotate-45 rounded-[2px] border",
+            "absolute top-1/2 left-0 size-2.5 -translate-x-1/2 -translate-y-1/2 rotate-45 rounded-[2px] border",
             STATE_CLASSES[state],
           )}
           title={
@@ -111,7 +111,7 @@ export function MilestoneTimelineBar({
               : undefined
           }
         />
-        <span className="pointer-events-none truncate text-xs font-medium text-foreground/80">
+        <span className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 whitespace-nowrap text-xs font-medium text-foreground/80">
           {milestone.name}
         </span>
       </div>
@@ -147,9 +147,14 @@ export function MilestoneTimelineBar({
         {canEdit ? (
           <button
             type="button"
-            aria-label={t("tasks:milestones.startDate")}
-            className="absolute inset-y-0 left-0 z-20 w-1.5 cursor-ew-resize touch-none bg-foreground/10 transition-colors hover:bg-foreground/25"
+            aria-label={t("tasks:milestones.barStart", {
+              name: milestone.name,
+            })}
+            className="absolute inset-y-0 left-0 z-20 w-1.5 cursor-ew-resize touch-none bg-foreground/10 outline-none transition-colors hover:bg-foreground/25 focus-visible:bg-primary"
             onPointerDown={(event) => beginDrag("start", event)}
+            onKeyDown={(event) => nudge("start", event)}
+            onBlur={endNudge}
+            aria-describedby={hintId}
           />
         ) : null}
 
@@ -157,9 +162,12 @@ export function MilestoneTimelineBar({
           <button
             type="button"
             aria-label={milestone.name}
-            className="relative z-10 flex h-full min-w-0 flex-1 cursor-grab touch-none items-center px-1.5 text-left active:cursor-grabbing"
+            className="relative z-10 flex h-full min-w-0 flex-1 cursor-grab touch-none items-center px-1.5 text-left outline-none active:cursor-grabbing focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
             title={title}
             onPointerDown={(event) => beginDrag("move", event)}
+            onKeyDown={(event) => nudge("move", event)}
+            onBlur={endNudge}
+            aria-describedby={hintId}
           >
             {showLabelInside ? (
               <span className="truncate text-xs font-medium text-foreground">
@@ -180,12 +188,23 @@ export function MilestoneTimelineBar({
         {canEdit ? (
           <button
             type="button"
-            aria-label={t("tasks:milestones.targetDate")}
-            className="absolute inset-y-0 right-0 z-20 w-1.5 cursor-ew-resize touch-none bg-foreground/10 transition-colors hover:bg-foreground/25"
+            aria-label={t("tasks:milestones.barEnd", {
+              name: milestone.name,
+            })}
+            className="absolute inset-y-0 right-0 z-20 w-1.5 cursor-ew-resize touch-none bg-foreground/10 outline-none transition-colors hover:bg-foreground/25 focus-visible:bg-primary"
             onPointerDown={(event) => beginDrag("end", event)}
+            onKeyDown={(event) => nudge("end", event)}
+            onBlur={endNudge}
+            aria-describedby={hintId}
           />
         ) : null}
       </div>
+
+      {canEdit ? (
+        <span id={hintId} className="sr-only">
+          {t("tasks:milestones.dragHint")}
+        </span>
+      ) : null}
 
       {showLabelInside ? null : (
         <span

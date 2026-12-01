@@ -162,9 +162,8 @@ async function createTask({
       message: "Create the task in an open column to make it repeat",
     });
 
-  if (milestoneId) await assertMilestoneInProject(milestoneId, projectId);
-
   const { createdTask, workspaceId } = await db.transaction(async (tx) => {
+    if (milestoneId) await assertMilestoneInProject(milestoneId, projectId, tx);
     const taskNumber = await claimTaskNumber(projectId, tx);
     const workspaceId = await getProjectWorkspaceId(projectId, tx);
     const nextPosition = await nextTaskPosition(

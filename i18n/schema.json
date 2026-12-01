@@ -16581,9 +16581,6 @@
 						"overdue": {
 							"type": "string"
 						},
-						"completed": {
-							"type": "string"
-						},
 						"modeList": {
 							"type": "string"
 						},
@@ -16602,19 +16599,10 @@
 						"openTask": {
 							"type": "string"
 						},
-						"set": {
-							"type": "string"
-						},
-						"change": {
-							"type": "string"
-						},
 						"searchPlaceholder": {
 							"type": "string"
 						},
 						"createNamed": {
-							"type": "string"
-						},
-						"noResults": {
 							"type": "string"
 						},
 						"created": {
@@ -16683,6 +16671,15 @@
 						"dateRange": {
 							"type": "string"
 						},
+						"barStart": {
+							"type": "string"
+						},
+						"barEnd": {
+							"type": "string"
+						},
+						"dragHint": {
+							"type": "string"
+						},
 						"due": {
 							"type": "string"
 						},
@@ -16737,18 +16734,14 @@
 						"progress",
 						"noTasks",
 						"overdue",
-						"completed",
 						"modeList",
 						"modeTimeline",
 						"mode",
 						"moveToBacklog",
 						"removeFromMilestone",
 						"openTask",
-						"set",
-						"change",
 						"searchPlaceholder",
 						"createNamed",
-						"noResults",
 						"created",
 						"updated",
 						"deleted",
@@ -16771,6 +16764,9 @@
 						"unscheduled",
 						"unscheduledHint",
 						"dateRange",
+						"barStart",
+						"barEnd",
+						"dragHint",
 						"due",
 						"filter",
 						"bulkSet"
@@ -17488,9 +17484,6 @@
 						"pageTitle": {
 							"type": "string"
 						},
-						"allProjects": {
-							"type": "string"
-						},
 						"empty": {
 							"type": "string"
 						},
@@ -17513,7 +17506,6 @@
 					"required": [
 						"title",
 						"pageTitle",
-						"allProjects",
 						"empty",
 						"noMilestones",
 						"noMilestonesHint",

@@ -2,6 +2,7 @@ import { ExternalLinkIcon, ListMinusIcon, XIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { RowActionsMenu } from "@/components/settings/row-actions-menu";
 import useUpdateTaskMilestone from "@/hooks/mutations/task/use-update-task-milestone";
+import { useCachedProject } from "@/hooks/queries/task/use-cached-project";
 import { useUpdateTaskStatus } from "@/hooks/mutations/task/use-update-task-status";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { getStatusLabel } from "@/lib/i18n/domain";
@@ -21,6 +22,7 @@ export function MilestoneTaskRow({
 }: MilestoneTaskRowProps) {
   const { t } = useTranslation();
   const { canUpdateTasks } = useWorkspacePermission();
+  const projectSlug = useCachedProject((project) => project.slug);
   const { mutateAsync: updateStatus } = useUpdateTaskStatus();
   const { mutateAsync: updateMilestone } = useUpdateTaskMilestone();
   const isPlanned = task.status === "planned";
@@ -50,7 +52,7 @@ export function MilestoneTaskRow({
   return (
     <div className="flex items-center gap-2 px-3 py-2 text-sm">
       <span className="w-14 shrink-0 truncate font-mono text-xs text-muted-foreground">
-        #{task.number}
+        {projectSlug ? `${projectSlug}-${task.number}` : `#${task.number}`}
       </span>
       <button
         type="button"
