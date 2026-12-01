@@ -1,6 +1,7 @@
 import { asc, eq } from "drizzle-orm";
 import db from "../../database";
 import { milestoneTable } from "../../database/schema";
+import { getBlockedBy } from "./milestone-dependencies";
 import { EMPTY_PROGRESS, getMilestoneProgress } from "./milestone-progress";
 
 async function getMilestones(projectId: string) {
@@ -15,12 +16,15 @@ async function getMilestones(projectId: string) {
     );
 
   // One progress lookup for the whole list keeps the query count fixed.
-  const progress = await getMilestoneProgress(
-    milestones.map((milestone) => milestone.id),
-  );
+  const ids = milestones.map((milestone) => milestone.id);
+  const [progress, blockedBy] = await Promise.all([
+    getMilestoneProgress(ids),
+    getBlockedBy(db, ids),
+  ]);
 
   return milestones.map((milestone) => ({
     ...milestone,
+    blockedBy: blockedBy.get(milestone.id) ?? [],
     progress: progress.get(milestone.id) ?? EMPTY_PROGRESS,
   }));
 }

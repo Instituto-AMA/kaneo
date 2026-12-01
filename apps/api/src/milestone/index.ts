@@ -13,6 +13,7 @@ import getWorkspaceRoadmap from "./controllers/get-workspace-roadmap";
 import reorderMilestones from "./controllers/reorder-milestones";
 import updateMilestone from "./controllers/update-milestone";
 import {
+  milestoneDetailSchema,
   milestoneListSchema,
   milestoneSchema,
   reorderMilestonesResponseSchema,
@@ -67,9 +68,9 @@ const createMilestoneRoute = createRoute({
     },
   },
   responses: {
-    200: jsonResponse("The created milestone", milestoneSchema),
+    200: jsonResponse("The created milestone", milestoneDetailSchema),
     400: errorResponse(
-      "Invalid body, or the start date is after the target date",
+      "Invalid body, the start date is after the target date, or a blocking milestone is outside the project or would form a loop",
     ),
     403: errorResponse(
       "No access to the project, or missing project:update permission",
@@ -151,9 +152,9 @@ const updateMilestoneRoute = createRoute({
     },
   },
   responses: {
-    200: jsonResponse("The updated milestone", milestoneSchema),
+    200: jsonResponse("The updated milestone", milestoneDetailSchema),
     400: errorResponse(
-      "Invalid body, or the start date is after the target date",
+      "Invalid body, the start date is after the target date, or a blocking milestone is outside the project or would form a loop",
     ),
     403: errorResponse(
       "No access to the project, or missing project:update permission",

@@ -10,6 +10,7 @@ export type UpdateMilestoneRequest = {
   startDate?: string | null;
   targetDate?: string | null;
   checkpoints?: MilestoneCheckpointInput[];
+  blockedBy?: string[];
 };
 
 async function updateMilestone({
@@ -19,10 +20,18 @@ async function updateMilestone({
   startDate,
   targetDate,
   checkpoints,
+  blockedBy,
 }: UpdateMilestoneRequest) {
   const response = await client.milestone[":id"].$put({
     param: { id },
-    json: { name, description, startDate, targetDate, checkpoints },
+    json: {
+      name,
+      description,
+      startDate,
+      targetDate,
+      checkpoints,
+      blockedBy,
+    },
   });
 
   if (!response.ok) {

@@ -10,6 +10,7 @@ export type CreateMilestoneRequest = {
   startDate?: string | null;
   targetDate?: string | null;
   checkpoints?: MilestoneCheckpointInput[];
+  blockedBy?: string[];
 };
 
 async function createMilestone({
@@ -19,10 +20,18 @@ async function createMilestone({
   startDate,
   targetDate,
   checkpoints,
+  blockedBy,
 }: CreateMilestoneRequest) {
   const response = await client.milestone.project[":projectId"].$post({
     param: { projectId },
-    json: { name, description, startDate, targetDate, checkpoints },
+    json: {
+      name,
+      description,
+      startDate,
+      targetDate,
+      checkpoints,
+      blockedBy,
+    },
   });
 
   if (!response.ok) {

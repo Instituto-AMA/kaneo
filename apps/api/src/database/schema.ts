@@ -719,6 +719,41 @@ export const milestoneTable = pgTable(
   ],
 );
 
+/**
+ * "Blocker milestone blocks blocked milestone": the blocked one should not
+ * start before the blocker ends. Both belong to the same project.
+ */
+export const milestoneDependencyTable = pgTable(
+  "milestone_dependency",
+  {
+    id: text("id")
+      .$defaultFn(() => createId())
+      .primaryKey(),
+    blockerMilestoneId: text("blocker_milestone_id")
+      .notNull()
+      .references(() => milestoneTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    blockedMilestoneId: text("blocked_milestone_id")
+      .notNull()
+      .references(() => milestoneTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    createdAt: timestamp("created_at", { mode: "date" })
+      .default(utcNow)
+      .notNull(),
+  },
+  (table) => [
+    uniqueIndex("milestone_dependency_pair_idx").on(
+      table.blockerMilestoneId,
+      table.blockedMilestoneId,
+    ),
+    index("milestone_dependency_blocked_idx").on(table.blockedMilestoneId),
+  ],
+);
+
 export const taskTable = pgTable(
   "task",
   {

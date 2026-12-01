@@ -11,6 +11,8 @@ A milestone is a checkpoint inside a project with a name, an optional descriptio
 
 A milestone can also carry **checkpoints**: named dates inside it, such as "Migration starts" halfway through a pilot and "Cutover" at its end. Add them in the milestone's create or edit dialog. A checkpoint may fall before the start or after the target date.
 
+A milestone can be **blocked by** other milestones of the same project: it should start only after they end. Pick them in the dialog's **Blocked by** field, or draw the link on the timeline. Kaneo refuses links that would make milestones wait for each other in a loop.
+
 ## Manage milestones
 
 Open a project and select the **Milestones** tab next to **Tasks** and **Backlog**. From there you can create, edit, or delete milestones, or drag them to reorder. Deleting a milestone keeps all of its tasks—they simply lose their milestone assignment.
@@ -46,7 +48,9 @@ The **Milestones** tab includes both **List** and **Timeline** views. On the tim
 - Checkpoints show as dots on the bar with their names under them. One outside the milestone's dates sits past the bar, joined to it by a dashed line.
 - Drag the middle of a bar to move both dates, or drag its start or end edge to change just that date.
 - Drag any empty part of the timeline to move it in every direction. Near either edge, the timeline adds more days, so you can keep going past the first and last milestone.
-- Double-click a milestone, or use the arrow next to its name, to show its tasks that have a start or due date as bars under it. Click a task to open it.
+- Double-click a milestone, or use the arrow next to its name, to show its tasks that have a start or due date as bars under it, with their status and assignee. Click a task to open it, or drag its bar to move its dates (drag an end to change only that date). The new dates show above the bar while you drag.
+- Arrows join a milestone to the milestones it blocks. To add one, hover a milestone, grab the dot after the end of its bar and drop it on another milestone. Click an arrow to remove it. An arrow turns red and dashed when the blocked milestone starts before the blocking one ends.
+- Hover an expanded task to see the arrows of its "blocks" relations to the other tasks shown.
 - With the keyboard, focus a bar or one of its edges and use the left and right arrows to move it by a day, or by a week with Shift. Enter or moving focus away saves; Escape cancels.
 - Zoom between **Week**, **Month**, **Quarter**, and **Year**, and use **Today** to jump to the current date.
 
@@ -66,3 +70,5 @@ You can also manage milestones programmatically:
 - **MCP**: Available tools are `list_project_milestones`, `create_milestone`, `update_milestone`, `delete_milestone`, and `set_task_milestone`.
 
 Checkpoints travel as a `checkpoints` list of `{ id, name, date }` on the milestone. Sending the list on create or update replaces the stored one; keep an existing checkpoint by sending its `id`.
+
+Dependencies travel as `blockedBy`, the ids of the milestones that block this one. It works the same way: sending it replaces the stored list, and a loop or a milestone from another project is refused with `400`.

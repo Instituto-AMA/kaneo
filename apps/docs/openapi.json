@@ -4862,11 +4862,19 @@
           {
             "type": "object",
             "properties": {
+              "blockedBy": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Ids of the milestones in the same project that block this one: it should not start before they end."
+              },
               "progress": {
                 "$ref": "#/components/schemas/MilestoneProgress"
               }
             },
             "required": [
+              "blockedBy",
               "progress"
             ]
           }
@@ -4982,6 +4990,28 @@
           "position",
           "createdAt",
           "updatedAt"
+        ]
+      },
+      "MilestoneDetail": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Milestone"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "blockedBy": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Ids of the milestones in the same project that block this one: it should not start before they end."
+              }
+            },
+            "required": [
+              "blockedBy"
+            ]
+          }
         ]
       },
       "Roadmap": {
@@ -26692,6 +26722,15 @@
                     },
                     "maxItems": 30,
                     "description": "Named dates inside the milestone, shown as dots on its timeline bar. They may fall outside the start and target dates. The list replaces the stored one."
+                  },
+                  "blockedBy": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "maxItems": 50,
+                    "description": "Ids of milestones in the same project that block this one. The list replaces the stored one; a loop is refused."
                   }
                 },
                 "required": [
@@ -26707,13 +26746,13 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Milestone"
+                  "$ref": "#/components/schemas/MilestoneDetail"
                 }
               }
             }
           },
           "400": {
-            "description": "Invalid body, or the start date is after the target date",
+            "description": "Invalid body, the start date is after the target date, or a blocking milestone is outside the project or would form a loop",
             "content": {
               "application/json": {
                 "schema": {
@@ -27018,6 +27057,15 @@
                     },
                     "maxItems": 30,
                     "description": "Named dates inside the milestone, shown as dots on its timeline bar. They may fall outside the start and target dates. The list replaces the stored one."
+                  },
+                  "blockedBy": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "maxItems": 50,
+                    "description": "Ids of milestones in the same project that block this one. The list replaces the stored one; a loop is refused."
                   }
                 },
                 "description": "Only the fields sent change. The start date can't be after the target date."
@@ -27031,13 +27079,13 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Milestone"
+                  "$ref": "#/components/schemas/MilestoneDetail"
                 }
               }
             }
           },
           "400": {
-            "description": "Invalid body, or the start date is after the target date",
+            "description": "Invalid body, the start date is after the target date, or a blocking milestone is outside the project or would form a loop",
             "content": {
               "application/json": {
                 "schema": {

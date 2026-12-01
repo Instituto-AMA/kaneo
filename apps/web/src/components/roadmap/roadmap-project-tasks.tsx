@@ -8,6 +8,8 @@ import type {
   TimelineZoom,
 } from "@/components/timeline/timeline-scale";
 import { useGetTasks } from "@/hooks/queries/task/use-get-tasks";
+import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
+import { cn } from "@/lib/cn";
 import type { RoadmapProject } from "@/types/milestone";
 import { ROADMAP_LABEL_WIDTH } from "./roadmap-label-width";
 
@@ -32,6 +34,8 @@ export function RoadmapProjectTasks({
   const { data: board, isPending, isError } = useGetTasks(project.id);
   const items = useMemo(() => (board ? scheduledTasks(board) : []), [board]);
   const open = (taskId: string) => onOpenTask(project.id, taskId);
+  const { canUpdateTasks } = useWorkspacePermission();
+  const canEdit = canUpdateTasks();
 
   if (isError || items.length === 0) {
     const message = isError
@@ -57,23 +61,32 @@ export function RoadmapProjectTasks({
 
   return (
     <>
-      {items.map((item) => (
-        <div key={item.task.id} className="flex">
+      {items.map((item, index) => (
+        <div
+          key={item.task.id}
+          className="group/line flex motion-safe:animate-timeline-row-in"
+        >
           <div
             className="sticky left-0 z-20 shrink-0 border-border border-r border-b bg-background"
             style={{ width: ROADMAP_LABEL_WIDTH }}
           >
-            <TaskTimelineLabel
-              item={item}
-              projectSlug={project.slug}
-              onOpen={open}
-            />
+            <div className="h-full transition-colors duration-150 group-hover/line:bg-accent/40">
+              <TaskTimelineLabel
+                item={item}
+                projectSlug={project.slug}
+                onOpen={open}
+                last={index === items.length - 1}
+              />
+            </div>
           </div>
           <div
-            className="relative h-8 border-border/40 border-b bg-muted/20"
+            className={cn(
+              "relative isolate h-8 border-border/40 border-b bg-muted/25 transition-colors duration-150 group-hover/line:bg-accent/30",
+            )}
             style={{ width }}
           >
             <TaskTimelineBar
+              canEdit={canEdit}
               item={item}
               projectSlug={project.slug}
               range={range}

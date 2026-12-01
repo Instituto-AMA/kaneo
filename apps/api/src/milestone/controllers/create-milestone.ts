@@ -3,6 +3,7 @@ import { HTTPException } from "hono/http-exception";
 import db from "../../database";
 import { milestoneTable } from "../../database/schema";
 import { publishEvent } from "../../events";
+import { replaceBlockedBy } from "./milestone-dependencies";
 import { parseCheckpoints } from "./parse-checkpoints";
 import {
   assertMilestoneRange,
@@ -17,6 +18,7 @@ async function createMilestone(
     startDate?: string | null;
     targetDate?: string | null;
     checkpoints?: { id?: string; name: string; date: string }[];
+    blockedBy?: string[];
   },
 ) {
   const startDate = parseMilestoneDate(body.startDate) ?? null;
@@ -24,27 +26,32 @@ async function createMilestone(
 
   assertMilestoneRange(startDate, targetDate);
 
-  const [maxPositionResult] = await db
-    .select({ maxPosition: max(milestoneTable.position) })
-    .from(milestoneTable)
-    .where(eq(milestoneTable.projectId, projectId));
+  const created = await db.transaction(async (tx) => {
+    const [maxPositionResult] = await tx
+      .select({ maxPosition: max(milestoneTable.position) })
+      .from(milestoneTable)
+      .where(eq(milestoneTable.projectId, projectId));
 
-  const [created] = await db
-    .insert(milestoneTable)
-    .values({
-      projectId,
-      name: body.name,
-      description: body.description ?? null,
-      startDate,
-      targetDate,
-      checkpoints: parseCheckpoints(body.checkpoints ?? []),
-      position: (maxPositionResult?.maxPosition ?? 0) + 1,
-    })
-    .returning();
+    const [row] = await tx
+      .insert(milestoneTable)
+      .values({
+        projectId,
+        name: body.name,
+        description: body.description ?? null,
+        startDate,
+        targetDate,
+        checkpoints: parseCheckpoints(body.checkpoints ?? []),
+        position: (maxPositionResult?.maxPosition ?? 0) + 1,
+      })
+      .returning();
 
-  if (!created) {
-    throw new HTTPException(500, { message: "Failed to create milestone" });
-  }
+    if (!row) {
+      throw new HTTPException(500, { message: "Failed to create milestone" });
+    }
+
+    const blockedBy = await replaceBlockedBy(tx, row, body.blockedBy ?? []);
+    return { ...row, blockedBy };
+  });
 
   await publishEvent("project.updated", { projectId });
 

@@ -3,6 +3,7 @@ import db from "../../database";
 import { milestoneTable, projectTable } from "../../database/schema";
 import { projectAccessCondition } from "../../project-access/project-access-condition";
 import { deriveProjectRange, sumProgress } from "./derive-project-range";
+import { getBlockedBy } from "./milestone-dependencies";
 import { EMPTY_PROGRESS, getMilestoneProgress } from "./milestone-progress";
 
 export default async function getWorkspaceRoadmap(
@@ -60,9 +61,11 @@ export default async function getWorkspaceRoadmap(
 
   // One grouped query for every milestone of every project: the roadmap never
   // loads a project's tasks one milestone at a time.
-  const progressByMilestone = await getMilestoneProgress(
-    milestones.map((milestone) => milestone.id),
-  );
+  const milestoneIds = milestones.map((milestone) => milestone.id);
+  const [progressByMilestone, blockedByMilestone] = await Promise.all([
+    getMilestoneProgress(milestoneIds),
+    getBlockedBy(db, milestoneIds),
+  ]);
 
   const milestonesByProject = new Map<string, typeof milestones>();
   for (const milestone of milestones) {
@@ -76,6 +79,7 @@ export default async function getWorkspaceRoadmap(
     const projectMilestones = milestonesByProject.get(project.id) ?? [];
     const milestonesWithProgress = projectMilestones.map((milestone) => ({
       ...milestone,
+      blockedBy: blockedByMilestone.get(milestone.id) ?? [],
       progress: progressByMilestone.get(milestone.id) ?? EMPTY_PROGRESS,
     }));
     const range = deriveProjectRange(projectMilestones);

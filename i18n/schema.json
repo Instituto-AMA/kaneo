@@ -16575,6 +16575,54 @@
 						"plannedCount_other": {
 							"type": "string"
 						},
+						"blockedBy": {
+							"type": "string"
+						},
+						"blockedByPlaceholder": {
+							"type": "string"
+						},
+						"blockedByEmpty": {
+							"type": "string"
+						},
+						"blockedByHint": {
+							"type": "string"
+						},
+						"removeDependency": {
+							"type": "string"
+						},
+						"dragRange_one": {
+							"type": "string"
+						},
+						"dragRange_zero": {
+							"type": "string"
+						},
+						"dragRange_two": {
+							"type": "string"
+						},
+						"dragRange_few": {
+							"type": "string"
+						},
+						"dragRange_many": {
+							"type": "string"
+						},
+						"dragRange_other": {
+							"type": "string"
+						},
+						"connectHint": {
+							"type": "string"
+						},
+						"dependencyLoop": {
+							"type": "string"
+						},
+						"dependencyAdded": {
+							"type": "string"
+						},
+						"blocksArrow": {
+							"type": "string"
+						},
+						"dependencyConflict": {
+							"type": "string"
+						},
 						"checkpoints": {
 							"type": "string"
 						},
@@ -16789,6 +16837,16 @@
 						"noMilestone",
 						"noMilestoneSection",
 						"progress",
+						"blockedBy",
+						"blockedByPlaceholder",
+						"blockedByEmpty",
+						"blockedByHint",
+						"removeDependency",
+						"connectHint",
+						"dependencyLoop",
+						"dependencyAdded",
+						"blocksArrow",
+						"dependencyConflict",
 						"checkpoints",
 						"checkpointsHint",
 						"checkpointName",

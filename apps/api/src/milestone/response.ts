@@ -45,8 +45,17 @@ export const milestoneProgressSchema = z
   })
   .openapi("MilestoneProgress");
 
+const blockedBy = z.array(z.string()).openapi({
+  description:
+    "Ids of the milestones in the same project that block this one: it should not start before they end.",
+});
+
+export const milestoneDetailSchema = milestoneSchema
+  .extend({ blockedBy })
+  .openapi("MilestoneDetail");
+
 export const milestoneWithProgressSchema = milestoneSchema
-  .extend({ progress: milestoneProgressSchema })
+  .extend({ blockedBy, progress: milestoneProgressSchema })
   .openapi("MilestoneWithProgress");
 
 export const milestoneListSchema = z.array(milestoneWithProgressSchema);

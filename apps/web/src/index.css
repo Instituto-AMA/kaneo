@@ -119,6 +119,8 @@ input:-webkit-autofill:active {
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --animate-skeleton: skeleton 2s -1s infinite linear;
   --animate-caret-blink: caret-blink 1.25s ease-out infinite;
+  /* A timeline row revealed by expanding a milestone or project. */
+  --animate-timeline-row-in: timeline-row-in 180ms var(--ease-out) both;
   --font-sans: var(--font-sans);
   --font-heading: var(--font-heading);
   --font-mono: var(--font-mono);
@@ -208,6 +210,12 @@ input:-webkit-autofill:active {
   @keyframes skeleton {
     to {
       background-position: -200% 0;
+    }
+  }
+  @keyframes timeline-row-in {
+    from {
+      opacity: 0;
+      transform: translateY(-4px);
     }
   }
   @keyframes caret-blink {

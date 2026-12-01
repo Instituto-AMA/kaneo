@@ -32,12 +32,18 @@ const checkpoints = z
       "Named dates inside the milestone, shown as dots on its timeline bar. They may fall outside the start and target dates. The list replaces the stored one.",
   });
 
+const blockedBy = z.array(z.string().min(1)).max(50).openapi({
+  description:
+    "Ids of milestones in the same project that block this one. The list replaces the stored one; a loop is refused.",
+});
+
 export const createMilestoneBody = z.object({
   name,
   description: z.string().max(10_000).nullable().optional(),
   startDate: isoDate.nullable().optional(),
   targetDate: isoDate.nullable().optional(),
   checkpoints: checkpoints.optional(),
+  blockedBy: blockedBy.optional(),
 });
 
 export const updateMilestoneBody = z
@@ -51,6 +57,7 @@ export const updateMilestoneBody = z
       description: "Send null to clear the target date.",
     }),
     checkpoints: checkpoints.optional(),
+    blockedBy: blockedBy.optional(),
   })
   .openapi({
     description:

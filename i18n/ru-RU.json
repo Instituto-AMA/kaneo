@@ -4239,7 +4239,21 @@
 			"expandTasks": "Show the dated tasks of {{name}}",
 			"noScheduledTasks": "No tasks with dates",
 			"removeCheckpoint": "Remove checkpoint {{number}}",
-			"timelineHint": "Drag the empty area to move · double-click a milestone to see its tasks"
+			"timelineHint": "Drag the empty area to move · double-click a milestone to see its tasks",
+			"blockedBy": "Blocked by",
+			"blockedByEmpty": "No other milestone can block this one",
+			"blockedByHint": "This milestone should start only after these end. On the timeline, drag from the end of one bar onto another to link them.",
+			"blockedByPlaceholder": "Pick milestones that must end first",
+			"blocksArrow": "{{from}} blocks {{to}}",
+			"connectHint": "Drag onto another milestone to make it wait for this one",
+			"dependencyAdded": "{{to}} now waits for {{from}}",
+			"dependencyConflict": "starts before it ends",
+			"dependencyLoop": "These milestones would wait for each other in a loop.",
+			"dragRange_few": "{{start}} – {{end}} · {{count}} days",
+			"dragRange_many": "{{start}} – {{end}} · {{count}} days",
+			"dragRange_one": "{{start}} – {{end}} · {{count}} day",
+			"dragRange_other": "{{start}} – {{end}} · {{count}} days",
+			"removeDependency": "Remove link"
 		}
 	},
 	"invitations": {

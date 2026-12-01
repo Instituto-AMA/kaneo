@@ -1,6 +1,7 @@
 import { useCallback, useId, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { barGeometry } from "@/components/timeline/bar-geometry";
+import { DragDatePill } from "@/components/timeline/drag-date-pill";
 import {
   milestoneState,
   type MilestoneState,
@@ -22,6 +23,8 @@ type MilestoneTimelineBarProps = {
   range: TimelineRange;
   zoom: TimelineZoom;
   canEdit: boolean;
+  /** Starts drawing a "blocks" arrow from this milestone to another. */
+  onConnectStart?: (event: React.PointerEvent<HTMLElement>) => void;
 };
 
 /** Minimum width of a bar, so a same-day milestone stays visible. */
@@ -40,6 +43,7 @@ export function MilestoneTimelineBar({
   range,
   zoom,
   canEdit,
+  onConnectStart,
 }: MilestoneTimelineBarProps) {
   const { t } = useTranslation();
   const updateMilestone = useUpdateMilestone();
@@ -94,27 +98,49 @@ export function MilestoneTimelineBar({
 
   if (!geometry) return null;
 
+  // Grabbed from the bar's end and dropped on another milestone, it makes
+  // that milestone wait for this one. Mouse only: the dialog's "Blocked by"
+  // field is the keyboard path.
+  const connector = (left: number) =>
+    canEdit && onConnectStart ? (
+      <span
+        aria-hidden="true"
+        data-no-pan=""
+        title={t("tasks:milestones.connectHint")}
+        onPointerDown={(event) => {
+          event.preventDefault();
+          event.stopPropagation();
+          onConnectStart(event);
+        }}
+        className="absolute top-6 z-20 flex size-4 -translate-x-1/2 -translate-y-1/2 cursor-crosshair items-center justify-center rounded-full opacity-0 transition-opacity duration-150 group-hover/row:opacity-100"
+        style={{ left }}
+      >
+        <span className="size-2 rounded-full border-2 border-foreground/70 bg-background" />
+      </span>
+    ) : null;
+
   if (geometry.kind === "diamond") {
     const date = start ?? target;
     return (
-      // A zero-width anchor on the day's centre: the diamond is centred on it
-      // and the name starts just past the diamond.
-      <div className="absolute top-3 h-6 w-0" style={{ left: geometry.x }}>
-        <div
-          className={cn(
-            "absolute top-1/2 left-0 size-2.5 -translate-x-1/2 -translate-y-1/2 rotate-45 rounded-[2px] border",
-            STATE_CLASSES[state],
-          )}
-          title={
-            date
-              ? t("tasks:milestones.due", { date: formatDateShort(date) })
-              : undefined
-          }
-        />
-        <span className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 whitespace-nowrap text-xs font-medium text-foreground/80">
-          {milestone.name}
-        </span>
-      </div>
+      <>
+        <div className="absolute top-3 h-6 w-0" style={{ left: geometry.x }}>
+          <div
+            className={cn(
+              "absolute top-1/2 left-0 size-2.5 -translate-x-1/2 -translate-y-1/2 rotate-45 rounded-[2px] border",
+              STATE_CLASSES[state],
+            )}
+            title={
+              date
+                ? t("tasks:milestones.due", { date: formatDateShort(date) })
+                : undefined
+            }
+          />
+          <span className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 whitespace-nowrap text-xs font-medium text-foreground/80">
+            {milestone.name}
+          </span>
+        </div>
+        {connector(geometry.x - 14)}
+      </>
     );
   }
 
@@ -209,11 +235,20 @@ export function MilestoneTimelineBar({
       {showLabelInside ? null : (
         <span
           className="pointer-events-none absolute top-3 flex h-6 items-center whitespace-nowrap pl-1 text-xs font-medium text-foreground/80"
-          style={{ left: x + Math.max(width, MIN_BAR_WIDTH) + 4 }}
+          style={{
+            // Leave room for the connector that shows on hover.
+            left: x + Math.max(width, MIN_BAR_WIDTH) + (canEdit ? 18 : 4),
+          }}
         >
           {milestone.name}
         </span>
       )}
+
+      {connector(x + Math.max(width, MIN_BAR_WIDTH) + 9)}
+
+      {preview ? (
+        <DragDatePill start={preview.start} end={preview.end} x={x} top={12} />
+      ) : null}
     </>
   );
 }

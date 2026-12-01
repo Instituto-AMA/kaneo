@@ -1,16 +1,14 @@
-import { ChevronRight } from "lucide-react";
-import { useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { DependencyArrows } from "@/components/timeline/dependency-arrows";
 import { parseDate } from "@/components/timeline/parse-date";
-import {
-  type ScheduledTask,
-  scheduledTasks,
-} from "@/components/timeline/scheduled-tasks";
-import {
-  TASK_ROW_HEIGHT,
-  TaskTimelineBar,
-} from "@/components/timeline/task-timeline-bar";
+import { TaskTimelineBar } from "@/components/timeline/task-timeline-bar";
 import { TaskTimelineLabel } from "@/components/timeline/task-timeline-label";
+import {
+  type TimelineArrow,
+  type TimelineLink,
+  timelineArrows,
+} from "@/components/timeline/timeline-arrows";
 import { TimelineGrid } from "@/components/timeline/timeline-grid";
 import { TimelineHeader } from "@/components/timeline/timeline-header";
 import { TimelineTodayLine } from "@/components/timeline/timeline-today-line";
@@ -26,12 +24,25 @@ import { useGrowingRange } from "@/components/timeline/use-growing-range";
 import { useScrollToToday } from "@/components/timeline/use-scroll-to-today";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import useUpdateMilestone from "@/hooks/mutations/milestone/use-update-milestone";
 import useLiveMilestones from "@/hooks/queries/milestone/use-live-milestones";
+import useGetProjectTaskRelations from "@/hooks/queries/task-relation/use-get-project-task-relations";
 import { useGetTasks } from "@/hooks/queries/task/use-get-tasks";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { cn } from "@/lib/cn";
+import { toast } from "@/lib/toast";
 import type { MilestoneWithProgress } from "@/types/milestone";
+import { MilestoneRowLabel } from "./milestone-row-label";
 import { MilestoneTimelineRow } from "./milestone-timeline-row";
+import {
+  placeBars,
+  rowHeight,
+  rowKey,
+  type TimelineRow,
+  taskBarKey,
+  timelineRows,
+} from "./timeline-rows";
+import { useMilestoneConnect } from "./use-milestone-connect";
 
 export type MilestonesTimelineProps = {
   workspaceId: string;
@@ -39,25 +50,8 @@ export type MilestonesTimelineProps = {
   onOpenTask: (taskId: string) => void;
 };
 
-/** Height of one milestone row, in pixels (h-12). */
-const ROW_HEIGHT = 48;
-/** Width of the sticky name column, in pixels (w-56). */
-const LABEL_WIDTH = 224;
-
-type TimelineRow =
-  | { kind: "milestone"; milestone: MilestoneWithProgress }
-  | { kind: "task"; item: ScheduledTask }
-  | { kind: "noTasks"; milestoneId: string };
-
-const rowHeight = (row: TimelineRow) =>
-  row.kind === "milestone" ? ROW_HEIGHT : TASK_ROW_HEIGHT;
-
-const rowKey = (row: TimelineRow) =>
-  row.kind === "milestone"
-    ? row.milestone.id
-    : row.kind === "task"
-      ? `task-${row.item.task.id}`
-      : `none-${row.milestoneId}`;
+/** Width of the sticky name column, in pixels (w-72). */
+const LABEL_WIDTH = 288;
 
 export function MilestonesTimeline({
   projectId,
@@ -70,8 +64,16 @@ export function MilestonesTimeline({
 
   const { data: milestones, isLoading, isError } = useLiveMilestones(projectId);
   const { data: board } = useGetTasks(projectId);
-  const { canUpdateProjects } = useWorkspacePermission();
+  const { data: relations } = useGetProjectTaskRelations(projectId);
+  const { mutateAsync: updateMilestone } = useUpdateMilestone();
+  const layerRef = useRef<HTMLDivElement>(null);
+  const [selectedArrow, setSelectedArrow] = useState<string | null>(null);
+  // Task arrows are many; only the hovered task's show, so they explain one
+  // task at a time instead of covering the bars.
+  const [hoveredTask, setHoveredTask] = useState<string | null>(null);
+  const { canUpdateProjects, canUpdateTasks } = useWorkspacePermission();
   const canEdit = canUpdateProjects();
+  const canEditTasks = canUpdateTasks();
 
   const dated = useMemo(
     () =>
@@ -91,19 +93,10 @@ export function MilestonesTimeline({
     [milestones],
   );
 
-  const rows = useMemo<TimelineRow[]>(() => {
-    const list: TimelineRow[] = [];
-    for (const milestone of dated) {
-      list.push({ kind: "milestone", milestone });
-      if (!expanded.has(milestone.id)) continue;
-      const tasks = board ? scheduledTasks(board, milestone.id) : [];
-      if (tasks.length === 0) {
-        list.push({ kind: "noTasks", milestoneId: milestone.id });
-      }
-      for (const item of tasks) list.push({ kind: "task", item });
-    }
-    return list;
-  }, [dated, expanded, board]);
+  const rows = useMemo<TimelineRow[]>(
+    () => timelineRows(dated, expanded, board),
+    [dated, expanded, board],
+  );
 
   const dates = useMemo(() => {
     const all: Date[] = [];
@@ -132,6 +125,118 @@ export function MilestonesTimeline({
   const scrollToToday = useScrollToToday(scrollRef, range, zoom);
   useDragToPan(scrollRef, hasTrack);
   const projectSlug = board?.slug;
+  const contentHeight = rows.reduce((sum, row) => sum + rowHeight(row), 0);
+
+  const bars = useMemo(() => placeBars(rows, range, zoom), [rows, range, zoom]);
+  const { draft, start: startConnect } = useMilestoneConnect({
+    projectId,
+    milestones: dated,
+    bars,
+    layerRef,
+  });
+
+  const arrows = useMemo(() => {
+    const names = new Map(dated.map((m) => [m.id, m.name]));
+    const taskKeys = new Map<string, string>();
+    for (const row of rows) {
+      if (row.kind !== "task") continue;
+      const { task } = row.item;
+      taskKeys.set(
+        taskBarKey(task.id),
+        projectSlug && task.number !== null
+          ? `${projectSlug}-${task.number}`
+          : task.title,
+      );
+    }
+    const milestoneLinks: TimelineLink[] = dated.flatMap((milestone) =>
+      milestone.blockedBy.map((blocker) => ({
+        id: `${blocker}>${milestone.id}`,
+        from: blocker,
+        to: milestone.id,
+      })),
+    );
+    const taskLinks: TimelineLink[] = (relations ?? [])
+      .filter((relation) => relation.relationType === "blocks")
+      .map((relation) => ({
+        id: relation.id,
+        from: taskBarKey(relation.sourceTaskId),
+        to: taskBarKey(relation.targetTaskId),
+      }));
+    const milestoneIds = new Set(milestoneLinks.map((link) => link.id));
+    return timelineArrows(bars, [...milestoneLinks, ...taskLinks]).map(
+      (arrow) => {
+        const isMilestone = milestoneIds.has(arrow.id);
+        const from = isMilestone
+          ? names.get(arrow.from)
+          : taskKeys.get(arrow.from);
+        const to = isMilestone ? names.get(arrow.to) : taskKeys.get(arrow.to);
+        const title = [
+          t("tasks:milestones.blocksArrow", { from, to }),
+          arrow.conflict ? t("tasks:milestones.dependencyConflict") : null,
+        ]
+          .filter(Boolean)
+          .join(" · ");
+        return {
+          ...arrow,
+          title,
+          kind: isMilestone ? ("milestone" as const) : ("task" as const),
+          removable: isMilestone && canEdit,
+        };
+      },
+    );
+  }, [bars, dated, relations, rows, projectSlug, canEdit, t]);
+
+  const visibleArrows = useMemo(
+    () =>
+      arrows.filter(
+        (arrow) =>
+          arrow.kind === "milestone" ||
+          (hoveredTask !== null &&
+            (arrow.from === hoveredTask || arrow.to === hoveredTask)),
+      ),
+    [arrows, hoveredTask],
+  );
+
+  const removeArrow = useCallback(
+    async (arrow: TimelineArrow) => {
+      const target = dated.find((m) => m.id === arrow.to);
+      if (!target) return;
+      setSelectedArrow(null);
+      try {
+        await updateMilestone({
+          id: target.id,
+          projectId,
+          blockedBy: target.blockedBy.filter((id) => id !== arrow.from),
+        });
+      } catch {
+        toast.error(t("tasks:milestones.saveError"));
+      }
+    },
+    [dated, projectId, t, updateMilestone],
+  );
+
+  useEffect(() => {
+    if (!selectedArrow) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setSelectedArrow(null);
+    };
+    // A press anywhere but the arrow and its remove button lets go of it.
+    const onPointerDown = (event: PointerEvent) => {
+      if (
+        event.target instanceof Element &&
+        event.target.closest("[data-arrow-control]")
+      ) {
+        return;
+      }
+      setSelectedArrow(null);
+    };
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("pointerdown", onPointerDown);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("pointerdown", onPointerDown);
+    };
+  }, [selectedArrow]);
 
   const toggle = (milestoneId: string) =>
     setExpanded((current) => {
@@ -145,60 +250,35 @@ export function MilestonesTimeline({
     if (row.kind === "task") {
       return (
         <TaskTimelineLabel
-          key={`task-${row.item.task.id}`}
           item={row.item}
           projectSlug={projectSlug}
           onOpen={onOpenTask}
+          last={row.last}
         />
       );
     }
     if (row.kind === "noTasks") {
       return (
-        <p
-          key={`none-${row.milestoneId}`}
-          className="flex h-8 items-center pl-9 text-muted-foreground text-xs"
-        >
+        <div className="relative flex h-8 items-center pl-9 text-muted-foreground text-xs">
+          <span
+            aria-hidden="true"
+            className="absolute top-0 left-[19px] h-1/2 w-px bg-border"
+          />
+          <span
+            aria-hidden="true"
+            className="absolute top-1/2 left-[19px] h-px w-3 bg-border"
+          />
           {t("tasks:milestones.noScheduledTasks")}
-        </p>
+        </div>
       );
     }
-    const { milestone } = row;
-    const open = expanded.has(milestone.id);
     return (
-      <div
-        key={milestone.id}
-        className="flex h-12 w-full items-center gap-1 pr-3 pl-1"
-      >
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon-sm"
-          aria-expanded={open}
-          aria-label={t(
-            open
-              ? "tasks:milestones.collapseTasks"
-              : "tasks:milestones.expandTasks",
-            { name: milestone.name },
-          )}
-          onClick={() => toggle(milestone.id)}
-        >
-          <ChevronRight
-            aria-hidden="true"
-            className={cn(
-              "size-4 transition-transform duration-150 ease-out",
-              open && "rotate-90",
-            )}
-          />
-        </Button>
-        <button
-          type="button"
-          onClick={() => scrollToMilestone(milestone)}
-          onDoubleClick={() => toggle(milestone.id)}
-          className="min-w-0 flex-1 truncate rounded-sm py-1 text-left text-sm text-foreground transition-colors hover:bg-accent/50"
-        >
-          {milestone.name}
-        </button>
-      </div>
+      <MilestoneRowLabel
+        milestone={row.milestone}
+        expanded={expanded.has(row.milestone.id)}
+        onToggle={() => toggle(row.milestone.id)}
+        onFocusBar={() => scrollToMilestone(row.milestone)}
+      />
     );
   };
 
@@ -270,12 +350,31 @@ export function MilestonesTimeline({
                   <TimelineTodayLine range={range} zoom={zoom} />
                 </div>
                 {rows.map((row) => (
-                  <div key={rowKey(row)} className="flex">
+                  <div
+                    key={rowKey(row)}
+                    onPointerEnter={
+                      row.kind === "task"
+                        ? () => setHoveredTask(taskBarKey(row.item.task.id))
+                        : undefined
+                    }
+                    onPointerLeave={
+                      row.kind === "task"
+                        ? () => setHoveredTask(null)
+                        : undefined
+                    }
+                    className={cn(
+                      "group/line flex",
+                      row.kind !== "milestone" &&
+                        "motion-safe:animate-timeline-row-in",
+                    )}
+                  >
                     <div
                       className="sticky left-0 z-20 shrink-0 cursor-default border-r border-b border-b-border/60 bg-background"
                       style={{ width: LABEL_WIDTH, height: rowHeight(row) }}
                     >
-                      {renderLabel(row)}
+                      <div className="h-full transition-colors duration-150 group-hover/line:bg-accent/40">
+                        {renderLabel(row)}
+                      </div>
                     </div>
                     {row.kind === "milestone" ? (
                       <MilestoneTimelineRow
@@ -285,10 +384,17 @@ export function MilestonesTimeline({
                         canEdit={canEdit}
                         width={width}
                         onToggleTasks={() => toggle(row.milestone.id)}
+                        onConnectStart={(event) =>
+                          startConnect(row.milestone.id, event)
+                        }
+                        dropTarget={
+                          draft?.valid === true &&
+                          draft.targetId === row.milestone.id
+                        }
                       />
                     ) : (
                       <div
-                        className="relative h-8 border-b border-border/40 bg-muted/20"
+                        className="relative isolate h-8 border-b border-border/40 bg-muted/25 transition-colors duration-150 group-hover/line:bg-accent/30"
                         style={{ width }}
                       >
                         {row.kind === "task" ? (
@@ -297,6 +403,7 @@ export function MilestonesTimeline({
                             projectSlug={projectSlug}
                             range={range}
                             zoom={zoom}
+                            canEdit={canEditTasks}
                             onOpen={onOpenTask}
                           />
                         ) : null}
@@ -304,6 +411,21 @@ export function MilestonesTimeline({
                     )}
                   </div>
                 ))}
+                <div
+                  ref={layerRef}
+                  className="pointer-events-none absolute top-0 z-10"
+                  style={{ left: LABEL_WIDTH, width, height: contentHeight }}
+                >
+                  <DependencyArrows
+                    arrows={visibleArrows}
+                    width={width}
+                    height={contentHeight}
+                    selectedId={selectedArrow}
+                    onSelect={setSelectedArrow}
+                    onRemove={removeArrow}
+                    draft={draft}
+                  />
+                </div>
               </div>
             </div>
           </div>

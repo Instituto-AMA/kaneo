@@ -1,5 +1,12 @@
 import { format } from "date-fns";
-import { type FormEvent, useEffect, useId, useState } from "react";
+import {
+  type FormEvent,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { useTranslation } from "react-i18next";
 import {
   type CheckpointDraft,
@@ -8,6 +15,11 @@ import {
   checkpointsChanged,
   isIncompleteDraft,
 } from "@/components/milestones/checkpoint-drafts";
+import {
+  type BlockedByOption,
+  blockedByOptions,
+} from "@/components/milestones/blocked-by-options";
+import { MilestoneBlockedByField } from "@/components/milestones/milestone-blocked-by-field";
 import { MilestoneCheckpointsField } from "@/components/milestones/milestone-checkpoints-field";
 import { MilestoneDateField } from "@/components/milestones/milestone-date-field";
 import { errorMessage } from "@/components/project/error-message";
@@ -27,6 +39,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import useCreateMilestone from "@/hooks/mutations/milestone/use-create-milestone";
 import useUpdateMilestone from "@/hooks/mutations/milestone/use-update-milestone";
+import useGetMilestones from "@/hooks/queries/milestone/use-get-milestones";
 import { toast } from "@/lib/toast";
 import type { Milestone } from "@/types/milestone";
 
@@ -48,6 +61,8 @@ export function MilestoneFormDialog({
   const descriptionId = useId();
   const startDateId = useId();
   const targetDateId = useId();
+  const blockedById = useId();
+  const blockedByHintId = useId();
   const editing = milestone !== null;
 
   const [name, setName] = useState("");
@@ -57,6 +72,12 @@ export function MilestoneFormDialog({
   const [invalidDates, setInvalidDates] = useState(false);
   const [checkpoints, setCheckpoints] = useState<CheckpointDraft[]>([]);
   const [showCheckpointErrors, setShowCheckpointErrors] = useState(false);
+  const [blockedBy, setBlockedBy] = useState<BlockedByOption[]>([]);
+  const { data: projectMilestones } = useGetMilestones(projectId);
+  const options = useMemo(
+    () => blockedByOptions(projectMilestones ?? [], milestone?.id ?? null),
+    [projectMilestones, milestone?.id],
+  );
 
   const { mutateAsync: createMilestone, isPending: creating } =
     useCreateMilestone();
@@ -64,8 +85,21 @@ export function MilestoneFormDialog({
     useUpdateMilestone();
   const pending = creating || updating;
 
+  // Fill the form once per opening. The milestone list is live, so its
+  // objects change while the dialog is open; refilling on every change would
+  // wipe what the user is typing.
+  const filledFor = useRef<string | null>(null);
+  const blockersFilledFor = useRef<string | null>(null);
+  const formKey = open ? (milestone?.id ?? "new") : null;
+
   useEffect(() => {
-    if (!open) return;
+    if (formKey === null) {
+      filledFor.current = null;
+      blockersFilledFor.current = null;
+      return;
+    }
+    if (filledFor.current === formKey) return;
+    filledFor.current = formKey;
     setName(milestone?.name ?? "");
     setDescription(milestone?.description ?? "");
     setStartDate(parseDate(milestone?.startDate));
@@ -73,7 +107,21 @@ export function MilestoneFormDialog({
     setInvalidDates(false);
     setCheckpoints(checkpointDrafts(milestone?.checkpoints));
     setShowCheckpointErrors(false);
-  }, [open, milestone]);
+  }, [formKey, milestone]);
+
+  // The blockers are shown by name, from the project list, which may arrive
+  // after the dialog opens: fill them in once it is there.
+  useEffect(() => {
+    if (formKey === null || !projectMilestones) return;
+    if (blockersFilledFor.current === formKey) return;
+    blockersFilledFor.current = formKey;
+    const ids = new Set(milestone?.blockedBy ?? []);
+    setBlockedBy(
+      projectMilestones
+        .filter((other) => ids.has(other.id))
+        .map((other) => ({ value: other.id, label: other.name })),
+    );
+  }, [formKey, milestone, projectMilestones]);
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -105,6 +153,7 @@ export function MilestoneFormDialog({
           startDate?: string | null;
           targetDate?: string | null;
           checkpoints?: typeof nextCheckpoints;
+          blockedBy?: string[];
         } = {};
 
         if (trimmedName !== milestone.name) patch.name = trimmedName;
@@ -137,6 +186,15 @@ export function MilestoneFormDialog({
           patch.checkpoints = nextCheckpoints;
         }
 
+        const nextBlockedBy = blockedBy.map(({ value }) => value);
+        const currentBlockedBy = milestone.blockedBy ?? [];
+        if (
+          nextBlockedBy.length !== currentBlockedBy.length ||
+          nextBlockedBy.some((id) => !currentBlockedBy.includes(id))
+        ) {
+          patch.blockedBy = nextBlockedBy;
+        }
+
         await updateMilestone({
           id: milestone.id,
           projectId,
@@ -151,6 +209,7 @@ export function MilestoneFormDialog({
           startDate: startDateIso,
           targetDate: targetDateIso,
           checkpoints: nextCheckpoints,
+          blockedBy: blockedBy.map(({ value }) => value),
         });
         toast.success(t("tasks:milestones.created"));
       }
@@ -224,6 +283,26 @@ export function MilestoneFormDialog({
               <p className="text-xs text-destructive">
                 {t("tasks:milestones.invalidDates")}
               </p>
+            ) : null}
+            {options.length > 0 || blockedBy.length > 0 ? (
+              <div className="flex flex-col gap-2">
+                <Label htmlFor={blockedById}>
+                  {t("tasks:milestones.blockedBy")}
+                </Label>
+                <MilestoneBlockedByField
+                  id={blockedById}
+                  options={options}
+                  value={blockedBy}
+                  onValueChange={setBlockedBy}
+                  describedBy={blockedByHintId}
+                />
+                <p
+                  id={blockedByHintId}
+                  className="text-xs text-muted-foreground"
+                >
+                  {t("tasks:milestones.blockedByHint")}
+                </p>
+              </div>
             ) : null}
             <MilestoneCheckpointsField
               value={checkpoints}

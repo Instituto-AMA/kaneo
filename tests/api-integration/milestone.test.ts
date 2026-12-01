@@ -45,6 +45,7 @@ describe("milestones API", () => {
       startDate?: string;
       targetDate?: string;
       checkpoints?: { id?: string; name: string; date: string }[];
+      blockedBy?: string[];
     },
   ) {
     const response = await app.request(`/api/milestone/project/${projectId}`, {
@@ -270,6 +271,65 @@ describe("milestones API", () => {
     );
     const roadmap = JSON.parse(await roadmapResponse.text());
     expect(roadmap[0].milestones[0].checkpoints).toHaveLength(2);
+  });
+
+  it("stores which milestones block another and refuses loops, itself and other projects", async () => {
+    const { app, project, member } = await createFixture();
+    const alpha = await createMilestone(app, project.id, { name: "Alpha" });
+    const beta = await createMilestone(app, project.id, {
+      name: "Beta",
+      blockedBy: [alpha.id],
+    });
+    expect(beta.blockedBy).toEqual([alpha.id]);
+
+    const put = (id: string, body: unknown) =>
+      app.request(`/api/milestone/${id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+
+    const gamma = await createMilestone(app, project.id, {
+      name: "Gamma",
+      blockedBy: [beta.id],
+    });
+
+    // Alpha -> Beta -> Gamma, so Gamma can't block Alpha.
+    const loop = await put(alpha.id, { blockedBy: [gamma.id] });
+    expect(loop.status).toBe(400);
+    expect(await loop.text()).toContain("loop");
+
+    expect((await put(alpha.id, { blockedBy: [alpha.id] })).status).toBe(400);
+
+    const { project: other } = await createProjectFixture({
+      workspaceId: member.workspace.id,
+    });
+    const foreign = await createMilestone(app, other.id, { name: "Foreign" });
+    expect((await put(alpha.id, { blockedBy: [foreign.id] })).status).toBe(400);
+
+    // A rename leaves the dependencies alone.
+    const renamed = JSON.parse(
+      await (await put(gamma.id, { name: "Gamma 2" })).text(),
+    );
+    expect(renamed.blockedBy).toEqual([beta.id]);
+
+    const list = async () =>
+      JSON.parse(
+        await (
+          await app.request(`/api/milestone/project/${project.id}`)
+        ).text(),
+      ) as { name: string; blockedBy: string[] }[];
+    expect(
+      Object.fromEntries((await list()).map((m) => [m.name, m.blockedBy])),
+    ).toEqual({ Alpha: [], Beta: [alpha.id], "Gamma 2": [beta.id] });
+
+    const deleted = await app.request(`/api/milestone/${alpha.id}`, {
+      method: "DELETE",
+    });
+    expect(deleted.status).toBe(200);
+    expect(
+      Object.fromEntries((await list()).map((m) => [m.name, m.blockedBy])),
+    ).toEqual({ Beta: [], "Gamma 2": [beta.id] });
   });
 
   it("rejects a start date after the target date and applies a partial update", async () => {

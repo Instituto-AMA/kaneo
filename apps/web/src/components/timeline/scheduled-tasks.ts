@@ -7,11 +7,20 @@ type BoardSlice = Pick<ProjectWithTasks, "columns" | "plannedTasks">;
 
 export type TaskTimelineState = "open" | "done" | "canceled";
 
+/** The column a task sits in, for its status icon; null in the backlog. */
+export type TaskColumn = {
+  slug: string;
+  name: string;
+  isFinal: boolean;
+  icon: string | null;
+};
+
 export type ScheduledTask = {
   task: Task;
   start: Date | null;
   due: Date | null;
   state: TaskTimelineState;
+  column: TaskColumn | null;
 };
 
 /**
@@ -24,12 +33,16 @@ export function scheduledTasks(
   milestoneId?: string,
 ): ScheduledTask[] {
   const list: ScheduledTask[] = [];
-  const add = (task: Task, state: TaskTimelineState) => {
+  const add = (
+    task: Task,
+    state: TaskTimelineState,
+    column: TaskColumn | null,
+  ) => {
     if (milestoneId !== undefined && task.milestoneId !== milestoneId) return;
     const start = parseDate(task.startDate);
     const due = parseDate(task.dueDate);
     if (!start && !due) return;
-    list.push({ task, start, due, state });
+    list.push({ task, start, due, state, column });
   };
 
   for (const column of board.columns) {
@@ -38,9 +51,15 @@ export function scheduledTasks(
       : column.isFinal || column.slug === "done"
         ? "done"
         : "open";
-    for (const task of column.tasks ?? []) add(task, state);
+    const info: TaskColumn = {
+      slug: column.slug,
+      name: column.name,
+      isFinal: Boolean(column.isFinal),
+      icon: column.icon ?? null,
+    };
+    for (const task of column.tasks ?? []) add(task, state, info);
   }
-  for (const task of board.plannedTasks) add(task, "open");
+  for (const task of board.plannedTasks) add(task, "open", null);
 
   const firstDate = (item: ScheduledTask) =>
     (item.start ?? item.due)?.getTime() ?? 0;

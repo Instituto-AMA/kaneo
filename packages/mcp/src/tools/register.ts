@@ -1029,7 +1029,7 @@ export function registerTools(
     "create_milestone",
     {
       description:
-        "Create a milestone in a project. Dates are ISO 8601; the start can't be after the target. Checkpoints are named dates inside it and may fall outside its range.",
+        "Create a milestone in a project. Dates are ISO 8601; the start can't be after the target. Checkpoints are named dates inside it and may fall outside its range. blockedBy lists milestones of the same project that block it.",
       inputSchema: z.object({
         projectId: nonEmptyString,
         name: nonEmptyString,
@@ -1037,6 +1037,7 @@ export function registerTools(
         startDate: optionalIsoDateTimeSchema,
         targetDate: optionalIsoDateTimeSchema,
         checkpoints: milestoneCheckpointsSchema.optional(),
+        blockedBy: z.array(nonEmptyString).max(50).optional(),
       }),
     },
     async ({ projectId, ...fields }) =>
@@ -1052,7 +1053,7 @@ export function registerTools(
     "update_milestone",
     {
       description:
-        "Update a milestone. Only the fields sent change; null clears a date or the description. checkpoints replaces the whole list: send the existing ones (with their id) to keep them.",
+        "Update a milestone. Only the fields sent change; null clears a date or the description. checkpoints and blockedBy each replace the whole list: send the existing entries to keep them.",
       inputSchema: z.object({
         milestoneId: nonEmptyString,
         name: optionalNonEmptyString,
@@ -1060,6 +1061,7 @@ export function registerTools(
         startDate: nullableOptionalIsoDateTimeSchema,
         targetDate: nullableOptionalIsoDateTimeSchema,
         checkpoints: milestoneCheckpointsSchema.optional(),
+        blockedBy: z.array(nonEmptyString).max(50).optional(),
       }),
     },
     async ({ milestoneId, ...fields }) =>

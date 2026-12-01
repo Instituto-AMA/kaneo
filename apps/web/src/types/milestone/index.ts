@@ -29,6 +29,8 @@ export type Milestone = {
   startDate: string | null;
   targetDate: string | null;
   checkpoints: MilestoneCheckpoint[];
+  /** Milestones of the same project that block this one. */
+  blockedBy: string[];
   position: number;
   createdAt: string;
   updatedAt: string;

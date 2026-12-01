@@ -10,6 +10,7 @@ export type UpdateMilestoneVariables = {
   startDate?: string | null;
   targetDate?: string | null;
   checkpoints?: MilestoneCheckpointInput[];
+  blockedBy?: string[];
 };
 
 function useUpdateMilestone() {
@@ -24,6 +25,7 @@ function useUpdateMilestone() {
         startDate: variables.startDate,
         targetDate: variables.targetDate,
         checkpoints: variables.checkpoints,
+        blockedBy: variables.blockedBy,
       }),
     // Returning the refetch makes callers resolve once the list shows the
     // saved dates, so a dragged timeline bar does not flicker back.
