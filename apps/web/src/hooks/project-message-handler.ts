@@ -51,6 +51,8 @@ export function createProjectMessageHandler({
       queryClient.invalidateQueries({ queryKey: ["projects"] });
       queryClient.invalidateQueries({ queryKey: ["labels"] });
       queryClient.invalidateQueries({ queryKey: ["columns", projectId] });
+      queryClient.invalidateQueries({ queryKey: ["milestones", projectId] });
+      queryClient.invalidateQueries({ queryKey: ["roadmap"] });
       if (message.linksChanged)
         queryClient.invalidateQueries({ queryKey: ["external-links"] });
       return;
