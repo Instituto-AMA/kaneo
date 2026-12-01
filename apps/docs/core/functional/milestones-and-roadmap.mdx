@@ -1,0 +1,53 @@
+---
+title: "Milestones and roadmap"
+description: "Group project tasks into checkpoints and track delivery across your workspace."
+---
+
+Milestones group related tasks inside a project around a shared goal or release, while the workspace **Roadmap** shows how those milestones line up across every project you can access.
+
+## What a milestone is
+
+A milestone is a checkpoint inside a project with a name, an optional description, a start date, and a target date. Each task can belong to at most one milestone.
+
+## Manage milestones
+
+Open a project and select the **Milestones** tab next to **Tasks** and **Backlog**. From there you can create, edit, or delete milestones, or drag them to reorder. Deleting a milestone keeps all of its tasks—they simply lose their milestone assignment.
+
+Managing milestones requires permission to update the project.
+
+## Put tasks in a milestone
+
+Open a task's details and use the **Milestone** property to pick an existing milestone or create a new one. You can remove a task from its milestone from the same menu.
+
+To assign multiple tasks at once, select them in the project and choose **Set milestone**.
+
+## Progress
+
+Each milestone tracks progress across its assigned tasks:
+
+- **Completed** counts tasks in a final column, as well as done or archived tasks.
+- **Backlog** counts tasks with the **Planned** status.
+- A milestone is marked **Overdue** when its target date has passed and it still has open tasks.
+
+## Back to backlog
+
+From a milestone's task list, choose **Move to backlog** on a task to set its status to **Planned** while keeping it assigned to the milestone.
+
+## Timeline
+
+The **Milestones** tab includes both **List** and **Timeline** views. On the timeline:
+
+- Bars span from a milestone's start date to its target date; a diamond marks a milestone with only one date.
+- Drag a bar to move its dates, or drag its edges to change the start or target date.
+- Zoom between **Week**, **Month**, **Quarter**, and **Year**, and use **Today** to jump to the current date.
+
+## Roadmap
+
+Open **Roadmap** from the sidebar to see every project you can access on a single timeline. Each project's bar spans from its earliest milestone start date to its latest target date, with diamonds marking individual milestones. Click any project to open its milestones.
+
+## API and MCP
+
+You can also manage milestones programmatically:
+
+- **REST API**: Milestone endpoints are under `/api/milestone`, and task assignment uses `PUT /api/task/milestone/{id}`.
+- **MCP**: Available tools are `list_project_milestones`, `create_milestone`, `update_milestone`, `delete_milestone`, and `set_task_milestone`.
