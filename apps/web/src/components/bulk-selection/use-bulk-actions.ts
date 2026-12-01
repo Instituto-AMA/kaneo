@@ -2,6 +2,7 @@ import {
   ArchiveIcon,
   CalendarDaysIcon,
   CircleDotIcon,
+  MilestoneIcon,
   SquareKanbanIcon,
   SquircleDashedIcon,
   TagIcon,
@@ -25,7 +26,7 @@ export function useBulkActions(
 ) {
   const { t } = useTranslation();
   const project = useCachedProject();
-  const operations = useBulkOperations();
+  const operations = useBulkOperations(project?.id);
   const { data: workspace } = useActiveWorkspace();
   const { data: members = [] } = useGetProjectMembers({
     workspaceId: workspace?.id ?? "",
@@ -70,6 +71,7 @@ export function useBulkActions(
 
   return {
     count,
+    projectId: project?.id ?? "",
     columns: project?.columns ?? [],
     members,
     labels,
@@ -93,6 +95,13 @@ export function useBulkActions(
         ({ className }) =>
           createElement(PriorityGlyph, { priority, className }),
         t("tasks:bulk.updatePriorityError"),
+      ),
+    setMilestone: (milestoneId: string | null) =>
+      run(
+        () => operations.bulkSetMilestone({ taskIds: taskIds(), milestoneId }),
+        t("tasks:milestones.bulkSetSuccess", { count }),
+        MilestoneIcon,
+        t("tasks:bulk.updateError"),
       ),
     assign: (userId: string) =>
       run(

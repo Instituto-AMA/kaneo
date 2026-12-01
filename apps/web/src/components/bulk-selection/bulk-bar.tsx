@@ -3,6 +3,7 @@ import {
   ArrowDownToLine,
   ArrowUpToLine,
   CircleDot,
+  Milestone,
   Tag,
   Trash2,
   UserRound,
@@ -126,6 +127,17 @@ export function BulkBar({
           ),
         }
       : null,
+    can.edit
+      ? {
+          value: "milestone",
+          label: t("tasks:milestones.bulkSet"),
+          items: toCommandItems(
+            "milestone",
+            options.milestoneOptions,
+            (value) => actions.setMilestone(value === "none" ? null : value),
+          ),
+        }
+      : null,
     can.assign
       ? {
           value: "assign",
@@ -214,6 +226,20 @@ export function BulkBar({
               options={options.priorityOptions}
               onSelect={(value) => void actions.setPriority(value)}
               picker="priority"
+              onDismiss={dismissTemporary}
+              returnFocus={focusedTaskElement}
+            />
+          )}
+          {can.edit && (
+            <BulkOptionPopover
+              icon={<Milestone />}
+              label={t("tasks:milestones.label")}
+              placeholder={t("tasks:milestones.searchPlaceholder")}
+              options={options.milestoneOptions}
+              onSelect={(value) =>
+                void actions.setMilestone(value === "none" ? null : value)
+              }
+              picker="milestone"
               onDismiss={dismissTemporary}
               returnFocus={focusedTaskElement}
             />
