@@ -53,6 +53,12 @@ function run(fn: () => Promise<unknown>): Promise<CallToolResult> {
     );
 }
 
+function definedOnly(fields: Record<string, unknown>) {
+  return Object.fromEntries(
+    Object.entries(fields).filter(([, value]) => value !== undefined),
+  );
+}
+
 export function registerTools(
   server: ToolRegistrar,
   ctx: { client: ToolClient },
@@ -992,5 +998,99 @@ export function registerTools(
       inputSchema: z.object({}),
     },
     async () => run(() => client.json("/api/notification")),
+  );
+
+  registerTool(
+    "list_project_milestones",
+    {
+      ...readOnly,
+      description:
+        "List a project's milestones in order, with task progress (total, completed, planned).",
+      inputSchema: z.object({ projectId: nonEmptyString }),
+    },
+    async (args) =>
+      run(() =>
+        client.json(
+          `/api/milestone/project/${encodeURIComponent(args.projectId)}`,
+        ),
+      ),
+  );
+
+  registerTool(
+    "create_milestone",
+    {
+      description:
+        "Create a milestone in a project. Dates are ISO 8601; the start can't be after the target.",
+      inputSchema: z.object({
+        projectId: nonEmptyString,
+        name: nonEmptyString,
+        description: z.string().optional(),
+        startDate: optionalIsoDateTimeSchema,
+        targetDate: optionalIsoDateTimeSchema,
+      }),
+    },
+    async ({ projectId, ...fields }) =>
+      run(() =>
+        client.json(`/api/milestone/project/${encodeURIComponent(projectId)}`, {
+          method: "POST",
+          body: JSON.stringify(definedOnly(fields)),
+        }),
+      ),
+  );
+
+  registerTool(
+    "update_milestone",
+    {
+      description:
+        "Update a milestone. Only the fields sent change; null clears a date or the description.",
+      inputSchema: z.object({
+        milestoneId: nonEmptyString,
+        name: optionalNonEmptyString,
+        description: z.string().nullable().optional(),
+        startDate: nullableOptionalIsoDateTimeSchema,
+        targetDate: nullableOptionalIsoDateTimeSchema,
+      }),
+    },
+    async ({ milestoneId, ...fields }) =>
+      run(() =>
+        client.json(`/api/milestone/${encodeURIComponent(milestoneId)}`, {
+          method: "PUT",
+          body: JSON.stringify(definedOnly(fields)),
+        }),
+      ),
+  );
+
+  registerTool(
+    "delete_milestone",
+    {
+      description:
+        "Delete a milestone. Its tasks stay in the project without a milestone.",
+      inputSchema: z.object({ milestoneId: nonEmptyString }),
+    },
+    async (args) =>
+      run(() =>
+        client.json(`/api/milestone/${encodeURIComponent(args.milestoneId)}`, {
+          method: "DELETE",
+        }),
+      ),
+  );
+
+  registerTool(
+    "set_task_milestone",
+    {
+      description:
+        "Put a task in a milestone of its own project, or pass null to remove it from its milestone. To send a task back to the backlog use update_task_status with status planned; it keeps its milestone.",
+      inputSchema: z.object({
+        taskId: nonEmptyString,
+        milestoneId: nonEmptyString.nullable(),
+      }),
+    },
+    async (args) =>
+      run(() =>
+        client.json(`/api/task/milestone/${encodeURIComponent(args.taskId)}`, {
+          method: "PUT",
+          body: JSON.stringify({ milestoneId: args.milestoneId }),
+        }),
+      ),
   );
 }
