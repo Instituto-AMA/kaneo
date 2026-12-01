@@ -50,3 +50,12 @@ The common mistake is finishing one path while leaving another stale. Check the 
 Use the smallest proof that covers the behavior. Focused tests and the affected package's typecheck usually suffice; use integration tests for routing, authorization, PostgreSQL, and migrations. For realtime changes, check the event-to-WebSocket-to-cache path. Use a real browser for user-visible flows when requested or when it is the only meaningful proof. Run repo-wide checks for broad cross-package changes or before a requested commit or pull request. Report what ran.
 
 Keep comments for constraints and surprising decisions. Update this guide only when a recurring failure shows that an agent needs a durable rule.
+
+## Local decision oracle (model-one)
+
+Some owner machines run model-one, a local decision model (Base Labs elephant-1) on `http://127.0.0.1:11500`. It answers closed questions (yes/no, choice, score) about a case with calibrated probabilities in about 0.1 to 0.3 s and writes no text or code. It is machine tooling: nothing here depends on it, and a machine without it skips this section.
+
+- Check first: `curl -fs --max-time 3 http://127.0.0.1:11500/health` must answer `"ready": true`. Down, or `503 gpu_busy`: decide yourself and go on. Never start, stop or restart it; before handing work to the local coder (opencode), run `model-one unload >/dev/null 2>&1`.
+- Ask with the deciding rule in the state: `POST /v1/decide` with `{"state": {"rules": "<the rule copied from this file>", "case": "..."}, "questions": {"q": {"type": "noul", "instructions": "..."}}}`. On measured project decisions the rule in the state raised accuracy by 7 to 14 points. Write in English, stay under about 16k tokens, put every question about one case in one request, leave `debias` off.
+- `GET /v1/templates` lists calibrated per-project questions; this repository has none yet.
+- It is a signal, never a proof: it does not replace the verification above, and never decides a destructive or irreversible action.
