@@ -1,0 +1,566 @@
+import { eq } from "drizzle-orm";
+import { beforeEach, describe, expect, it } from "vite-plus/test";
+
+import db, { schema } from "../../apps/api/src/database";
+import { createApp } from "../../apps/api/src/index";
+import { mockAuthenticatedSession } from "./helpers/auth";
+import { resetTestDatabase } from "./helpers/database";
+import {
+  createProjectFixture,
+  createWorkspaceMember,
+} from "./helpers/fixtures";
+import { addWorkspaceMember } from "./helpers/project-access/add-workspace-member";
+import { restrictToProjects } from "./helpers/project-access/restrict-to-projects";
+
+describe("milestones API", () => {
+  beforeEach(async () => {
+    await resetTestDatabase();
+  });
+
+  async function createFixture(role = "admin") {
+    const member = await createWorkspaceMember({ role });
+
+    const { project, columns } = await createProjectFixture({
+      workspaceId: member.workspace.id,
+    });
+
+    mockAuthenticatedSession(member.user);
+
+    const { app } = createApp();
+
+    return {
+      member,
+      project,
+      columns,
+      app,
+    };
+  }
+
+  async function createMilestone(
+    app: ReturnType<typeof createApp>["app"],
+    projectId: string,
+    body: {
+      name: string;
+      description?: string;
+      startDate?: string;
+      targetDate?: string;
+    },
+  ) {
+    const response = await app.request(`/api/milestone/project/${projectId}`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(body),
+    });
+
+    const responseBody = await response.text();
+
+    expect(response.status, `Milestone creation failed: ${responseBody}`).toBe(
+      200,
+    );
+
+    return JSON.parse(responseBody);
+  }
+
+  async function insertTask(
+    projectId: string,
+    values: {
+      title: string;
+      status: string;
+      columnId: string | null;
+      milestoneId?: string;
+      number: number;
+    },
+  ) {
+    const [task] = await db
+      .insert(schema.taskTable)
+      .values({
+        projectId,
+        title: values.title,
+        status: values.status,
+        columnId: values.columnId,
+        milestoneId: values.milestoneId ?? null,
+        number: values.number,
+        position: 0,
+      })
+      .returning();
+
+    if (!task) {
+      throw new Error("Failed to insert task");
+    }
+
+    return task;
+  }
+
+  it("creates milestones and lists them ordered by position", async () => {
+    const { app, project } = await createFixture();
+
+    await createMilestone(app, project.id, { name: "Alpha" });
+    await createMilestone(app, project.id, { name: "Beta" });
+
+    const listResponse = await app.request(
+      `/api/milestone/project/${project.id}`,
+    );
+
+    const listBody = await listResponse.text();
+
+    expect(listResponse.status, `List failed: ${listBody}`).toBe(200);
+
+    const milestones = JSON.parse(listBody);
+
+    expect(milestones).toHaveLength(2);
+    expect(milestones.map((milestone) => milestone.name)).toEqual([
+      "Alpha",
+      "Beta",
+    ]);
+    expect(milestones[0].position).toBeLessThan(milestones[1].position);
+
+    for (const milestone of milestones) {
+      expect(milestone.progress).toEqual({
+        total: 0,
+        completed: 0,
+        planned: 0,
+      });
+    }
+  });
+
+  it("counts milestone progress from its tasks", async () => {
+    const { app, project, columns } = await createFixture();
+
+    const milestone = await createMilestone(app, project.id, {
+      name: "Release",
+    });
+
+    await insertTask(project.id, {
+      title: "Done task",
+      status: columns.done.slug,
+      columnId: columns.done.id,
+      milestoneId: milestone.id,
+      number: 1,
+    });
+    await insertTask(project.id, {
+      title: "Planned task",
+      status: "planned",
+      columnId: null,
+      milestoneId: milestone.id,
+      number: 2,
+    });
+    await insertTask(project.id, {
+      title: "To do task",
+      status: columns.todo.slug,
+      columnId: columns.todo.id,
+      milestoneId: milestone.id,
+      number: 3,
+    });
+
+    const listResponse = await app.request(
+      `/api/milestone/project/${project.id}`,
+    );
+
+    const listBody = await listResponse.text();
+
+    expect(listResponse.status, `List failed: ${listBody}`).toBe(200);
+
+    const milestones = JSON.parse(listBody);
+
+    expect(milestones).toHaveLength(1);
+    expect(milestones[0].progress).toEqual({
+      total: 3,
+      completed: 1,
+      planned: 1,
+    });
+  });
+
+  it("rejects a start date after the target date and applies a partial update", async () => {
+    const { app, project } = await createFixture();
+
+    const milestone = await createMilestone(app, project.id, {
+      name: "Release",
+      description: "Original description",
+      startDate: "2026-01-10T00:00:00.000Z",
+      targetDate: "2026-02-01T00:00:00.000Z",
+    });
+
+    const milestoneUrl = `/api/milestone/${milestone.id}`;
+
+    const invalidResponse = await app.request(milestoneUrl, {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        startDate: "2026-03-01T00:00:00.000Z",
+        targetDate: "2026-02-01T00:00:00.000Z",
+      }),
+    });
+
+    const invalidBody = await invalidResponse.text();
+
+    expect(
+      invalidResponse.status,
+      `Expected 400, got ${invalidResponse.status}: ${invalidBody}`,
+    ).toBe(400);
+
+    const updateResponse = await app.request(milestoneUrl, {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ name: "Renamed milestone" }),
+    });
+
+    const updateBody = await updateResponse.text();
+
+    expect(updateResponse.status, `Update failed: ${updateBody}`).toBe(200);
+
+    const updated = JSON.parse(updateBody);
+
+    expect(updated.name).toBe("Renamed milestone");
+    expect(updated.description).toBe("Original description");
+    expect(new Date(updated.startDate).toISOString()).toBe(
+      new Date(milestone.startDate).toISOString(),
+    );
+    expect(new Date(updated.targetDate).toISOString()).toBe(
+      new Date(milestone.targetDate).toISOString(),
+    );
+  });
+
+  it("keeps the task and clears its milestone when the milestone is deleted", async () => {
+    const { app, project, columns } = await createFixture();
+
+    const milestone = await createMilestone(app, project.id, {
+      name: "Release",
+    });
+
+    const task = await insertTask(project.id, {
+      title: "Task in a milestone",
+      status: columns.todo.slug,
+      columnId: columns.todo.id,
+      milestoneId: milestone.id,
+      number: 1,
+    });
+
+    const deleteResponse = await app.request(`/api/milestone/${milestone.id}`, {
+      method: "DELETE",
+    });
+
+    const deleteBody = await deleteResponse.text();
+
+    expect(deleteResponse.status, `Delete failed: ${deleteBody}`).toBe(200);
+
+    const [row] = await db
+      .select()
+      .from(schema.taskTable)
+      .where(eq(schema.taskTable.id, task.id));
+
+    expect(row).toBeDefined();
+    expect(row?.milestoneId).toBeNull();
+  });
+
+  it("reorders milestones and rejects a milestone from another project", async () => {
+    const { app, project } = await createFixture();
+
+    const first = await createMilestone(app, project.id, { name: "Alpha" });
+    const second = await createMilestone(app, project.id, { name: "Beta" });
+
+    const other = await createProjectFixture({
+      workspaceId: project.workspaceId,
+    });
+
+    const foreign = await createMilestone(app, other.project.id, {
+      name: "Foreign",
+    });
+
+    const reorderResponse = await app.request(
+      `/api/milestone/project/${project.id}/reorder`,
+      {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          milestones: [
+            { id: second.id, position: 0 },
+            { id: first.id, position: 1 },
+          ],
+        }),
+      },
+    );
+
+    const reorderBody = await reorderResponse.text();
+
+    expect(reorderResponse.status, `Reorder failed: ${reorderBody}`).toBe(200);
+
+    const reordered = JSON.parse(reorderBody);
+
+    expect(reordered.map((milestone) => milestone.id)).toEqual([
+      second.id,
+      first.id,
+    ]);
+
+    const listResponse = await app.request(
+      `/api/milestone/project/${project.id}`,
+    );
+
+    const listBody = await listResponse.text();
+
+    expect(listResponse.status, `List failed: ${listBody}`).toBe(200);
+
+    const listedIds = JSON.parse(listBody).map((milestone) => milestone.id);
+
+    expect(listedIds).toEqual([second.id, first.id]);
+
+    const foreignResponse = await app.request(
+      `/api/milestone/project/${project.id}/reorder`,
+      {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          milestones: [
+            { id: foreign.id, position: 0 },
+            { id: first.id, position: 1 },
+          ],
+        }),
+      },
+    );
+
+    const foreignBody = await foreignResponse.text();
+
+    expect(
+      foreignResponse.status,
+      `Expected 400, got ${foreignResponse.status}: ${foreignBody}`,
+    ).toBe(400);
+  });
+
+  it("lets a member assign a milestone to a task but not create milestones", async () => {
+    const { app, project, columns, member } = await createFixture("member");
+
+    const admin = await addWorkspaceMember(member.workspace.id, "admin");
+
+    mockAuthenticatedSession(admin);
+
+    const milestone = await createMilestone(app, project.id, {
+      name: "Release",
+    });
+
+    const task = await insertTask(project.id, {
+      title: "Task of a member",
+      status: columns.todo.slug,
+      columnId: columns.todo.id,
+      number: 1,
+    });
+
+    mockAuthenticatedSession(member.user);
+
+    const createResponse = await app.request(
+      `/api/milestone/project/${project.id}`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ name: "Forbidden milestone" }),
+      },
+    );
+
+    const createBody = await createResponse.text();
+
+    expect(
+      createResponse.status,
+      `Expected 403, got ${createResponse.status}: ${createBody}`,
+    ).toBe(403);
+
+    const assignResponse = await app.request(`/api/task/milestone/${task.id}`, {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ milestoneId: milestone.id }),
+    });
+
+    const assignBody = await assignResponse.text();
+
+    expect(assignResponse.status, `Assign failed: ${assignBody}`).toBe(200);
+
+    const [row] = await db
+      .select()
+      .from(schema.taskTable)
+      .where(eq(schema.taskTable.id, task.id));
+
+    expect(row?.milestoneId).toBe(milestone.id);
+  });
+
+  it("rejects a milestone from another project and clears the milestone", async () => {
+    const { app, project, columns } = await createFixture();
+
+    const other = await createProjectFixture({
+      workspaceId: project.workspaceId,
+    });
+
+    const foreign = await createMilestone(app, other.project.id, {
+      name: "Foreign",
+    });
+
+    const milestone = await createMilestone(app, project.id, {
+      name: "Release",
+    });
+
+    const task = await insertTask(project.id, {
+      title: "Task with a milestone",
+      status: columns.todo.slug,
+      columnId: columns.todo.id,
+      milestoneId: milestone.id,
+      number: 1,
+    });
+
+    const foreignResponse = await app.request(
+      `/api/task/milestone/${task.id}`,
+      {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ milestoneId: foreign.id }),
+      },
+    );
+
+    const foreignBody = await foreignResponse.text();
+
+    expect(
+      foreignResponse.status,
+      `Expected 400, got ${foreignResponse.status}: ${foreignBody}`,
+    ).toBe(400);
+
+    const clearResponse = await app.request(`/api/task/milestone/${task.id}`, {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ milestoneId: null }),
+    });
+
+    const clearBody = await clearResponse.text();
+
+    expect(clearResponse.status, `Clear failed: ${clearBody}`).toBe(200);
+
+    const cleared = JSON.parse(clearBody);
+
+    expect(cleared.milestoneId).toBeNull();
+
+    const [row] = await db
+      .select()
+      .from(schema.taskTable)
+      .where(eq(schema.taskTable.id, task.id));
+
+    expect(row?.milestoneId).toBeNull();
+  });
+
+  it("clears the milestone when the task moves to another project", async () => {
+    const { app, project, columns } = await createFixture();
+
+    const milestone = await createMilestone(app, project.id, {
+      name: "Release",
+    });
+
+    const task = await insertTask(project.id, {
+      title: "Task to move",
+      status: columns.todo.slug,
+      columnId: columns.todo.id,
+      milestoneId: milestone.id,
+      number: 1,
+    });
+
+    const destination = await createProjectFixture({
+      workspaceId: project.workspaceId,
+    });
+
+    const moveResponse = await app.request(`/api/task/move/${task.id}`, {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        destinationProjectId: destination.project.id,
+      }),
+    });
+
+    const moveBody = await moveResponse.text();
+
+    expect(moveResponse.status, `Move failed: ${moveBody}`).toBe(200);
+
+    const [row] = await db
+      .select()
+      .from(schema.taskTable)
+      .where(eq(schema.taskTable.id, task.id));
+
+    expect(row?.projectId).toBe(destination.project.id);
+    expect(row?.milestoneId).toBeNull();
+  });
+
+  it("returns the workspace roadmap with aggregated dates and only accessible projects", async () => {
+    const { app, project, member } = await createFixture();
+
+    await createMilestone(app, project.id, {
+      name: "Alpha",
+      startDate: "2026-01-10T00:00:00.000Z",
+      targetDate: "2026-02-01T00:00:00.000Z",
+    });
+    await createMilestone(app, project.id, {
+      name: "Beta",
+      targetDate: "2026-03-15T00:00:00.000Z",
+    });
+
+    const roadmapResponse = await app.request(
+      `/api/milestone/workspace/${member.workspace.id}/roadmap`,
+    );
+
+    const roadmapBody = await roadmapResponse.text();
+
+    expect(roadmapResponse.status, `Roadmap failed: ${roadmapBody}`).toBe(200);
+
+    const roadmap = JSON.parse(roadmapBody);
+
+    const entry = roadmap.find((item) => item.id === project.id);
+
+    expect(entry).toBeDefined();
+    expect(new Date(entry.startDate).toISOString()).toBe(
+      "2026-01-10T00:00:00.000Z",
+    );
+    expect(new Date(entry.targetDate).toISOString()).toBe(
+      "2026-03-15T00:00:00.000Z",
+    );
+    expect(entry.milestones).toHaveLength(2);
+
+    const other = await createProjectFixture({
+      workspaceId: member.workspace.id,
+    });
+
+    await createMilestone(app, other.project.id, {
+      name: "Hidden",
+      startDate: "2026-04-01T00:00:00.000Z",
+    });
+
+    const restricted = await addWorkspaceMember(member.workspace.id, "member");
+
+    await restrictToProjects(member.workspace.id, restricted.id, [project.id]);
+
+    mockAuthenticatedSession(restricted);
+
+    const restrictedResponse = await app.request(
+      `/api/milestone/workspace/${member.workspace.id}/roadmap`,
+    );
+
+    const restrictedBody = await restrictedResponse.text();
+
+    expect(restrictedResponse.status, `Roadmap failed: ${restrictedBody}`).toBe(
+      200,
+    );
+
+    const restrictedIds = JSON.parse(restrictedBody).map((item) => item.id);
+
+    expect(restrictedIds).toEqual([project.id]);
+  });
+});
