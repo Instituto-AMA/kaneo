@@ -62,9 +62,7 @@ function MilestoneDateField({
           )}
         >
           <CalendarIcon aria-hidden="true" />
-          {value
-            ? format(value, "yyyy-MM-dd")
-            : t("tasks:milestones.noDate")}
+          {value ? format(value, "yyyy-MM-dd") : t("tasks:milestones.noDate")}
         </Button>
       </PopoverTrigger>
       <PopoverContent align="end" className="w-65 p-0">
@@ -234,9 +232,7 @@ export function MilestoneFormDialog({
               />
             </div>
             <div className="space-y-2">
-              <Label id={startDateId}>
-                {t("tasks:milestones.startDate")}
-              </Label>
+              <Label id={startDateId}>{t("tasks:milestones.startDate")}</Label>
               <MilestoneDateField
                 label={t("tasks:milestones.startDate")}
                 value={startDate}

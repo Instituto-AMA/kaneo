@@ -1,4 +1,9 @@
-import { ChevronRightIcon, Milestone as MilestoneIcon, PencilIcon, Trash2Icon } from "lucide-react";
+import {
+  ChevronRightIcon,
+  Milestone as MilestoneIcon,
+  PencilIcon,
+  Trash2Icon,
+} from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { MilestoneDates } from "@/components/milestones/milestone-dates";

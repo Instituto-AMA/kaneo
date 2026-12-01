@@ -35,10 +35,7 @@ type MilestoneListProps = {
   onOpenTask: (taskId: string) => void;
 };
 
-export function MilestoneList({
-  projectId,
-  onOpenTask,
-}: MilestoneListProps) {
+export function MilestoneList({ projectId, onOpenTask }: MilestoneListProps) {
   const { t } = useTranslation();
   const { canUpdateProjects } = useWorkspacePermission();
   const { data: milestones, isLoading, isError } = useGetMilestones(projectId);
@@ -51,7 +48,9 @@ export function MilestoneList({
 
   const sortedMilestones = useMemo(
     () =>
-      [...(milestones ?? [])].sort((left, right) => left.position - right.position),
+      [...(milestones ?? [])].sort(
+        (left, right) => left.position - right.position,
+      ),
     [milestones],
   );
 
@@ -177,7 +176,9 @@ export function MilestoneList({
             {t("tasks:milestones.noMilestoneSection")}
           </span>
           <span className="shrink-0 text-xs text-muted-foreground">
-            {t("tasks:milestones.taskCount", { count: noMilestoneTasks.length })}
+            {t("tasks:milestones.taskCount", {
+              count: noMilestoneTasks.length,
+            })}
           </span>
         </button>
         {noMilestoneExpanded ? (

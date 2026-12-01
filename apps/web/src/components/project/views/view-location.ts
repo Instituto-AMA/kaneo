@@ -37,7 +37,7 @@ export function viewLocation(
       to: PROJECT_ROUTE_PATHS[route],
       params: { workspaceId, projectId },
       search:
-        !currentView || isScopeView(currentView)
+        currentView && isScopeView(currentView)
           ? undefined
           : { returnTo: currentView },
     };

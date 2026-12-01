@@ -1,5 +1,9 @@
 import { type RefObject, useCallback, useLayoutEffect, useRef } from "react";
-import { dateToX, type TimelineRange, type TimelineZoom } from "./timeline-scale";
+import {
+  dateToX,
+  type TimelineRange,
+  type TimelineZoom,
+} from "./timeline-scale";
 
 export function useScrollToToday(
   scrollRef: RefObject<HTMLElement | null>,

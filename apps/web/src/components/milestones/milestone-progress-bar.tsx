@@ -6,9 +6,7 @@ type MilestoneProgressBarProps = {
   progress: MilestoneProgress;
 };
 
-export function MilestoneProgressBar({
-  progress,
-}: MilestoneProgressBarProps) {
+export function MilestoneProgressBar({ progress }: MilestoneProgressBarProps) {
   const { t } = useTranslation();
   const { total, completed, planned } = progress;
   const percentage = total > 0 ? (completed / total) * 100 : 0;

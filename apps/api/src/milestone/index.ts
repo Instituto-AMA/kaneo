@@ -124,7 +124,9 @@ const getWorkspaceRoadmapRoute = createRoute({
   request: { params: workspaceIdParam },
   responses: {
     200: jsonResponse("The workspace roadmap", roadmapSchema),
-    403: errorResponse("No access to the workspace, or missing read permission"),
+    403: errorResponse(
+      "No access to the workspace, or missing read permission",
+    ),
     404: errorResponse("Workspace not found"),
   },
 });
@@ -150,7 +152,9 @@ const updateMilestoneRoute = createRoute({
   },
   responses: {
     200: jsonResponse("The updated milestone", milestoneSchema),
-    400: errorResponse("Invalid body, or the start date is after the target date"),
+    400: errorResponse(
+      "Invalid body, or the start date is after the target date",
+    ),
     403: errorResponse(
       "No access to the project, or missing project:update permission",
     ),

@@ -4,7 +4,10 @@ import { parseDate } from "./parse-date";
 export type MilestoneState = "completed" | "overdue" | "open";
 
 export function milestoneState(
-  m: { targetDate: string | null; progress: { total: number; completed: number } },
+  m: {
+    targetDate: string | null;
+    progress: { total: number; completed: number };
+  },
   today: Date = new Date(),
 ): MilestoneState {
   const { total, completed } = m.progress;

@@ -78,10 +78,7 @@ export function MilestonesTimeline({ projectId }: MilestonesTimelineProps) {
     return all;
   }, [dated]);
 
-  const range = useMemo(
-    () => buildTimelineRange(dates, zoom),
-    [dates, zoom],
-  );
+  const range = useMemo(() => buildTimelineRange(dates, zoom), [dates, zoom]);
   const width = useMemo(() => timelineWidth(range, zoom), [range, zoom]);
   const scrollToToday = useScrollToToday(scrollRef, range, zoom);
 
@@ -157,7 +154,10 @@ export function MilestonesTimeline({ projectId }: MilestonesTimelineProps) {
               ))}
             </div>
 
-            <div ref={scrollRef} className="min-h-0 min-w-0 flex-1 overflow-x-auto">
+            <div
+              ref={scrollRef}
+              className="min-h-0 min-w-0 flex-1 overflow-x-auto"
+            >
               <div ref={trackRef} className="relative" style={{ width }}>
                 <TimelineHeader range={range} zoom={zoom} width={width} />
                 <div ref={rowsRef} className="relative">
@@ -189,7 +189,10 @@ export function MilestonesTimeline({ projectId }: MilestonesTimelineProps) {
               </p>
               <ul className="mt-2 flex flex-col gap-1">
                 {unscheduled.map((milestone) => (
-                  <li key={milestone.id} className="text-sm text-muted-foreground">
+                  <li
+                    key={milestone.id}
+                    className="text-sm text-muted-foreground"
+                  >
                     <span className="font-medium text-foreground">
                       {milestone.name}
                     </span>

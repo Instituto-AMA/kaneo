@@ -46,7 +46,10 @@ export default async function getWorkspaceRoadmap(
     })
     .from(milestoneTable)
     .where(
-      inArray(milestoneTable.projectId, projects.map((project) => project.id)),
+      inArray(
+        milestoneTable.projectId,
+        projects.map((project) => project.id),
+      ),
     )
     .orderBy(
       milestoneTable.position,
@@ -62,7 +65,8 @@ export default async function getWorkspaceRoadmap(
 
   const milestonesByProject = new Map<string, typeof milestones>();
   for (const milestone of milestones) {
-    const projectMilestones = milestonesByProject.get(milestone.projectId) ?? [];
+    const projectMilestones =
+      milestonesByProject.get(milestone.projectId) ?? [];
     projectMilestones.push(milestone);
     milestonesByProject.set(milestone.projectId, projectMilestones);
   }

@@ -21,7 +21,9 @@ function latest(dates: Date[]): Date | null {
   return new Date(Math.max(...dates.map((date) => date.getTime())));
 }
 
-export function deriveProjectRange(milestones: MilestoneDates[]): MilestoneDates {
+export function deriveProjectRange(
+  milestones: MilestoneDates[],
+): MilestoneDates {
   const startDates = milestones
     .map((milestone) => milestone.startDate)
     .filter((date): date is Date => date !== null);

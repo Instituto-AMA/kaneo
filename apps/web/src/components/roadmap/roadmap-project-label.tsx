@@ -13,8 +13,7 @@ export function RoadmapProjectLabel({
   workspaceId,
 }: RoadmapProjectLabelProps) {
   const { t } = useTranslation();
-  const ProjectIcon =
-    icons[project.icon as keyof typeof icons] || icons.Layout;
+  const ProjectIcon = icons[project.icon as keyof typeof icons] || icons.Layout;
 
   return (
     <Link

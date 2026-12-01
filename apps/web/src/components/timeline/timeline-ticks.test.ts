@@ -45,11 +45,7 @@ describe("buildTicks", () => {
     );
     const { major } = buildTicks(range, "quarter");
 
-    expect(major.map((tick) => tick.label)).toEqual([
-      "Jan 2026",
-      "Feb",
-      "Mar",
-    ]);
+    expect(major.map((tick) => tick.label)).toEqual(["Jan 2026", "Feb", "Mar"]);
   });
 
   it("labels the first quarter major with the year", () => {
