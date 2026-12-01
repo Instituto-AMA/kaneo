@@ -11,7 +11,7 @@ export function useScrollToToday(
   const scrollToToday = useCallback(() => {
     const el = scrollRef.current;
     if (!el) {
-      return;
+      return false;
     }
 
     const left = Math.max(
@@ -19,14 +19,15 @@ export function useScrollToToday(
       dateToX(new Date(), range, zoom) - el.clientWidth / 3,
     );
     el.scrollTo({ left, behavior: "smooth" });
+    return true;
   }, [scrollRef, range, zoom]);
 
   useLayoutEffect(() => {
+    // The track mounts after data loads; only the first real scroll counts.
     if (didScrollRef.current) {
       return;
     }
-    didScrollRef.current = true;
-    scrollToToday();
+    didScrollRef.current = scrollToToday();
   }, [scrollToToday]);
 
   return scrollToToday;
