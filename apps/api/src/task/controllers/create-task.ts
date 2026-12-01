@@ -21,6 +21,7 @@ import {
   assertAssignableUser,
   getProjectWorkspaceId,
 } from "../../utils/assert-assignable-user";
+import { assertMilestoneInProject } from "../assert-milestone-in-project";
 import type { TaskRecurrence } from "../recurrence/schema";
 import {
   assertRequiredCustomFields,
@@ -64,6 +65,7 @@ async function createTask({
   recurrence,
   customFields,
   draftAssetIds,
+  milestoneId,
 }: {
   projectId: string;
   currentUserId: string;
@@ -77,6 +79,7 @@ async function createTask({
   recurrence?: TaskRecurrence;
   customFields?: CustomFieldInput[];
   draftAssetIds?: string[];
+  milestoneId?: string;
 }) {
   const resolvedStatus = status || "to-do";
   const resolvedPriority = priority || "no-priority";
@@ -159,6 +162,8 @@ async function createTask({
       message: "Create the task in an open column to make it repeat",
     });
 
+  if (milestoneId) await assertMilestoneInProject(milestoneId, projectId);
+
   const { createdTask, workspaceId } = await db.transaction(async (tx) => {
     const taskNumber = await claimTaskNumber(projectId, tx);
     const workspaceId = await getProjectWorkspaceId(projectId, tx);
@@ -182,6 +187,7 @@ async function createTask({
         description: description || "",
         priority: resolvedPriority,
         recurrence: recurrence ?? null,
+        milestoneId: milestoneId ?? null,
         number: taskNumber,
         position: nextPosition,
       })

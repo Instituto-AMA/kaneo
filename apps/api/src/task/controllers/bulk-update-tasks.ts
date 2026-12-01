@@ -25,6 +25,7 @@ import { assertAssignableUser } from "../../utils/assert-assignable-user";
 import { publishTaskMutation } from "./task-mutation-effects";
 import { getSubtaskParentProjects } from "../get-subtask-parent-projects";
 import { assertValidPriority } from "../validate-task-fields";
+import { assertMilestoneInProject } from "../assert-milestone-in-project";
 
 type BulkOperation =
   | "updateStatus"
@@ -33,7 +34,8 @@ type BulkOperation =
   | "delete"
   | "addLabel"
   | "removeLabel"
-  | "updateDueDate";
+  | "updateDueDate"
+  | "updateMilestone";
 
 async function bulkUpdateTasks({
   taskIds,
@@ -531,6 +533,39 @@ async function bulkUpdateTasks({
           userId,
           { workspaceId, fields: ["dueDate"] },
         );
+      break;
+    }
+
+    case "updateMilestone": {
+      const milestoneId = value?.trim() || null;
+
+      const projectRows = await db
+        .selectDistinct({ projectId: taskTable.projectId })
+        .from(taskTable)
+        .where(inArray(taskTable.id, taskIds));
+
+      const projectIds = projectRows.map((row) => row.projectId);
+
+      if (milestoneId) {
+        if (projectIds.length !== 1) {
+          throw new HTTPException(400, {
+            message: "Milestone does not belong to the tasks' project",
+          });
+        }
+        await assertMilestoneInProject(milestoneId, projectIds[0]);
+      }
+
+      const updated = await db
+        .update(taskTable)
+        .set({ milestoneId })
+        .where(inArray(taskTable.id, taskIds))
+        .returning({ id: taskTable.id });
+
+      updatedCount = updated.length;
+
+      for (const projectId of projectIds)
+        await publishEvent("project.updated", { projectId });
+
       break;
     }
 

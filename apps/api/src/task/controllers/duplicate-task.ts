@@ -389,6 +389,8 @@ async function duplicateTask({
           recurrence,
           description,
           priority: sourceTask.priority,
+          // The copy stays in the source project, so its milestone still fits.
+          milestoneId: sourceTask.milestoneId,
           number: taskNumber,
           position: nextPosition,
         })
