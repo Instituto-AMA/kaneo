@@ -13,3 +13,17 @@ it("counts each filtered subject once", () => {
     }),
   ).toBe(3);
 });
+
+it("counts a milestone filter", () => {
+  expect(
+    countActiveFilters({
+      status: null,
+      priority: null,
+      milestone: ["m1"],
+      assignee: null,
+      dueDate: null,
+      labels: null,
+      customFields: null,
+    }),
+  ).toBe(1);
+});

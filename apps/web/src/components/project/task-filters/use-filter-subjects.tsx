@@ -1,10 +1,17 @@
 import { parseDateCondition } from "@/lib/task-filters/date-condition";
 import { formatDateCondition } from "./format-date-condition";
-import { CalendarDays, CircleDot, Tag, UserRound } from "lucide-react";
+import {
+  CalendarDays,
+  CircleDot,
+  Milestone,
+  Tag,
+  UserRound,
+} from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { getColumnIcon } from "@/lib/column";
 import { getPriorityLabel } from "@/lib/i18n/domain";
 import { getPriorityIcon } from "@/lib/priority";
+import useGetMilestones from "@/hooks/queries/milestone/use-get-milestones";
 import { countValues } from "@/lib/task-filters/count-values";
 import { DUE_DATE_OPTIONS } from "@/lib/task-filters/due-date-options";
 import { customFieldSubjectId } from "@/lib/task-filters/filter-subject-id";
@@ -33,6 +40,7 @@ type UseFilterSubjectsInput = {
   columns?: ProjectWithTasks["columns"];
   tasks: Task[];
   showStatus: boolean;
+  projectId?: string;
 };
 
 export function useFilterSubjects({
@@ -41,11 +49,13 @@ export function useFilterSubjects({
   columns = [],
   tasks,
   showStatus,
+  projectId,
 }: UseFilterSubjectsInput): FilterSubject[] {
   const { t } = useTranslation();
   const { filters, toggleFilter, updateFilter, setNegated } = controls;
   const empty = t("tasks:boardFilters.noValuesUsedYet");
   const negated = new Set(filters.negated ?? []);
+  const { data: milestones = [] } = useGetMilestones(projectId ?? "");
 
   const subject = (
     id: string,
@@ -65,7 +75,7 @@ export function useFilterSubjects({
   });
 
   const listSubject = (
-    key: "status" | "priority" | "assignee" | "dueDate",
+    key: "status" | "priority" | "milestone" | "assignee" | "dueDate",
     fields: Pick<FilterSubject, "label" | "icon" | "options">,
   ) =>
     subject(key, {
@@ -114,6 +124,7 @@ export function useFilterSubjects({
     status: countValues(tasks, (task) => [task.status]),
     assignee: countValues(tasks, (task) => [task.userId]),
     priority: countValues(tasks, (task) => [task.priority]),
+    milestone: countValues(tasks, (task) => [task.milestoneId ?? "none"]),
     labels: countValues(tasks, (task) =>
       (task.labels ?? []).map((label) =>
         groupIdByLabel.get(labelGroupKey(label)),
@@ -160,6 +171,22 @@ export function useFilterSubjects({
         icon: getPriorityIcon(priority),
         count: counts.priority[priority],
       })),
+    }),
+    listSubject("milestone", {
+      label: t("tasks:milestones.filter"),
+      icon: <Milestone />,
+      options: [
+        {
+          value: "none",
+          label: t("tasks:milestones.noMilestone"),
+          count: counts.milestone.none,
+        },
+        ...milestones.map((milestone) => ({
+          value: milestone.id,
+          label: milestone.name,
+          count: counts.milestone[milestone.id],
+        })),
+      ],
     }),
     subject(
       "labels",

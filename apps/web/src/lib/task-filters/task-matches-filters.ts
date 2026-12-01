@@ -98,6 +98,11 @@ export function taskMatchesFilters(
       () => filters.priority?.includes(task.priority ?? "") ?? false,
     ],
     [
+      "milestone",
+      filters.milestone,
+      () => filters.milestone?.includes(task.milestoneId ?? "none") ?? false,
+    ],
+    [
       "assignee",
       filters.assignee,
       () => filters.assignee?.includes(task.userId ?? "") ?? false,

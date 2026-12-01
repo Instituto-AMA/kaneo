@@ -68,6 +68,8 @@ describe("taskMatchesFilters", () => {
     [{ status: ["done"] }, false],
     [{ priority: ["urgent", "high"] }, true],
     [{ priority: ["low"] }, false],
+    [{ milestone: ["m1"] }, false],
+    [{ milestone: ["none"] }, true],
     [{ assignee: ["u1"] }, true],
     [{ assignee: ["u2"] }, false],
     [{ labels: ["l2", "l1"] }, true],
@@ -133,6 +135,8 @@ describe("taskMatchesFilters", () => {
   it.each([
     [{ priority: ["high"], negated: ["priority"] }, false],
     [{ priority: ["low"], negated: ["priority"] }, true],
+    [{ milestone: ["m1"], negated: ["milestone"] }, true],
+    [{ milestone: ["none"], negated: ["milestone"] }, false],
     [{ labels: ["l1"], negated: ["labels"] }, false],
     [{ dueDate: ["noDueDate"], negated: ["dueDate"] }, true],
     [{ customFields: { size: ["S"] }, negated: ["customField:size"] }, true],
@@ -159,6 +163,55 @@ describe("taskMatchesFilters", () => {
       ),
     ).toBe(true);
   });
+});
+
+describe("milestone filters", () => {
+  it("matches a task in the selected milestone", () => {
+    expect(
+      taskMatchesFilters(
+        task({ milestoneId: "m1" }),
+        { ...noFilters, milestone: ["m1"] },
+        context,
+      ),
+    ).toBe(true);
+  });
+
+  it("matches a task without a milestone against the none value", () => {
+    expect(
+      taskMatchesFilters(
+        task({ milestoneId: null }),
+        { ...noFilters, milestone: ["none"] },
+        context,
+      ),
+    ).toBe(true);
+  });
+
+  it("excludes a task with another milestone from the none value", () => {
+    expect(
+      taskMatchesFilters(
+        task({ milestoneId: "m1" }),
+        { ...noFilters, milestone: ["none"] },
+        context,
+      ),
+    ).toBe(false);
+  });
+
+  it.each([false, true])(
+    "inverts the milestone selection with negation=%s",
+    (negated) => {
+      expect(
+        taskMatchesFilters(
+          task({ milestoneId: "m1" }),
+          {
+            ...noFilters,
+            milestone: ["m1"],
+            negated: negated ? ["milestone"] : null,
+          },
+          context,
+        ),
+      ).toBe(!negated);
+    },
+  );
 });
 
 describe.each(["startDate", "dueDate"] as const)(

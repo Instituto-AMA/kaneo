@@ -20,6 +20,7 @@ import { useStoredState } from "./use-stored-state";
 const DEFAULT_FILTERS: BoardFilters = {
   status: null,
   priority: null,
+  milestone: null,
   assignee: null,
   dueDate: null,
   startDate: null,
@@ -33,6 +34,7 @@ const NO_IGNORED_FILTERS: ReadonlyArray<keyof BoardFilters> = [];
 const FILTER_KEYS: Array<keyof BoardFilters> = [
   "status",
   "priority",
+  "milestone",
   "assignee",
   "dueDate",
   "startDate",
@@ -235,6 +237,7 @@ export function useTaskFiltersWithLabelsSupport(
     key:
       | "status"
       | "priority"
+      | "milestone"
       | "assignee"
       | "dueDate"
       | "startDate"
