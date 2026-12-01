@@ -5,6 +5,7 @@ export function countActiveFilters(filters: BoardFilters) {
     [
       "status",
       "priority",
+      "milestone",
       "assignee",
       "dueDate",
       "startDate",
