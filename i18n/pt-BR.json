@@ -4093,7 +4093,10 @@
 			"filter": "Milestone",
 			"bulkSet": "Definir milestone",
 			"bulkSetSuccess_one": "{{count}} tarefa atualizada",
-			"bulkSetSuccess_other": "{{count}} tarefas atualizadas"
+			"bulkSetSuccess_other": "{{count}} tarefas atualizadas",
+			"bulkSetSuccess_many": "{{count}} tarefas atualizadas",
+			"plannedCount_many": "{{count}} no backlog",
+			"taskCount_many": "{{count}} tarefas"
 		}
 	},
 	"invitations": {

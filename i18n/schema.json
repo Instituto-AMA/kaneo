@@ -12141,6 +12141,9 @@
 						},
 						"invitePeople": {
 							"type": "string"
+						},
+						"roadmap": {
+							"type": "string"
 						}
 					},
 					"required": [
@@ -12152,7 +12155,8 @@
 						"home",
 						"inbox",
 						"myTasks",
-						"invitePeople"
+						"invitePeople",
+						"roadmap"
 					]
 				},
 				"projectList": {
@@ -13727,9 +13731,19 @@
 						},
 						"heading": {
 							"type": "string"
+						},
+						"milestones": {
+							"type": "string"
 						}
 					},
-					"required": ["board", "list", "backlog", "gantt", "heading"]
+					"required": [
+						"board",
+						"list",
+						"backlog",
+						"gantt",
+						"heading",
+						"milestones"
+					]
 				},
 				"common": {
 					"type": "object",
@@ -16451,6 +16465,316 @@
 						"durationMinutes",
 						"durationHoursMinutes"
 					]
+				},
+				"milestones": {
+					"type": "object",
+					"additionalProperties": false,
+					"properties": {
+						"pageTitle": {
+							"type": "string"
+						},
+						"label": {
+							"type": "string"
+						},
+						"new": {
+							"type": "string"
+						},
+						"create": {
+							"type": "string"
+						},
+						"edit": {
+							"type": "string"
+						},
+						"delete": {
+							"type": "string"
+						},
+						"deleteConfirm": {
+							"type": "string"
+						},
+						"deleteDescription": {
+							"type": "string"
+						},
+						"name": {
+							"type": "string"
+						},
+						"namePlaceholder": {
+							"type": "string"
+						},
+						"description": {
+							"type": "string"
+						},
+						"descriptionPlaceholder": {
+							"type": "string"
+						},
+						"startDate": {
+							"type": "string"
+						},
+						"targetDate": {
+							"type": "string"
+						},
+						"noDate": {
+							"type": "string"
+						},
+						"clearDate": {
+							"type": "string"
+						},
+						"save": {
+							"type": "string"
+						},
+						"cancel": {
+							"type": "string"
+						},
+						"empty": {
+							"type": "string"
+						},
+						"emptyDescription": {
+							"type": "string"
+						},
+						"noMilestone": {
+							"type": "string"
+						},
+						"noMilestoneSection": {
+							"type": "string"
+						},
+						"progress": {
+							"type": "string"
+						},
+						"taskCount_one": {
+							"type": "string"
+						},
+						"taskCount_zero": {
+							"type": "string"
+						},
+						"taskCount_two": {
+							"type": "string"
+						},
+						"taskCount_few": {
+							"type": "string"
+						},
+						"taskCount_many": {
+							"type": "string"
+						},
+						"taskCount_other": {
+							"type": "string"
+						},
+						"plannedCount_one": {
+							"type": "string"
+						},
+						"plannedCount_zero": {
+							"type": "string"
+						},
+						"plannedCount_two": {
+							"type": "string"
+						},
+						"plannedCount_few": {
+							"type": "string"
+						},
+						"plannedCount_many": {
+							"type": "string"
+						},
+						"plannedCount_other": {
+							"type": "string"
+						},
+						"noTasks": {
+							"type": "string"
+						},
+						"overdue": {
+							"type": "string"
+						},
+						"completed": {
+							"type": "string"
+						},
+						"modeList": {
+							"type": "string"
+						},
+						"modeTimeline": {
+							"type": "string"
+						},
+						"mode": {
+							"type": "string"
+						},
+						"moveToBacklog": {
+							"type": "string"
+						},
+						"removeFromMilestone": {
+							"type": "string"
+						},
+						"openTask": {
+							"type": "string"
+						},
+						"set": {
+							"type": "string"
+						},
+						"change": {
+							"type": "string"
+						},
+						"searchPlaceholder": {
+							"type": "string"
+						},
+						"createNamed": {
+							"type": "string"
+						},
+						"noResults": {
+							"type": "string"
+						},
+						"created": {
+							"type": "string"
+						},
+						"updated": {
+							"type": "string"
+						},
+						"deleted": {
+							"type": "string"
+						},
+						"saveError": {
+							"type": "string"
+						},
+						"deleteError": {
+							"type": "string"
+						},
+						"loadError": {
+							"type": "string"
+						},
+						"taskUpdateError": {
+							"type": "string"
+						},
+						"movedToBacklog": {
+							"type": "string"
+						},
+						"invalidDates": {
+							"type": "string"
+						},
+						"reorder": {
+							"type": "string"
+						},
+						"expand": {
+							"type": "string"
+						},
+						"collapse": {
+							"type": "string"
+						},
+						"actions": {
+							"type": "string"
+						},
+						"today": {
+							"type": "string"
+						},
+						"zoom": {
+							"type": "string"
+						},
+						"zoomWeek": {
+							"type": "string"
+						},
+						"zoomMonth": {
+							"type": "string"
+						},
+						"zoomQuarter": {
+							"type": "string"
+						},
+						"zoomYear": {
+							"type": "string"
+						},
+						"unscheduled": {
+							"type": "string"
+						},
+						"unscheduledHint": {
+							"type": "string"
+						},
+						"dateRange": {
+							"type": "string"
+						},
+						"due": {
+							"type": "string"
+						},
+						"filter": {
+							"type": "string"
+						},
+						"bulkSet": {
+							"type": "string"
+						},
+						"bulkSetSuccess_one": {
+							"type": "string"
+						},
+						"bulkSetSuccess_zero": {
+							"type": "string"
+						},
+						"bulkSetSuccess_two": {
+							"type": "string"
+						},
+						"bulkSetSuccess_few": {
+							"type": "string"
+						},
+						"bulkSetSuccess_many": {
+							"type": "string"
+						},
+						"bulkSetSuccess_other": {
+							"type": "string"
+						}
+					},
+					"required": [
+						"pageTitle",
+						"label",
+						"new",
+						"create",
+						"edit",
+						"delete",
+						"deleteConfirm",
+						"deleteDescription",
+						"name",
+						"namePlaceholder",
+						"description",
+						"descriptionPlaceholder",
+						"startDate",
+						"targetDate",
+						"noDate",
+						"clearDate",
+						"save",
+						"cancel",
+						"empty",
+						"emptyDescription",
+						"noMilestone",
+						"noMilestoneSection",
+						"progress",
+						"noTasks",
+						"overdue",
+						"completed",
+						"modeList",
+						"modeTimeline",
+						"mode",
+						"moveToBacklog",
+						"removeFromMilestone",
+						"openTask",
+						"set",
+						"change",
+						"searchPlaceholder",
+						"createNamed",
+						"noResults",
+						"created",
+						"updated",
+						"deleted",
+						"saveError",
+						"deleteError",
+						"loadError",
+						"taskUpdateError",
+						"movedToBacklog",
+						"invalidDates",
+						"reorder",
+						"expand",
+						"collapse",
+						"actions",
+						"today",
+						"zoom",
+						"zoomWeek",
+						"zoomMonth",
+						"zoomQuarter",
+						"zoomYear",
+						"unscheduled",
+						"unscheduledHint",
+						"dateRange",
+						"due",
+						"filter",
+						"bulkSet"
+					]
 				}
 			},
 			"required": [
@@ -16502,7 +16826,8 @@
 				"due",
 				"datePicker",
 				"dateFilter",
-				"timeTracking"
+				"timeTracking",
+				"milestones"
 			]
 		},
 		"invitations": {
@@ -17152,6 +17477,50 @@
 						}
 					},
 					"required": ["title", "description", "otherWorkspaces", "manage"]
+				},
+				"roadmap": {
+					"type": "object",
+					"additionalProperties": false,
+					"properties": {
+						"title": {
+							"type": "string"
+						},
+						"pageTitle": {
+							"type": "string"
+						},
+						"allProjects": {
+							"type": "string"
+						},
+						"empty": {
+							"type": "string"
+						},
+						"noMilestones": {
+							"type": "string"
+						},
+						"noMilestonesHint": {
+							"type": "string"
+						},
+						"loadError": {
+							"type": "string"
+						},
+						"progress": {
+							"type": "string"
+						},
+						"openProject": {
+							"type": "string"
+						}
+					},
+					"required": [
+						"title",
+						"pageTitle",
+						"allProjects",
+						"empty",
+						"noMilestones",
+						"noMilestonesHint",
+						"loadError",
+						"progress",
+						"openProject"
+					]
 				}
 			},
 			"required": [
@@ -17161,7 +17530,8 @@
 				"home",
 				"myWork",
 				"myTasks",
-				"archived"
+				"archived",
+				"roadmap"
 			]
 		},
 		"team": {
