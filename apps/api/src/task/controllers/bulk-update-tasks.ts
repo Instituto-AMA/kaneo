@@ -547,12 +547,13 @@ async function bulkUpdateTasks({
       const projectIds = projectRows.map((row) => row.projectId);
 
       if (milestoneId) {
-        if (projectIds.length !== 1) {
+        const [projectId] = projectIds;
+        if (!projectId || projectIds.length !== 1) {
           throw new HTTPException(400, {
             message: "Milestone does not belong to the tasks' project",
           });
         }
-        await assertMilestoneInProject(milestoneId, projectIds[0]);
+        await assertMilestoneInProject(milestoneId, projectId);
       }
 
       const updated = await db
