@@ -14,6 +14,10 @@ import {
 import { TimelineGrid } from "@/components/timeline/timeline-grid";
 import { TimelineHeader } from "@/components/timeline/timeline-header";
 import { TimelineTodayLine } from "@/components/timeline/timeline-today-line";
+import {
+  timelineHistory,
+  undoAction,
+} from "@/components/timeline/timeline-history";
 import { TimelineZoomSelect } from "@/components/timeline/timeline-zoom-select";
 import {
   buildTimelineRange,
@@ -24,6 +28,7 @@ import {
 import { useDragToPan } from "@/components/timeline/use-drag-to-pan";
 import { useGrowingRange } from "@/components/timeline/use-growing-range";
 import { useScrollToToday } from "@/components/timeline/use-scroll-to-today";
+import { useTimelineUndo } from "@/components/timeline/use-timeline-undo";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import useUpdateMilestone from "@/hooks/mutations/milestone/use-update-milestone";
@@ -78,6 +83,7 @@ export function MilestonesTimeline({
   const { canUpdateProjects, canUpdateTasks } = useWorkspacePermission();
   const canEdit = canUpdateProjects();
   const canEditTasks = canUpdateTasks();
+  const undoKeys = useTimelineUndo();
 
   // Ordered by dependency, so a milestone sits right under what blocks it
   // and its arrow is a short drop instead of a line across the chart.
@@ -227,17 +233,28 @@ export function MilestonesTimeline({
   const removeArrow = useCallback(
     async (arrow: TimelineArrow) => {
       const target = dated.find((m) => m.id === arrow.to);
+      const source = dated.find((m) => m.id === arrow.from);
       if (!target) return;
       setSelectedArrow(null);
+      const before = target.blockedBy;
+      const after = before.filter((id) => id !== arrow.from);
+      const names = { from: source?.name ?? "", to: target.name };
+      const save = (blockedBy: string[]) =>
+        updateMilestone({ id: target.id, projectId, blockedBy });
       try {
-        await updateMilestone({
-          id: target.id,
-          projectId,
-          blockedBy: target.blockedBy.filter((id) => id !== arrow.from),
-        });
+        await save(after);
       } catch {
         toast.error(t("tasks:milestones.saveError"));
+        return;
       }
+      timelineHistory.record({
+        label: t("tasks:milestones.history.dependency", names),
+        undo: () => save(before),
+        redo: () => save(after),
+      });
+      toast.success(t("tasks:milestones.dependencyRemoved", names), {
+        action: undoAction(t),
+      });
     },
     [dated, projectId, t, updateMilestone],
   );
@@ -326,7 +343,7 @@ export function MilestonesTimeline({
           {t("tasks:milestones.today")}
         </Button>
         <span className="ml-auto hidden text-muted-foreground text-xs md:inline">
-          {t("tasks:milestones.timelineHint")}
+          {t("tasks:milestones.timelineHint", { undo: undoKeys })}
         </span>
       </div>
 

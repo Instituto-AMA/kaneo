@@ -8,6 +8,7 @@ import { useUpdateTask } from "@/hooks/mutations/task/use-update-task";
 import { cn } from "@/lib/cn";
 import { formatDateShort } from "@/lib/format";
 import { toast } from "@/lib/toast";
+import { timelineHistory } from "./timeline-history";
 import { barGeometry } from "./bar-geometry";
 import { DragDatePill } from "./drag-date-pill";
 import type { ScheduledTask, TaskTimelineState } from "./scheduled-tasks";
@@ -69,13 +70,27 @@ export function TaskTimelineBar({
         ...(start ? { startDate: next.start.toISOString() } : {}),
         ...(due ? { dueDate: next.end.toISOString() } : {}),
       };
+      const previous = {
+        ...(start ? { startDate: task.startDate } : {}),
+        ...(due ? { dueDate: task.dueDate } : {}),
+      };
       try {
         await updateTask({ taskId: task.id, changes });
       } catch {
         toast.error(t("tasks:milestones.taskUpdateError"));
+        return;
       }
+      const name =
+        projectSlug && task.number !== null
+          ? `${projectSlug}-${task.number}`
+          : task.title;
+      timelineHistory.record({
+        label: t("tasks:milestones.history.taskDates", { name }),
+        undo: () => updateTask({ taskId: task.id, changes: previous }),
+        redo: () => updateTask({ taskId: task.id, changes }),
+      });
     },
-    [start, due, task.id, t, updateTask],
+    [start, due, task, projectSlug, t, updateTask],
   );
 
   const { preview, beginDrag } = useBarDrag({

@@ -3071,7 +3071,9 @@
 				"editorNumberedList": "番号付きリスト",
 				"editorCodeBlock": "コードブロック",
 				"editorUndo": "元に戻す",
-				"editorRedo": "やり直す"
+				"editorRedo": "やり直す",
+				"redoTimelineChange": "Redo the last undone timeline change",
+				"undoTimelineChange": "Undo the last timeline change"
 			},
 			"title": "キーボードショートカット",
 			"searchPlaceholder": "操作またはキーで検索",
@@ -3970,7 +3972,19 @@
 			"dependencyConflict": "starts before it ends",
 			"dependencyLoop": "These milestones would wait for each other in a loop.",
 			"dragRange_other": "{{start}} – {{end}} · {{count}} days",
-			"removeDependency": "Remove link"
+			"removeDependency": "Remove link",
+			"dependencyRemoved": "{{to}} no longer waits for {{from}}",
+			"history": {
+				"dependency": "link {{from}} → {{to}}",
+				"milestoneDates": "dates of {{name}}",
+				"redo": "Redo",
+				"redoFailed": "Couldn't redo: {{action}}",
+				"redone": "Redone: {{action}}",
+				"taskDates": "dates of {{name}}",
+				"undo": "Undo",
+				"undoFailed": "Couldn't undo: {{action}}",
+				"undone": "Undone: {{action}}"
+			}
 		}
 	},
 	"invitations": {

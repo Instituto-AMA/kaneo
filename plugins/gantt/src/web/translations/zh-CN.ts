@@ -24,4 +24,8 @@ export const zhCN = {
   nextPeriod: "下一周期",
   periodStart: "时间线开始日期",
   showTaskDates: "显示任务日期",
+  datesUndone: "Undid the date change of {{title}}",
+  datesRedone: "Redid the date change of {{title}}",
+  undoError: "Couldn't undo the date change",
+  redoError: "Couldn't redo the date change",
 } satisfies Messages;

@@ -25,4 +25,8 @@ export const deDE = {
   nextPeriod: "Nächster Zeitraum",
   periodStart: "Startdatum der Zeitleiste",
   showTaskDates: "Aufgabendaten anzeigen",
+  datesUndone: "Undid the date change of {{title}}",
+  datesRedone: "Redid the date change of {{title}}",
+  undoError: "Couldn't undo the date change",
+  redoError: "Couldn't redo the date change",
 } satisfies Messages;

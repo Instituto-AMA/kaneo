@@ -3071,7 +3071,9 @@
 				"editorNumberedList": "Danh sách đánh số",
 				"editorCodeBlock": "Khối mã",
 				"editorUndo": "Hoàn tác",
-				"editorRedo": "Làm lại"
+				"editorRedo": "Làm lại",
+				"redoTimelineChange": "Redo the last undone timeline change",
+				"undoTimelineChange": "Undo the last timeline change"
 			},
 			"title": "Phím tắt",
 			"searchPlaceholder": "Tìm theo thao tác hoặc phím",
@@ -3970,7 +3972,19 @@
 			"dependencyConflict": "starts before it ends",
 			"dependencyLoop": "These milestones would wait for each other in a loop.",
 			"dragRange_other": "{{start}} – {{end}} · {{count}} days",
-			"removeDependency": "Remove link"
+			"removeDependency": "Remove link",
+			"dependencyRemoved": "{{to}} no longer waits for {{from}}",
+			"history": {
+				"dependency": "link {{from}} → {{to}}",
+				"milestoneDates": "dates of {{name}}",
+				"redo": "Redo",
+				"redoFailed": "Couldn't redo: {{action}}",
+				"redone": "Redone: {{action}}",
+				"taskDates": "dates of {{name}}",
+				"undo": "Undo",
+				"undoFailed": "Couldn't undo: {{action}}",
+				"undone": "Undone: {{action}}"
+			}
 		}
 	},
 	"invitations": {

@@ -3169,7 +3169,9 @@
 				"editorNumberedList": "Lista numerada",
 				"editorCodeBlock": "Bloque de código",
 				"editorUndo": "Deshacer",
-				"editorRedo": "Rehacer"
+				"editorRedo": "Rehacer",
+				"redoTimelineChange": "Redo the last undone timeline change",
+				"undoTimelineChange": "Undo the last timeline change"
 			},
 			"title": "Atajos de teclado",
 			"searchPlaceholder": "Buscar por acción o tecla",
@@ -4124,7 +4126,19 @@
 			"dragRange_many": "{{start}} – {{end}} · {{count}} days",
 			"dragRange_one": "{{start}} – {{end}} · {{count}} day",
 			"dragRange_other": "{{start}} – {{end}} · {{count}} days",
-			"removeDependency": "Remove link"
+			"removeDependency": "Remove link",
+			"dependencyRemoved": "{{to}} no longer waits for {{from}}",
+			"history": {
+				"dependency": "link {{from}} → {{to}}",
+				"milestoneDates": "dates of {{name}}",
+				"redo": "Redo",
+				"redoFailed": "Couldn't redo: {{action}}",
+				"redone": "Redone: {{action}}",
+				"taskDates": "dates of {{name}}",
+				"undo": "Undo",
+				"undoFailed": "Couldn't undo: {{action}}",
+				"undone": "Undone: {{action}}"
+			}
 		}
 	},
 	"invitations": {

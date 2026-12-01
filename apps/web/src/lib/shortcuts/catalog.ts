@@ -68,6 +68,12 @@ export const SHORTCUTS = {
   createProject: { keys: ["n p"], category: "create" },
 
   toggleLayout: { keys: ["mod+b"], category: "views", scope: "view" },
+  undoTimelineChange: { keys: ["mod+z"], category: "views", scope: "view" },
+  redoTimelineChange: {
+    keys: ["mod+shift+z", "mod+y"],
+    category: "views",
+    scope: "view",
+  },
 
   changeStatus: { keys: ["s"], category: "tasks", scope: "task" },
   changePriority: { keys: ["p"], category: "tasks", scope: "task" },

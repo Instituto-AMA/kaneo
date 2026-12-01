@@ -25,4 +25,8 @@ export const frFR = {
   nextPeriod: "Période suivante",
   periodStart: "Date de début de la chronologie",
   showTaskDates: "Afficher les dates des tâches",
+  datesUndone: "Undid the date change of {{title}}",
+  datesRedone: "Redid the date change of {{title}}",
+  undoError: "Couldn't undo the date change",
+  redoError: "Couldn't redo the date change",
 } satisfies Messages;

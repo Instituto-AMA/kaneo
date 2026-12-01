@@ -3071,7 +3071,9 @@
 				"editorNumberedList": "번호 목록",
 				"editorCodeBlock": "코드 블록",
 				"editorUndo": "실행 취소",
-				"editorRedo": "다시 실행"
+				"editorRedo": "다시 실행",
+				"redoTimelineChange": "Redo the last undone timeline change",
+				"undoTimelineChange": "Undo the last timeline change"
 			},
 			"title": "키보드 단축키",
 			"searchPlaceholder": "작업 또는 키로 검색",
@@ -3970,7 +3972,19 @@
 			"dependencyConflict": "starts before it ends",
 			"dependencyLoop": "These milestones would wait for each other in a loop.",
 			"dragRange_other": "{{start}} – {{end}} · {{count}} days",
-			"removeDependency": "Remove link"
+			"removeDependency": "Remove link",
+			"dependencyRemoved": "{{to}} no longer waits for {{from}}",
+			"history": {
+				"dependency": "link {{from}} → {{to}}",
+				"milestoneDates": "dates of {{name}}",
+				"redo": "Redo",
+				"redoFailed": "Couldn't redo: {{action}}",
+				"redone": "Redone: {{action}}",
+				"taskDates": "dates of {{name}}",
+				"undo": "Undo",
+				"undoFailed": "Couldn't undo: {{action}}",
+				"undone": "Undone: {{action}}"
+			}
 		}
 	},
 	"invitations": {

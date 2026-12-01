@@ -23,6 +23,10 @@ export const enUS = {
   nextPeriod: "Next period",
   periodStart: "Timeline start date",
   showTaskDates: "Show task dates",
+  datesUndone: "Undid the date change of {{title}}",
+  datesRedone: "Redid the date change of {{title}}",
+  undoError: "Couldn't undo the date change",
+  redoError: "Couldn't redo the date change",
 };
 
 export type Messages = typeof enUS;

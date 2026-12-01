@@ -15,6 +15,7 @@ import { TimelineZoomSelect } from "@/components/timeline/timeline-zoom-select";
 import { useDragToPan } from "@/components/timeline/use-drag-to-pan";
 import { useGrowingRange } from "@/components/timeline/use-growing-range";
 import { useScrollToToday } from "@/components/timeline/use-scroll-to-today";
+import { useTimelineUndo } from "@/components/timeline/use-timeline-undo";
 import { Button } from "@/components/ui/button";
 import {
   Empty,
@@ -40,6 +41,7 @@ export function RoadmapView({ workspaceId, onOpenTask }: RoadmapViewProps) {
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(new Set());
   const scrollRef = useRef<HTMLDivElement>(null);
   const hasRows = Boolean(projects?.length);
+  const undoKeys = useTimelineUndo();
 
   const dates = useMemo(() => {
     const parsed: Date[] = [];
@@ -125,7 +127,7 @@ export function RoadmapView({ workspaceId, onOpenTask }: RoadmapViewProps) {
           {t("tasks:milestones.today")}
         </Button>
         <span className="ml-auto hidden text-muted-foreground text-xs md:inline">
-          {t("workspace:roadmap.timelineHint")}
+          {t("workspace:roadmap.timelineHint", { undo: undoKeys })}
         </span>
       </div>
       <div

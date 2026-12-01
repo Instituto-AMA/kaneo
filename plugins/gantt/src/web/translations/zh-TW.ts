@@ -25,4 +25,8 @@ export const zhTW = {
   nextPeriod: "下一個期間",
   periodStart: "時間軸開始日期",
   showTaskDates: "顯示任務日期",
+  datesUndone: "Undid the date change of {{title}}",
+  datesRedone: "Redid the date change of {{title}}",
+  undoError: "Couldn't undo the date change",
+  redoError: "Couldn't redo the date change",
 } satisfies Messages;

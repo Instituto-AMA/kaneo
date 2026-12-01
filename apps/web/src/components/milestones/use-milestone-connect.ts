@@ -3,6 +3,10 @@ import { useTranslation } from "react-i18next";
 import type { Point } from "@/components/timeline/dependency-path";
 import type { PlacedBar } from "@/components/timeline/timeline-arrows";
 import useUpdateMilestone from "@/hooks/mutations/milestone/use-update-milestone";
+import {
+  timelineHistory,
+  undoAction,
+} from "@/components/timeline/timeline-history";
 import { toast } from "@/lib/toast";
 import type { MilestoneWithProgress } from "@/types/milestone";
 import { milestonesBlockedBy } from "./blocked-by-options";
@@ -104,19 +108,22 @@ export function useMilestoneConnect({
           }
           return;
         }
-        updateMilestone({
-          id: target.id,
-          projectId,
-          blockedBy: [...target.blockedBy, source.id],
-        })
-          .then(() =>
-            toast.success(
-              t("tasks:milestones.dependencyAdded", {
-                from: source.name,
-                to: target.name,
-              }),
-            ),
-          )
+        const before = target.blockedBy;
+        const after = [...before, source.id];
+        const names = { from: source.name, to: target.name };
+        const save = (blockedBy: string[]) =>
+          updateMilestone({ id: target.id, projectId, blockedBy });
+        save(after)
+          .then(() => {
+            timelineHistory.record({
+              label: t("tasks:milestones.history.dependency", names),
+              undo: () => save(before),
+              redo: () => save(after),
+            });
+            toast.success(t("tasks:milestones.dependencyAdded", names), {
+              action: undoAction(t),
+            });
+          })
           .catch(() => toast.error(t("tasks:milestones.saveError")));
       };
 

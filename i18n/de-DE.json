@@ -3120,7 +3120,9 @@
 				"editorNumberedList": "Nummerierte Liste",
 				"editorCodeBlock": "Codeblock",
 				"editorUndo": "Rückgängig",
-				"editorRedo": "Wiederholen"
+				"editorRedo": "Wiederholen",
+				"redoTimelineChange": "Redo the last undone timeline change",
+				"undoTimelineChange": "Undo the last timeline change"
 			},
 			"title": "Tastenkürzel",
 			"searchPlaceholder": "Nach Aktion oder Taste suchen",
@@ -4047,7 +4049,19 @@
 			"dependencyLoop": "These milestones would wait for each other in a loop.",
 			"dragRange_one": "{{start}} – {{end}} · {{count}} day",
 			"dragRange_other": "{{start}} – {{end}} · {{count}} days",
-			"removeDependency": "Remove link"
+			"removeDependency": "Remove link",
+			"dependencyRemoved": "{{to}} no longer waits for {{from}}",
+			"history": {
+				"dependency": "link {{from}} → {{to}}",
+				"milestoneDates": "dates of {{name}}",
+				"redo": "Redo",
+				"redoFailed": "Couldn't redo: {{action}}",
+				"redone": "Redone: {{action}}",
+				"taskDates": "dates of {{name}}",
+				"undo": "Undo",
+				"undoFailed": "Couldn't undo: {{action}}",
+				"undone": "Undone: {{action}}"
+			}
 		}
 	},
 	"invitations": {

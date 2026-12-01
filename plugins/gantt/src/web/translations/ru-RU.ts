@@ -25,4 +25,8 @@ export const ruRU = {
   nextPeriod: "Следующий период",
   periodStart: "Дата начала таймлайна",
   showTaskDates: "Показывать даты задач",
+  datesUndone: "Undid the date change of {{title}}",
+  datesRedone: "Redid the date change of {{title}}",
+  undoError: "Couldn't undo the date change",
+  redoError: "Couldn't redo the date change",
 } satisfies Messages;

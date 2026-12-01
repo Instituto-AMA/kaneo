@@ -21,6 +21,7 @@ import { GanttToolbar } from "./gantt-toolbar.js";
 import { scheduleTasks } from "./schedule-tasks.js";
 import { buildGanttTimeline } from "./timeline.js";
 import { useIsMobile } from "./use-is-mobile.js";
+import { useUndoShortcut } from "./use-undo-shortcut.js";
 
 export function GanttView({ projectId }: ProjectViewProps) {
   const t = useT();
@@ -28,6 +29,7 @@ export function GanttView({ projectId }: ProjectViewProps) {
   const { data: project } = useProject(projectId);
   const { weekStartsOn } = usePreferences();
   const openTask = useOpenTask();
+  useUndoShortcut();
   const [windowStart, setWindowStart] = useState<{
     projectId: string;
     date: Date;

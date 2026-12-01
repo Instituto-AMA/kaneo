@@ -10,6 +10,7 @@ import { getBarGridColumns } from "./bar-grid-columns.js";
 import { getBarLayout } from "./bar-layout.js";
 import { cn } from "./cn.js";
 import { type DateRange, type DragKind, dragRange } from "./drag-range.js";
+import { ganttHistory } from "./gantt-history.js";
 import type { ScheduledTask } from "./scheduled-task.js";
 import type { GanttTimeline } from "./timeline.js";
 
@@ -66,20 +67,27 @@ export function GanttTaskBar({
 
   const persistDates = useCallback(
     async (next: DateRange): Promise<boolean> => {
+      const before = { startDate: task.startDate, dueDate: task.dueDate };
+      const after = {
+        startDate: startOfDay(next.start).toISOString(),
+        dueDate: startOfDay(next.end).toISOString(),
+      };
       try {
-        await updateTask(task.id, {
-          startDate: startOfDay(next.start).toISOString(),
-          dueDate: startOfDay(next.end).toISOString(),
-        });
-        return true;
+        await updateTask(task.id, after);
       } catch (error) {
         toast.error(
           error instanceof Error ? error.message : t("updateDatesError"),
         );
         return false;
       }
+      ganttHistory.record({
+        label: task.title,
+        undo: () => updateTask(task.id, before),
+        redo: () => updateTask(task.id, after),
+      });
+      return true;
     },
-    [task.id, updateTask, toast, t],
+    [task.id, task.title, task.startDate, task.dueDate, updateTask, toast, t],
   );
 
   const pxPerDay = Math.max(pixelsPerDay, 1e-6);

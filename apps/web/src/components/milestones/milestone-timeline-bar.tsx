@@ -14,6 +14,7 @@ import type {
 import useUpdateMilestone from "@/hooks/mutations/milestone/use-update-milestone";
 import { cn } from "@/lib/cn";
 import { formatDateShort } from "@/lib/format";
+import { timelineHistory } from "@/components/timeline/timeline-history";
 import { toast } from "@/lib/toast";
 import type { MilestoneWithProgress } from "@/types/milestone";
 import { type BarDragDates, useBarDrag } from "./use-bar-drag";
@@ -60,18 +61,30 @@ export function MilestoneTimelineBar({
 
   const commit = useCallback(
     async (next: BarDragDates) => {
+      const { id, projectId } = milestone;
+      const before = {
+        startDate: milestone.startDate,
+        targetDate: milestone.targetDate,
+      };
+      const after = {
+        startDate: next.start.toISOString(),
+        targetDate: next.end.toISOString(),
+      };
       try {
-        await updateMilestone.mutateAsync({
-          id: milestone.id,
-          projectId: milestone.projectId,
-          startDate: next.start.toISOString(),
-          targetDate: next.end.toISOString(),
-        });
+        await updateMilestone.mutateAsync({ id, projectId, ...after });
       } catch {
         toast.error(t("tasks:milestones.saveError"));
+        return;
       }
+      timelineHistory.record({
+        label: t("tasks:milestones.history.milestoneDates", {
+          name: milestone.name,
+        }),
+        undo: () => updateMilestone.mutateAsync({ id, projectId, ...before }),
+        redo: () => updateMilestone.mutateAsync({ id, projectId, ...after }),
+      });
     },
-    [milestone.id, milestone.projectId, t, updateMilestone],
+    [milestone, t, updateMilestone],
   );
 
   // The drag hook always runs, but only bars are draggable: a diamond has a

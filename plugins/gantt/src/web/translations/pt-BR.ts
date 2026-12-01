@@ -25,4 +25,8 @@ export const ptBR = {
   nextPeriod: "Next period",
   periodStart: "Timeline start date",
   showTaskDates: "Show task dates",
+  datesUndone: "Alteração de datas desfeita: {{title}}",
+  datesRedone: "Alteração de datas refeita: {{title}}",
+  undoError: "Não foi possível desfazer a alteração de datas",
+  redoError: "Não foi possível refazer a alteração de datas",
 } satisfies Messages;
