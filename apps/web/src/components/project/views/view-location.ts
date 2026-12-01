@@ -4,6 +4,7 @@ import {
 } from "@/lib/plugins/plugin-layout-id";
 import {
   type BoardLayout,
+  isScopeView,
   PLUGIN_VIEW_PATH,
   PROJECT_ROUTE_PATHS,
   type ProjectRoute,
@@ -31,11 +32,14 @@ export function viewLocation(
       },
     };
   }
-  if (route === "backlog") {
+  if (route === "backlog" || route === "milestones") {
     return {
-      to: PROJECT_ROUTE_PATHS.backlog,
+      to: PROJECT_ROUTE_PATHS[route],
       params: { workspaceId, projectId },
-      search: currentView === "backlog" ? undefined : { returnTo: currentView },
+      search:
+        !currentView || isScopeView(currentView)
+          ? undefined
+          : { returnTo: currentView },
     };
   }
   if (route === "board" && layout) {

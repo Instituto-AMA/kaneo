@@ -19,6 +19,7 @@ export function ProjectScopeToggle({
 }: ProjectScopeToggleProps) {
   const { t } = useTranslation();
   const onBacklog = currentView === "backlog";
+  const onMilestones = currentView === "milestones";
 
   return (
     <nav
@@ -30,7 +31,7 @@ export function ProjectScopeToggle({
         currentView={currentView}
         workspaceId={workspaceId}
         projectId={projectId}
-        active={!onBacklog}
+        active={!onBacklog && !onMilestones}
         onSelect={onSelect}
       >
         {t("tasks:title")}
@@ -44,6 +45,16 @@ export function ProjectScopeToggle({
         onSelect={onSelect}
       >
         {t("tasks:view.backlog")}
+      </ProjectScopeLink>
+      <ProjectScopeLink
+        view="milestones"
+        currentView={currentView}
+        workspaceId={workspaceId}
+        projectId={projectId}
+        active={onMilestones}
+        onSelect={onSelect}
+      >
+        {t("tasks:view.milestones")}
       </ProjectScopeLink>
     </nav>
   );

@@ -15,7 +15,8 @@ type LookupResource =
   | "comment"
   | "column"
   | "workflowRule"
-  | "customField";
+  | "customField"
+  | "milestone";
 
 type WorkspaceIdSource =
   | { type: "query"; key: string }
@@ -47,6 +48,7 @@ const RESOURCE_NOT_FOUND: Record<LookupResource, string> = {
   column: "Column not found",
   workflowRule: "Workflow rule not found",
   customField: "Custom field not found",
+  milestone: "Milestone not found",
 };
 
 type WorkspaceAccessMiddlewareConfig = {
@@ -382,6 +384,22 @@ async function lookupScope(
       return field ?? null;
     }
 
+    case "milestone": {
+      const [milestone] = await db
+        .select({
+          workspaceId: schema.projectTable.workspaceId,
+          projectId: schema.projectTable.id,
+        })
+        .from(schema.milestoneTable)
+        .innerJoin(
+          schema.projectTable,
+          eq(schema.milestoneTable.projectId, schema.projectTable.id),
+        )
+        .where(eq(schema.milestoneTable.id, id))
+        .limit(1);
+      return milestone ?? null;
+    }
+
     default:
       return null;
   }
@@ -479,6 +497,11 @@ export const workspaceAccess = {
   fromCustomField: (idKey = "id") =>
     workspaceAccessMiddleware({
       sources: [{ type: "lookup", resource: "customField", idKey }],
+    }),
+
+  fromMilestone: (idKey = "id") =>
+    workspaceAccessMiddleware({
+      sources: [{ type: "lookup", resource: "milestone", idKey }],
     }),
 
   fromProjectId: (idKey = "projectId") =>

@@ -9,6 +9,7 @@ import {
   columnTableRelations,
   commentTableRelations,
   customFieldDefinitionTableRelations,
+  milestoneTableRelations,
   customFieldValueTableRelations,
   externalLinkTableRelations,
   githubIntegrationTableRelations,
@@ -53,6 +54,7 @@ import {
   columnTable,
   commentTable,
   customFieldDefinitionTable,
+  milestoneTable,
   customFieldValueTable,
   deviceCodeTable,
   externalLinkTable,
@@ -181,8 +183,10 @@ export const schema = {
   workspaceTableRelations,
   workspaceUserTableRelations,
   customFieldDefinitionTable,
+  milestoneTable,
   customFieldValueTable,
   customFieldDefinitionTableRelations,
+  milestoneTableRelations,
   customFieldValueTableRelations,
 };
 

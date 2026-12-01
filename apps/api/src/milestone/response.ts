@@ -1,0 +1,54 @@
+import { nullableResponseTimestamp, responseTimestamp, z } from "../openapi";
+
+export const milestoneSchema = z
+  .object({
+    id: z.string(),
+    projectId: z.string(),
+    name: z.string(),
+    description: z.string().nullable(),
+    startDate: nullableResponseTimestamp,
+    targetDate: nullableResponseTimestamp,
+    position: z.number(),
+    createdAt: responseTimestamp,
+    updatedAt: responseTimestamp,
+  })
+  .openapi("Milestone");
+
+export const milestoneProgressSchema = z
+  .object({
+    total: z.number().int().nonnegative(),
+    completed: z.number().int().nonnegative().openapi({
+      description: "Tasks in a final column, or with status done or archived.",
+    }),
+    planned: z.number().int().nonnegative().openapi({
+      description: "Tasks still in the backlog (status planned).",
+    }),
+  })
+  .openapi("MilestoneProgress");
+
+export const milestoneWithProgressSchema = milestoneSchema
+  .extend({ progress: milestoneProgressSchema })
+  .openapi("MilestoneWithProgress");
+
+export const milestoneListSchema = z.array(milestoneWithProgressSchema);
+
+export const reorderMilestonesResponseSchema = z.array(milestoneSchema);
+
+export const roadmapProjectSchema = z
+  .object({
+    id: z.string(),
+    name: z.string(),
+    slug: z.string(),
+    icon: z.string().nullable(),
+    startDate: nullableResponseTimestamp.openapi({
+      description: "The earliest start date among the project's milestones.",
+    }),
+    targetDate: nullableResponseTimestamp.openapi({
+      description: "The latest target date among the project's milestones.",
+    }),
+    progress: milestoneProgressSchema,
+    milestones: z.array(milestoneWithProgressSchema),
+  })
+  .openapi("RoadmapProject");
+
+export const roadmapSchema = z.array(roadmapProjectSchema).openapi("Roadmap");

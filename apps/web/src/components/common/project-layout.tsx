@@ -11,6 +11,7 @@ import {
   type BoardLayout,
   type ProjectRoute,
   resolveProjectView,
+  isScopeView,
 } from "@/components/project/views/project-views";
 import { useGoToProjectView } from "@/components/project/views/use-go-to-project-view";
 import { useProjectViewShortcuts } from "@/components/project/views/use-project-view-shortcuts";
@@ -84,14 +85,16 @@ export default function ProjectLayout({
     activeView ??
     (location.pathname.includes("/backlog")
       ? "backlog"
-      : location.pathname.includes("/calendar")
-        ? "calendar"
-        : "board");
+      : location.pathname.includes("/milestones")
+        ? "milestones"
+        : location.pathname.includes("/calendar")
+          ? "calendar"
+          : "board");
   const currentView = resolveProjectView(
     resolvedRoute,
     boardLayout ?? viewMode,
   );
-  const tasksView = currentView === "backlog" ? backlogReturnView : currentView;
+  const tasksView = isScopeView(currentView) ? backlogReturnView : currentView;
   const showViews = showViewSwitcher && !unavailableReason;
 
   const goToView = useGoToProjectView({

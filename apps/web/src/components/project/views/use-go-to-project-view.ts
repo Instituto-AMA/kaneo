@@ -4,6 +4,7 @@ import { useUserPreferencesStore } from "@/store/user-preferences";
 import {
   type ProjectRoute,
   type ProjectView,
+  isScopeView,
   parseBoardLayout,
   PROJECT_ROUTE_PATHS,
   resolveProjectView,
@@ -32,7 +33,7 @@ export function useGoToProjectView({
   return useCallback(
     (view: ProjectView) => {
       if (view === "board" || view === "list") setViewMode(view);
-      if (view !== "backlog") setTaskLayout(view);
+      if (!isScopeView(view)) setTaskLayout(view);
       const route = routeForView(view);
       if (route === currentRoute) {
         if (route === "board" && linkedLayout && linkedLayout !== view) {
@@ -56,7 +57,9 @@ export function useGoToProjectView({
         viewLocation(route, workspaceId, projectId, {
           currentView,
           layout:
-            currentRoute === "backlog" ? parseBoardLayout(view) : undefined,
+            currentRoute === "backlog" || currentRoute === "milestones"
+              ? parseBoardLayout(view)
+              : undefined,
         }),
       );
     },
