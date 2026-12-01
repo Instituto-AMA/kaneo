@@ -28,7 +28,7 @@ describe("timelineArrows", () => {
     const [arrow] = timelineArrows(bars, [{ id: "1", from: "a", to: "b" }]);
     expect(arrow?.conflict).toBe(false);
     expect(arrow?.d.startsWith("M 100 24")).toBe(true);
-    expect(arrow?.d.endsWith("L 140 72")).toBe(true);
+    expect(arrow?.d.endsWith(" 138 72")).toBe(true);
   });
 
   it("flags a waiting bar that starts before the blocker ends", () => {

@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { DependencyArrowPaths } from "@/components/timeline/dependency-arrow-paths";
 import { DependencyArrows } from "@/components/timeline/dependency-arrows";
+import { dependencyPath } from "@/components/timeline/dependency-path";
 import { parseDate } from "@/components/timeline/parse-date";
 import { TaskTimelineBar } from "@/components/timeline/task-timeline-bar";
 import { TaskTimelineLabel } from "@/components/timeline/task-timeline-label";
@@ -32,6 +34,7 @@ import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { cn } from "@/lib/cn";
 import { toast } from "@/lib/toast";
 import type { MilestoneWithProgress } from "@/types/milestone";
+import { dependencyOrder } from "./dependency-order";
 import { MilestoneRowLabel } from "./milestone-row-label";
 import { MilestoneTimelineRow } from "./milestone-timeline-row";
 import {
@@ -68,6 +71,7 @@ export function MilestonesTimeline({
   const { mutateAsync: updateMilestone } = useUpdateMilestone();
   const layerRef = useRef<HTMLDivElement>(null);
   const [selectedArrow, setSelectedArrow] = useState<string | null>(null);
+  const [hoveredArrow, setHoveredArrow] = useState<string | null>(null);
   // Task arrows are many; only the hovered task's show, so they explain one
   // task at a time instead of covering the bars.
   const [hoveredTask, setHoveredTask] = useState<string | null>(null);
@@ -75,11 +79,15 @@ export function MilestonesTimeline({
   const canEdit = canUpdateProjects();
   const canEditTasks = canUpdateTasks();
 
+  // Ordered by dependency, so a milestone sits right under what blocks it
+  // and its arrow is a short drop instead of a line across the chart.
   const dated = useMemo(
     () =>
-      (milestones ?? []).filter(
-        (milestone) =>
-          parseDate(milestone.startDate) || parseDate(milestone.targetDate),
+      dependencyOrder(
+        (milestones ?? []).filter(
+          (milestone) =>
+            parseDate(milestone.startDate) || parseDate(milestone.targetDate),
+        ),
       ),
     [milestones],
   );
@@ -181,6 +189,9 @@ export function MilestonesTimeline({
           title,
           kind: isMilestone ? ("milestone" as const) : ("task" as const),
           removable: isMilestone && canEdit,
+          // A task's arrows show only while its row is hovered; taking the
+          // pointer would hide them again.
+          hoverable: isMilestone,
         };
       },
     );
@@ -196,6 +207,22 @@ export function MilestonesTimeline({
       ),
     [arrows, hoveredTask],
   );
+
+  // While connecting, the line snaps to the arrow it would create once it is
+  // over a milestone that can take it.
+  const draftPath = useMemo(() => {
+    if (!draft) return null;
+    const target =
+      draft.valid && draft.targetId ? bars.get(draft.targetId) : null;
+    const d = target
+      ? dependencyPath(
+          draft.from,
+          { x: target.startX, y: target.centerY },
+          target.centerY > draft.from.y ? target.rowTop : target.rowBottom,
+        ).d
+      : `M ${draft.from.x} ${draft.from.y} L ${draft.to.x} ${draft.to.y}`;
+    return { d, valid: draft.valid };
+  }, [bars, draft]);
 
   const removeArrow = useCallback(
     async (arrow: TimelineArrow) => {
@@ -349,6 +376,19 @@ export function MilestonesTimeline({
                   <TimelineGrid range={range} zoom={zoom} />
                   <TimelineTodayLine range={range} zoom={zoom} />
                 </div>
+                {/* Drawn before the rows so the bars cover the lines. */}
+                <div
+                  className="pointer-events-none absolute top-0"
+                  style={{ left: LABEL_WIDTH, width, height: contentHeight }}
+                >
+                  <DependencyArrowPaths
+                    arrows={visibleArrows}
+                    width={width}
+                    height={contentHeight}
+                    selectedId={selectedArrow}
+                    hoveredId={hoveredArrow}
+                  />
+                </div>
                 {rows.map((row) => (
                   <div
                     key={rowKey(row)}
@@ -422,8 +462,9 @@ export function MilestonesTimeline({
                     height={contentHeight}
                     selectedId={selectedArrow}
                     onSelect={setSelectedArrow}
+                    onHover={setHoveredArrow}
                     onRemove={removeArrow}
-                    draft={draft}
+                    draft={draftPath}
                   />
                 </div>
               </div>

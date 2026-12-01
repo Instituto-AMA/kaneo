@@ -1,25 +1,33 @@
 import { X } from "lucide-react";
-import { useId } from "react";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/cn";
-import type { Point } from "./dependency-path";
 import type { TimelineArrow } from "./timeline-arrows";
 
+export type ArrowControl = TimelineArrow & {
+  title: string;
+  removable: boolean;
+  /** Takes the pointer: shows its title and highlights on hover. */
+  hoverable: boolean;
+};
+
 type DependencyArrowsProps = {
-  arrows: (TimelineArrow & { title: string; removable: boolean })[];
+  arrows: ArrowControl[];
   width: number;
   height: number;
   selectedId: string | null;
   onSelect: (id: string | null) => void;
+  onHover: (id: string | null) => void;
   onRemove: (arrow: TimelineArrow) => void;
-  /** The line drawn while connecting two bars, from the source to the cursor. */
-  draft: { from: Point; to: Point; valid: boolean } | null;
+  /** The arrow drawn while connecting two bars. */
+  draft: { d: string; valid: boolean } | null;
 };
 
 /**
- * "Blocks" arrows over the timeline track. They sit above the bars but only
- * their stroke takes the pointer, so the bars under them stay usable. A
- * removable arrow selects on click and offers a remove button at its middle.
+ * The layer over the bars that makes "blocks" arrows usable: a wide,
+ * invisible stroke along each one shows its title, highlights it, and
+ * selects a removable arrow, which then offers a remove button at its
+ * middle. The visible lines are drawn under the bars by
+ * `DependencyArrowPaths`.
  */
 export function DependencyArrows({
   arrows,
@@ -27,13 +35,11 @@ export function DependencyArrows({
   height,
   selectedId,
   onSelect,
+  onHover,
   onRemove,
   draft,
 }: DependencyArrowsProps) {
   const { t } = useTranslation();
-  const id = useId().replace(/:/g, "");
-  const marker = (kind: "plain" | "conflict" | "active") =>
-    `url(#${id}-${kind})`;
   const selected = arrows.find((arrow) => arrow.id === selectedId) ?? null;
 
   return (
@@ -44,84 +50,40 @@ export function DependencyArrows({
         width={width}
         height={height}
       >
-        <defs>
-          {(
-            [
-              ["plain", "fill-muted-foreground/70"],
-              ["conflict", "fill-red-500"],
-              ["active", "fill-foreground"],
-            ] as const
-          ).map(([kind, fill]) => (
-            <marker
-              key={kind}
-              id={`${id}-${kind}`}
-              viewBox="0 0 8 8"
-              refX="7"
-              refY="4"
-              markerWidth="7"
-              markerHeight="7"
-              orient="auto-start-reverse"
+        {arrows
+          .filter((arrow) => arrow.hoverable)
+          .map((arrow) => (
+            <path
+              key={arrow.id}
+              d={arrow.d}
+              fill="none"
+              stroke="transparent"
+              strokeWidth={12}
+              className={cn(arrow.removable && "cursor-pointer")}
+              style={{ pointerEvents: "stroke" }}
+              data-no-pan=""
+              data-arrow-control=""
+              onPointerEnter={() => onHover(arrow.id)}
+              onPointerLeave={() => onHover(null)}
+              onClick={(event) => {
+                event.stopPropagation();
+                if (arrow.removable) {
+                  onSelect(arrow.id === selectedId ? null : arrow.id);
+                }
+              }}
             >
-              <path d="M 0 0 L 8 4 L 0 8 z" className={fill} />
-            </marker>
+              <title>{arrow.title}</title>
+            </path>
           ))}
-        </defs>
-        {arrows.map((arrow) => {
-          const active = arrow.id === selectedId;
-          return (
-            <g key={arrow.id} className="group/arrow">
-              {/* A wide invisible stroke makes a thin arrow easy to hit. */}
-              {arrow.removable ? (
-                <path
-                  d={arrow.d}
-                  fill="none"
-                  stroke="transparent"
-                  strokeWidth={12}
-                  className="cursor-pointer"
-                  style={{ pointerEvents: "stroke" }}
-                  data-no-pan=""
-                  data-arrow-control=""
-                  onClick={(event) => {
-                    event.stopPropagation();
-                    onSelect(active ? null : arrow.id);
-                  }}
-                >
-                  <title>{arrow.title}</title>
-                </path>
-              ) : (
-                <title>{arrow.title}</title>
-              )}
-              <path
-                d={arrow.d}
-                fill="none"
-                strokeWidth={active ? 2 : 1.5}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeDasharray={arrow.conflict ? "4 3" : undefined}
-                markerEnd={marker(
-                  active ? "active" : arrow.conflict ? "conflict" : "plain",
-                )}
-                className={cn(
-                  "transition-[stroke] duration-150 ease-out",
-                  active
-                    ? "stroke-foreground"
-                    : arrow.conflict
-                      ? "stroke-red-500"
-                      : "stroke-muted-foreground/60 group-hover/arrow:stroke-foreground/80",
-                )}
-              />
-            </g>
-          );
-        })}
         {draft ? (
           <path
-            d={`M ${draft.from.x} ${draft.from.y} L ${draft.to.x} ${draft.to.y}`}
+            d={draft.d}
             fill="none"
-            strokeWidth={1.5}
-            strokeDasharray="4 3"
-            markerEnd={marker(draft.valid ? "active" : "plain")}
+            strokeWidth={draft.valid ? 2 : 1.5}
+            strokeLinecap="round"
+            strokeDasharray={draft.valid ? undefined : "4 4"}
             className={
-              draft.valid ? "stroke-foreground" : "stroke-muted-foreground"
+              draft.valid ? "stroke-primary" : "stroke-muted-foreground/70"
             }
           />
         ) : null}

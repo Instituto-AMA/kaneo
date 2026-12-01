@@ -1,9 +1,13 @@
 export type Point = { x: number; y: number };
 
-/** Space an arrow keeps from the bar it leaves and the one it enters. */
-export const ARROW_GAP = 10;
-/** Corner radius of an arrow's bends. */
-const CORNER = 5;
+/** How far an arrow steps out of a bar before it turns. */
+export const ARROW_GAP = 12;
+/** Corner radius of a detour's bends. */
+const CORNER = 8;
+/** The arrowhead stops this short of the bar so its tip stays visible. */
+const TIP_GAP = 2;
+/** Room the arrow needs going forward to take a single smooth curve. */
+const MIN_CURVE_RUN = ARROW_GAP * 2;
 
 /**
  * SVG path through `points`, with each bend rounded. The radius shrinks on a
@@ -37,28 +41,44 @@ export function roundedPolyline(points: Point[], radius = CORNER): string {
   return d;
 }
 
+export type DependencyPath = {
+  d: string;
+  /** Middle of the route, where a control for the arrow can sit. */
+  mid: Point;
+};
+
 /**
  * The route of a "blocks" arrow from the end of one bar to the start of
- * another, in an elbow like a Gantt chart's. When the second bar starts too
- * close to (or before) the end of the first, the arrow steps out, runs back
- * along the gap between rows at `detourY`, and comes in from the left.
+ * another. With room ahead it is one smooth S curve that leaves and enters
+ * level. When the second bar starts at or before the end of the first, it
+ * steps out, runs back along the gap between the rows at `gapY`, and comes
+ * in from the left, so it never cuts through either bar.
  */
-export function dependencyPoints(
+export function dependencyPath(
   from: Point,
   to: Point,
-  detourY: number,
-): Point[] {
-  const out = from.x + ARROW_GAP;
-  if (to.x - from.x >= ARROW_GAP * 2) {
-    return [from, { x: out, y: from.y }, { x: out, y: to.y }, to];
+  gapY: number,
+): DependencyPath {
+  const end = { x: to.x - TIP_GAP, y: to.y };
+  const run = end.x - from.x;
+  if (run >= MIN_CURVE_RUN) {
+    const pull = Math.min(Math.max(run / 2, ARROW_GAP), 96);
+    return {
+      d: `M ${from.x} ${from.y} C ${from.x + pull} ${from.y} ${end.x - pull} ${end.y} ${end.x} ${end.y}`,
+      mid: { x: (from.x + end.x) / 2, y: (from.y + end.y) / 2 },
+    };
   }
-  const into = to.x - ARROW_GAP;
-  return [
-    from,
-    { x: out, y: from.y },
-    { x: out, y: detourY },
-    { x: into, y: detourY },
-    { x: into, y: to.y },
-    to,
-  ];
+  const out = from.x + ARROW_GAP;
+  const into = end.x - ARROW_GAP;
+  return {
+    d: roundedPolyline([
+      from,
+      { x: out, y: from.y },
+      { x: out, y: gapY },
+      { x: into, y: gapY },
+      { x: into, y: end.y },
+      end,
+    ]),
+    mid: { x: (out + into) / 2, y: gapY },
+  };
 }

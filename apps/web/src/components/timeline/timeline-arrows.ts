@@ -1,9 +1,5 @@
 import { startOfDay } from "date-fns";
-import {
-  dependencyPoints,
-  type Point,
-  roundedPolyline,
-} from "./dependency-path";
+import { dependencyPath, type Point } from "./dependency-path";
 
 /** Where a bar sits on the track, and the dates it stands for. */
 export type PlacedBar = {
@@ -54,19 +50,13 @@ export function timelineArrows(
       waiterStart &&
       startOfDay(waiterStart) < startOfDay(blockerEnd),
     );
-    const detourY = to.centerY > from.centerY ? to.rowTop : to.rowBottom;
-    const points = dependencyPoints(
+    const gapY = to.centerY > from.centerY ? to.rowTop : to.rowBottom;
+    const { d, mid } = dependencyPath(
       { x: from.endX, y: from.centerY },
       { x: to.startX, y: to.centerY },
-      detourY,
+      gapY,
     );
-    const middle = points[Math.floor(points.length / 2)] ?? points[0];
-    arrows.push({
-      ...link,
-      d: roundedPolyline(points),
-      conflict,
-      mid: middle,
-    });
+    arrows.push({ ...link, d, conflict, mid });
   }
   return arrows;
 }
