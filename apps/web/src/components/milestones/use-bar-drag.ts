@@ -17,9 +17,8 @@ type UseBarDragOptions = {
 };
 
 export type UseBarDragResult = {
-  /** Dates shown while the pointer is down; null when no gesture is running. */
+  /** Dates shown during a gesture and its save; null otherwise. */
   preview: BarDragDates | null;
-  isDragging: boolean;
   beginDrag: (kind: DragKind, event: ReactPointerEvent<HTMLElement>) => void;
 };
 
@@ -65,15 +64,20 @@ export function useBarDrag({
 
       const onPointerUp = (upEvent: PointerEvent) => {
         cleanup();
-        setPreview(null);
         const next = datesAt(upEvent.clientX);
         if (
           next.start.getTime() === origin.start.getTime() &&
           next.end.getTime() === origin.end.getTime()
         ) {
+          setPreview(null);
           return;
         }
-        void commitRef.current(next);
+        // Keep the dropped dates on screen until the save settles, so the bar
+        // does not jump back to its old dates while the request runs.
+        setPreview(next);
+        void Promise.resolve(commitRef.current(next)).finally(() =>
+          setPreview(null),
+        );
       };
 
       const onPointerCancel = () => {
@@ -114,5 +118,5 @@ export function useBarDrag({
     [initial, range.days, zoom],
   );
 
-  return { preview, isDragging: preview !== null, beginDrag };
+  return { preview, beginDrag };
 }

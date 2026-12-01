@@ -11,7 +11,6 @@ async function updateTaskMilestone({
 }: {
   id: string;
   milestoneId: string | null;
-  currentUserId: string;
 }) {
   const { after: updatedTask } = await withLockedTask(
     id,

@@ -156,6 +156,7 @@ export function MilestoneTimelineBar({
         {canEdit ? (
           <button
             type="button"
+            aria-label={milestone.name}
             className="relative z-10 flex h-full min-w-0 flex-1 cursor-grab touch-none items-center px-1.5 text-left active:cursor-grabbing"
             title={title}
             onPointerDown={(event) => beginDrag("move", event)}

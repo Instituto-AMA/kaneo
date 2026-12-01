@@ -22,11 +22,13 @@ function useUpdateMilestone() {
         startDate: variables.startDate,
         targetDate: variables.targetDate,
       }),
+    // Returning the refetch makes callers resolve once the list shows the
+    // saved dates, so a dragged timeline bar does not flicker back.
     onSuccess: (_updated, variables) => {
-      void queryClient.invalidateQueries({
+      void queryClient.invalidateQueries({ queryKey: ["roadmap"] });
+      return queryClient.invalidateQueries({
         queryKey: ["milestones", variables.projectId],
       });
-      void queryClient.invalidateQueries({ queryKey: ["roadmap"] });
     },
   });
 }

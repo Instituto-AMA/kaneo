@@ -539,12 +539,7 @@ async function bulkUpdateTasks({
     case "updateMilestone": {
       const milestoneId = value?.trim() || null;
 
-      const projectRows = await db
-        .selectDistinct({ projectId: taskTable.projectId })
-        .from(taskTable)
-        .where(inArray(taskTable.id, taskIds));
-
-      const projectIds = projectRows.map((row) => row.projectId);
+      const projectIds = [...new Set(tasks.map((t) => t.projectId))];
 
       if (milestoneId) {
         const [projectId] = projectIds;
@@ -559,7 +554,13 @@ async function bulkUpdateTasks({
       const updated = await db
         .update(taskTable)
         .set({ milestoneId })
-        .where(inArray(taskTable.id, taskIds))
+        // A task moved to another project meanwhile must not get this milestone.
+        .where(
+          and(
+            inArray(taskTable.id, foundIds),
+            inArray(taskTable.projectId, projectIds),
+          ),
+        )
         .returning({ id: taskTable.id });
 
       updatedCount = updated.length;

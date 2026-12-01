@@ -458,6 +458,82 @@ describe("milestones API", () => {
     expect(row?.milestoneId).toBeNull();
   });
 
+  it("bulk sets a milestone only inside the tasks' project and clears it", async () => {
+    const { app, project, columns } = await createFixture();
+
+    const other = await createProjectFixture({
+      workspaceId: project.workspaceId,
+    });
+
+    const milestone = await createMilestone(app, project.id, {
+      name: "Release",
+    });
+    const foreign = await createMilestone(app, other.project.id, {
+      name: "Foreign",
+    });
+
+    const first = await insertTask(project.id, {
+      title: "First",
+      status: columns.todo.slug,
+      columnId: columns.todo.id,
+      number: 1,
+    });
+    const second = await insertTask(project.id, {
+      title: "Second",
+      status: columns.todo.slug,
+      columnId: columns.todo.id,
+      number: 2,
+    });
+    const elsewhere = await insertTask(other.project.id, {
+      title: "Elsewhere",
+      status: other.columns.todo.slug,
+      columnId: other.columns.todo.id,
+      number: 1,
+    });
+
+    const bulk = (taskIds: string[], value: string | null) =>
+      app.request("/api/task/bulk", {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          taskIds,
+          operation: "updateMilestone",
+          value,
+        }),
+      });
+
+    const foreignResponse = await bulk([first.id, second.id], foreign.id);
+    expect(foreignResponse.status).toBe(400);
+
+    const mixedResponse = await bulk([first.id, elsewhere.id], milestone.id);
+    expect(mixedResponse.status).toBe(400);
+
+    const setResponse = await bulk([first.id, second.id], milestone.id);
+    const setBody = await setResponse.text();
+    expect(setResponse.status, `Bulk set failed: ${setBody}`).toBe(200);
+
+    const assigned = await db
+      .select({ milestoneId: schema.taskTable.milestoneId })
+      .from(schema.taskTable)
+      .where(eq(schema.taskTable.projectId, project.id));
+    expect(assigned.map((row) => row.milestoneId)).toEqual([
+      milestone.id,
+      milestone.id,
+    ]);
+
+    const clearResponse = await bulk([first.id, second.id], null);
+    const clearBody = await clearResponse.text();
+    expect(clearResponse.status, `Bulk clear failed: ${clearBody}`).toBe(200);
+
+    const cleared = await db
+      .select({ milestoneId: schema.taskTable.milestoneId })
+      .from(schema.taskTable)
+      .where(eq(schema.taskTable.projectId, project.id));
+    expect(cleared.map((row) => row.milestoneId)).toEqual([null, null]);
+  });
+
   it("clears the milestone when the task moves to another project", async () => {
     const { app, project, columns } = await createFixture();
 

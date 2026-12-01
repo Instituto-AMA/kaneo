@@ -81,8 +81,13 @@ export function MilestonesTimeline({ projectId }: MilestonesTimelineProps) {
   const range = useMemo(() => buildTimelineRange(dates, zoom), [dates, zoom]);
   const width = useMemo(() => timelineWidth(range, zoom), [range, zoom]);
   const scrollToToday = useScrollToToday(scrollRef, range, zoom);
+  const isEmpty = (milestones?.length ?? 0) === 0;
+  const hasTrack = !isLoading && !isError && !isEmpty;
 
+  // The track mounts only once the milestones load, so the observer attaches
+  // when it appears instead of on the first render.
   useEffect(() => {
+    if (!hasTrack) return;
     const rows = rowsRef.current;
     const track = trackRef.current;
     if (!rows || !track) return;
@@ -92,7 +97,7 @@ export function MilestonesTimeline({ projectId }: MilestonesTimelineProps) {
     const observer = new ResizeObserver(update);
     observer.observe(track);
     return () => observer.disconnect();
-  }, []);
+  }, [hasTrack]);
 
   const scrollToMilestone = (milestone: MilestoneWithProgress) => {
     const element = scrollRef.current;
@@ -105,8 +110,6 @@ export function MilestonesTimeline({ projectId }: MilestonesTimelineProps) {
       behavior: "smooth",
     });
   };
-
-  const isEmpty = (milestones?.length ?? 0) === 0;
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">

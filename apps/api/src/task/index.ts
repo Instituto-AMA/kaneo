@@ -1199,9 +1199,8 @@ const task = apiRouter<BaseVariables & { workspaceId: string }>()
   .openapi(updateTaskMilestoneRoute, async (c) => {
     const { id } = c.req.valid("param");
     const { milestoneId } = c.req.valid("json");
-    const currentUserId = c.get("userId");
 
-    const task = await updateTaskMilestone({ id, milestoneId, currentUserId });
+    const task = await updateTaskMilestone({ id, milestoneId });
 
     return c.json(task, 200);
   })

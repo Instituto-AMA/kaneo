@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { OptionMenu } from "@/components/common/option-menu/option-menu";
 import type { OptionMenuItem } from "@/components/common/option-menu/option-menu-item";
+import { errorMessage } from "@/components/project/error-message";
 import {
   Popover,
   PopoverContent,
@@ -66,6 +67,8 @@ export default function TaskMilestonePopover({
 
   const handleSelect = async (value: string) => {
     setOpen(false);
+    const current = task.milestoneId ?? "__none__";
+    if (value === current) return;
     try {
       if (value === "__none__") {
         await updateTaskMilestone({
@@ -91,11 +94,7 @@ export default function TaskMilestonePopover({
         });
       }
     } catch (error) {
-      toast.error(
-        error instanceof Error
-          ? error.message
-          : t("tasks:milestones.taskUpdateError"),
-      );
+      toast.error(errorMessage(error, t("tasks:milestones.taskUpdateError")));
     }
   };
 

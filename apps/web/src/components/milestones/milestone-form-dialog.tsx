@@ -1,9 +1,9 @@
-import { format, isValid, parseISO } from "date-fns";
-import { CalendarIcon } from "lucide-react";
+import { format } from "date-fns";
 import { type FormEvent, useEffect, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { DatePickerMenu } from "@/components/common/date-picker/date-picker-menu";
+import { MilestoneDateField } from "@/components/milestones/milestone-date-field";
 import { errorMessage } from "@/components/project/error-message";
+import { parseDate } from "@/components/timeline/parse-date";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -16,15 +16,9 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
 import { Textarea } from "@/components/ui/textarea";
 import useCreateMilestone from "@/hooks/mutations/milestone/use-create-milestone";
 import useUpdateMilestone from "@/hooks/mutations/milestone/use-update-milestone";
-import { cn } from "@/lib/cn";
 import { toast } from "@/lib/toast";
 import type { Milestone } from "@/types/milestone";
 
@@ -34,59 +28,6 @@ type MilestoneFormDialogProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
 };
-
-type MilestoneDateFieldProps = {
-  label: string;
-  value: Date | null;
-  onChange: (date: Date | null) => void;
-};
-
-function MilestoneDateField({
-  label,
-  value,
-  onChange,
-}: MilestoneDateFieldProps) {
-  const { t } = useTranslation();
-  const [open, setOpen] = useState(false);
-
-  return (
-    <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          className={cn(
-            "w-full justify-start font-normal sm:w-48",
-            !value && "text-muted-foreground",
-          )}
-        >
-          <CalendarIcon aria-hidden="true" />
-          {value ? format(value, "yyyy-MM-dd") : t("tasks:milestones.noDate")}
-        </Button>
-      </PopoverTrigger>
-      <PopoverContent align="end" className="w-65 p-0">
-        <DatePickerMenu
-          label={label}
-          placeholder={t("tasks:datePicker.datePlaceholder")}
-          clearLabel={t("tasks:milestones.clearDate")}
-          value={value}
-          canClear={value !== null}
-          onChange={(date) => {
-            onChange(date);
-            setOpen(false);
-          }}
-        />
-      </PopoverContent>
-    </Popover>
-  );
-}
-
-function parseDateValue(value: string | null | undefined) {
-  if (!value) return null;
-  const parsed = parseISO(value);
-  return isValid(parsed) ? parsed : null;
-}
 
 export function MilestoneFormDialog({
   projectId,
@@ -117,8 +58,8 @@ export function MilestoneFormDialog({
     if (!open) return;
     setName(milestone?.name ?? "");
     setDescription(milestone?.description ?? "");
-    setStartDate(parseDateValue(milestone?.startDate));
-    setTargetDate(parseDateValue(milestone?.targetDate));
+    setStartDate(parseDate(milestone?.startDate));
+    setTargetDate(parseDate(milestone?.targetDate));
     setInvalidDates(false);
   }, [open, milestone]);
 
@@ -155,7 +96,7 @@ export function MilestoneFormDialog({
           patch.description = nextDescription || null;
         }
 
-        const currentStart = parseDateValue(milestone.startDate);
+        const currentStart = parseDate(milestone.startDate);
         const startChanged =
           (startDate === null) !== (currentStart === null) ||
           (startDate !== null &&
@@ -164,7 +105,7 @@ export function MilestoneFormDialog({
               format(currentStart, "yyyy-MM-dd"));
         if (startChanged) patch.startDate = startDateIso;
 
-        const currentTarget = parseDateValue(milestone.targetDate);
+        const currentTarget = parseDate(milestone.targetDate);
         const targetChanged =
           (targetDate === null) !== (currentTarget === null) ||
           (targetDate !== null &&
@@ -232,18 +173,22 @@ export function MilestoneFormDialog({
               />
             </div>
             <div className="space-y-2">
-              <Label id={startDateId}>{t("tasks:milestones.startDate")}</Label>
+              <Label htmlFor={startDateId}>
+                {t("tasks:milestones.startDate")}
+              </Label>
               <MilestoneDateField
+                id={startDateId}
                 label={t("tasks:milestones.startDate")}
                 value={startDate}
                 onChange={setStartDate}
               />
             </div>
             <div className="space-y-2">
-              <Label id={targetDateId}>
+              <Label htmlFor={targetDateId}>
                 {t("tasks:milestones.targetDate")}
               </Label>
               <MilestoneDateField
+                id={targetDateId}
                 label={t("tasks:milestones.targetDate")}
                 value={targetDate}
                 onChange={setTargetDate}

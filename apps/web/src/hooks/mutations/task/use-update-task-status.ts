@@ -23,6 +23,11 @@ export function useUpdateTaskStatus() {
       queryClient.invalidateQueries({
         queryKey: ["projects"],
       });
+      // Milestone progress counts completed and planned tasks by status.
+      queryClient.invalidateQueries({
+        queryKey: ["milestones", variables.projectId],
+      });
+      queryClient.invalidateQueries({ queryKey: ["roadmap"] });
       queryClient.invalidateQueries({
         queryKey: ["activities", variables.id],
       });
