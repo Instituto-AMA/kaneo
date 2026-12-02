@@ -72,6 +72,8 @@ describe("registerTools", () => {
       "list_task_activity",
       "list_notifications",
       "list_project_milestones",
+      "list_project_cycles",
+      "get_cycle_report",
     ];
     expect(readOnlyTools.every((name) => tools.has(name))).toBe(true);
     for (const [name, tool] of tools) {
@@ -609,5 +611,94 @@ describe("registerTools", () => {
         text: expect.stringContaining('"pendingDeletion": true'),
       }),
     ]);
+  });
+
+  it("lists project cycles and fetches cycle reports", async () => {
+    const { server, tools } = createServerMock();
+    const client = { json: vi.fn().mockResolvedValue({ cycles: [] }) };
+    registerTools(server as never, { client: client as never });
+
+    await tools.get("list_project_cycles")?.handler({ projectId: "proj 1" });
+    expect(client.json).toHaveBeenCalledWith("/api/cycle/project/proj%201");
+
+    await tools.get("get_cycle_report")?.handler({ cycleId: "cycle 1" });
+    expect(client.json).toHaveBeenCalledWith("/api/cycle/cycle%201/report");
+  });
+
+  it("updates cycle settings and task cycle/estimate", async () => {
+    const { server, tools } = createServerMock();
+    const client = { json: vi.fn().mockResolvedValue({ ok: true }) };
+    registerTools(server as never, { client: client as never });
+
+    await tools.get("update_cycle_settings")?.handler({
+      projectId: "proj-1",
+      enabled: true,
+      cadence: "two_weeks",
+      startWeekday: 1,
+      upcomingCount: 2,
+      timeZone: "America/Sao_Paulo",
+    });
+    expect(client.json).toHaveBeenCalledWith(
+      "/api/cycle/project/proj-1/settings",
+      {
+        method: "PUT",
+        body: JSON.stringify({
+          enabled: true,
+          cadence: "two_weeks",
+          startWeekday: 1,
+          upcomingCount: 2,
+          timeZone: "America/Sao_Paulo",
+        }),
+      },
+    );
+
+    await tools
+      .get("set_task_cycle")
+      ?.handler({ taskId: "task-1", cycleId: "cycle-2" });
+    expect(client.json).toHaveBeenCalledWith("/api/task/cycle/task-1", {
+      method: "PUT",
+      body: JSON.stringify({ cycleId: "cycle-2" }),
+    });
+
+    await tools
+      .get("set_task_estimate")
+      ?.handler({ taskId: "task-1", estimate: 8 });
+    expect(client.json).toHaveBeenCalledWith("/api/task/estimate/task-1", {
+      method: "PUT",
+      body: JSON.stringify({ estimate: 8 }),
+    });
+
+    const badEstimate = await tools
+      .get("set_task_estimate")
+      ?.handler({ taskId: "task-1", estimate: 101 });
+    expect(badEstimate?.isError).toBe(true);
+  });
+
+  it("forwards estimate and cycleId in create_task", async () => {
+    const { server, tools } = createServerMock();
+    const client = { json: vi.fn().mockResolvedValue({ id: "task-9" }) };
+    registerTools(server as never, { client: client as never });
+
+    await tools.get("create_task")?.handler({
+      projectId: "proj-1",
+      title: "Ship cycles",
+      description: "Cycle support",
+      priority: "high",
+      status: "to-do",
+      estimate: 5,
+      cycleId: "cycle-1",
+    });
+
+    expect(client.json).toHaveBeenCalledWith("/api/task/proj-1", {
+      method: "POST",
+      body: JSON.stringify({
+        title: "Ship cycles",
+        description: "Cycle support",
+        priority: "high",
+        status: "to-do",
+        estimate: 5,
+        cycleId: "cycle-1",
+      }),
+    });
   });
 });

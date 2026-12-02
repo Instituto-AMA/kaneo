@@ -324,10 +324,12 @@ export function registerTools(
         startDate: optionalIsoDateTimeSchema,
         dueDate: optionalIsoDateTimeSchema,
         userId: optionalNonEmptyString,
+        estimate: z.number().int().min(0).max(100).nullable().optional(),
+        cycleId: nullableOptionalNonEmptyString,
       }),
     },
     async (args) => {
-      const body: Record<string, string | undefined> = {
+      const body: Record<string, string | number | null | undefined> = {
         title: args.title,
         description: args.description,
         priority: args.priority,
@@ -341,6 +343,12 @@ export function registerTools(
       }
       if (args.userId !== undefined) {
         body.userId = args.userId;
+      }
+      if (args.estimate !== undefined) {
+        body.estimate = args.estimate;
+      }
+      if (args.cycleId !== undefined) {
+        body.cycleId = args.cycleId;
       }
       return run(() =>
         client.json(`/api/task/${encodeURIComponent(args.projectId)}`, {
@@ -1103,6 +1111,98 @@ export function registerTools(
         client.json(`/api/task/milestone/${encodeURIComponent(args.taskId)}`, {
           method: "PUT",
           body: JSON.stringify({ milestoneId: args.milestoneId }),
+        }),
+      ),
+  );
+
+  registerTool(
+    "list_project_cycles",
+    {
+      ...readOnly,
+      description:
+        "List a project's cycles (current, upcoming, and closed) with point and task progress.",
+      inputSchema: z.object({ projectId: nonEmptyString }),
+    },
+    async (args) =>
+      run(() =>
+        client.json(`/api/cycle/project/${encodeURIComponent(args.projectId)}`),
+      ),
+  );
+
+  registerTool(
+    "get_cycle_report",
+    {
+      ...readOnly,
+      description:
+        "Get a cycle's report with daily burn-up snapshots, outcomes, and breakdowns by assignee, priority, milestone, and label.",
+      inputSchema: z.object({ cycleId: nonEmptyString }),
+    },
+    async (args) =>
+      run(() =>
+        client.json(`/api/cycle/${encodeURIComponent(args.cycleId)}/report`),
+      ),
+  );
+
+  registerTool(
+    "update_cycle_settings",
+    {
+      description:
+        "Enable, pause, or reschedule automatic cycles for a project (1 week, 2 weeks, or 1 month). Disabling preserves existing cycle history.",
+      inputSchema: z.object({
+        projectId: nonEmptyString,
+        enabled: z.boolean().optional(),
+        cadence: z.enum(["week", "two_weeks", "month"]).optional(),
+        startWeekday: z.number().int().min(0).max(6).optional(),
+        upcomingCount: z.number().int().min(1).max(6).optional(),
+        timeZone: z.string().trim().min(1).max(120).optional(),
+      }),
+    },
+    async ({ projectId, ...fields }) =>
+      run(() =>
+        client.json(
+          `/api/cycle/project/${encodeURIComponent(projectId)}/settings`,
+          {
+            method: "PUT",
+            body: JSON.stringify(definedOnly(fields)),
+          },
+        ),
+      ),
+  );
+
+  registerTool(
+    "set_task_cycle",
+    {
+      description:
+        "Assign a task to an open cycle of its own project, or pass null to remove it from its cycle.",
+      inputSchema: z.object({
+        taskId: nonEmptyString,
+        cycleId: nonEmptyString.nullable(),
+      }),
+    },
+    async (args) =>
+      run(() =>
+        client.json(`/api/task/cycle/${encodeURIComponent(args.taskId)}`, {
+          method: "PUT",
+          body: JSON.stringify({ cycleId: args.cycleId }),
+        }),
+      ),
+  );
+
+  registerTool(
+    "set_task_estimate",
+    {
+      description:
+        "Set a task's effort estimate from 0 to 100 points, or pass null to clear the estimate.",
+      inputSchema: z.object({
+        taskId: nonEmptyString,
+        estimate: z.number().int().min(0).max(100).nullable(),
+      }),
+    },
+    async (args) =>
+      run(() =>
+        client.json(`/api/task/estimate/${encodeURIComponent(args.taskId)}`, {
+          method: "PUT",
+          body: JSON.stringify({ estimate: args.estimate }),
         }),
       ),
   );
