@@ -48,6 +48,27 @@ export function formatIsoDateShort(iso: string, locale?: string): string {
   }).format(utcDate);
 }
 
+export function formatIsoDateMedium(iso: string, locale?: string): string {
+  const { year, month, day } = parseCalendarDate(iso);
+  const utcDate = new Date(Date.UTC(year, month - 1, day));
+  const resolved = locale || i18n.resolvedLanguage || i18n.language || "en-US";
+  return new Intl.DateTimeFormat(resolved, {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(utcDate);
+}
+
+export function isoToLocalDate(iso: string): Date {
+  const { year, month, day } = parseCalendarDate(iso);
+  return new Date(year, month - 1, day);
+}
+
+export function localDateToIso(date: Date): string {
+  return `${String(date.getFullYear()).padStart(4, "0")}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())}`;
+}
+
 export function formatCycleDateRange(
   startsOn: string,
   endsOn: string,

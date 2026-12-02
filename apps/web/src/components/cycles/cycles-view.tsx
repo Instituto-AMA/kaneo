@@ -94,15 +94,21 @@ export function CyclesView({
   }
 
   const displayedCycle = reportQuery.data?.cycle ?? activeCycle;
+  const openCyclesSorted = cycles
+    .filter((c) => c.status !== "closed")
+    .sort((a, b) => a.number - b.number);
+  const prevOpenCycle = displayedCycle
+    ? (openCyclesSorted
+        .filter((c) => c.number < displayedCycle.number)
+        .slice(-1)[0] ?? null)
+    : null;
+  const hasFollowingCycles = displayedCycle
+    ? openCyclesSorted.some((c) => c.number > displayedCycle.number)
+    : false;
   const nextActiveCycle = displayedCycle
-    ? (cycles
-        .filter(
-          (c) =>
-            c.status !== "closed" &&
-            !c.isOff &&
-            c.number > displayedCycle.number,
-        )
-        .sort((a, b) => a.number - b.number)[0] ?? null)
+    ? (openCyclesSorted.find(
+        (c) => !c.isOff && c.number > displayedCycle.number,
+      ) ?? null)
     : null;
 
   return (
@@ -145,6 +151,8 @@ export function CyclesView({
               today={today}
               projectSlug={board?.slug}
               candidateTasks={candidateTasks}
+              minStartsOn={prevOpenCycle?.endsOn}
+              hasFollowingCycles={hasFollowingCycles}
             />
 
             {displayedCycle.isOff ? (

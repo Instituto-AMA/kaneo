@@ -17473,6 +17473,9 @@
 								"cascadeHint": {
 									"type": "string"
 								},
+								"nextStartsPreview": {
+									"type": "string"
+								},
 								"resetDates": {
 									"type": "string"
 								},
@@ -17492,6 +17495,7 @@
 								"startDate",
 								"endDate",
 								"cascadeHint",
+								"nextStartsPreview",
 								"resetDates",
 								"offLabel",
 								"offDescription"

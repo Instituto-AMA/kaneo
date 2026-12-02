@@ -22,6 +22,8 @@ type CycleHeaderProps = {
   today: string;
   projectSlug?: string;
   candidateTasks: Task[];
+  minStartsOn?: string;
+  hasFollowingCycles?: boolean;
 };
 
 export function CycleHeader({
@@ -29,6 +31,8 @@ export function CycleHeader({
   today,
   projectSlug,
   candidateTasks,
+  minStartsOn,
+  hasFollowingCycles = false,
 }: CycleHeaderProps) {
   const { t } = useTranslation();
   const { canUpdateProjects, canUpdateTasks } = useWorkspacePermission();
@@ -171,6 +175,8 @@ export function CycleHeader({
       {canEditCycle && cycle.status !== "closed" && (
         <CycleEditDialog
           cycle={cycle}
+          minStartsOn={minStartsOn}
+          hasFollowingCycles={hasFollowingCycles}
           open={editDialogOpen}
           onOpenChange={setEditDialogOpen}
         />

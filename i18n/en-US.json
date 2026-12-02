@@ -4176,32 +4176,33 @@
 				"completed": "Completed",
 				"canceled": "Canceled"
 			},
-			"editAction": "Edit cycle",
-			"offBadge": "Off",
-			"manualBadge": "Custom dates",
-			"editSaved": "Cycle updated",
-			"datesReset": "Cycle returned to automatic schedule",
+			"editAction": "Edit",
+			"offBadge": "Recess",
+			"manualBadge": "Adjusted",
+			"editSaved": "Cycle saved",
+			"datesReset": "Automatic schedule restored",
 			"offResumed": "Cycle resumed",
 			"editDialog": {
 				"title": "Edit cycle",
-				"subtitle": "Adjust cycle dates or mark this period as team recess.",
-				"offNamePlaceholder": "e.g. Year-end recess",
+				"subtitle": "Change the dates or mark a team recess. Upcoming cycles adjust automatically.",
+				"offNamePlaceholder": "e.g. Year-end break",
 				"descriptionLabel": "Description",
 				"datesHeading": "Dates",
 				"durationDays_one": "{{count}} day",
 				"durationDays_other": "{{count}} days",
 				"startDate": "Start date",
 				"endDate": "End date",
-				"cascadeHint": "Following open cycles readjust automatically after this end date.",
-				"resetDates": "Reset to automatic dates",
-				"offLabel": "Mark as off (recess)",
-				"offDescription": "Open tasks skip automatically to the next active cycle, and this period is excluded from velocity reports."
+				"cascadeHint": "Upcoming cycles shift automatically when dates change.",
+				"nextStartsPreview": "Next cycle shifts to start {{date}}",
+				"resetDates": "Reset dates",
+				"offLabel": "Team recess",
+				"offDescription": "Pauses delivery for this period and moves open tasks to the next cycle without affecting velocity."
 			},
 			"offBanner": {
-				"title": "Cycle marked as off",
-				"descriptionWithNext": "Open tasks automatically jump to {{nextTitle}} ({{nextDates}}). This period is excluded from workspace velocity reports.",
-				"description": "Open tasks automatically skip this period to the next active cycle, and it is excluded from workspace velocity reports.",
-				"resume": "Resume active cycle"
+				"title": "Team recess",
+				"descriptionWithNext": "No delivery is expected here. Open tasks move straight to {{nextTitle}} ({{nextDates}}), and this period doesn't count in reports.",
+				"description": "No delivery is expected here. Open tasks move to the next cycle, and this period doesn't count in reports.",
+				"resume": "Use as normal cycle"
 			}
 		},
 		"estimate": {

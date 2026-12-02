@@ -4274,7 +4274,8 @@
 				"resetDates": "Reset to automatic dates",
 				"startDate": "Start date",
 				"subtitle": "Adjust cycle dates or mark this period as team recess.",
-				"title": "Edit cycle"
+				"title": "Edit cycle",
+				"nextStartsPreview": "Next cycle shifts to start {{date}}"
 			},
 			"editSaved": "Cycle updated",
 			"manualBadge": "Custom dates",

@@ -2987,7 +2987,7 @@
 			"cadenceDescription": "Quanto tempo cada ciclo dura antes de encerrar.",
 			"cadenceOptions": {
 				"week": "1 semana",
-				"twoWeeks": "2 semanas (15 dias)",
+				"twoWeeks": "2 semanas",
 				"month": "1 mês"
 			},
 			"startWeekdayLabel": "Dia de início",
@@ -4236,7 +4236,7 @@
 				"scope": "Escopo",
 				"started": "Em andamento",
 				"completed": "Concluído",
-				"carriedOver": "Ficou para trás",
+				"carriedOver": "Levado adiante",
 				"unestimatedCount_one": "{{count}} tarefa sem estimativa",
 				"unestimatedCount_many": "{{count}} tarefas sem estimativa",
 				"unestimatedCount_other": "{{count}} tarefas sem estimativa"
@@ -4255,19 +4255,19 @@
 				"unlabeled": "Sem etiqueta"
 			},
 			"outcomeGroups": {
-				"carriedOver": "Passaram para o próximo ciclo",
+				"carriedOver": "Levadas ao próximo ciclo",
 				"completed": "Concluídas",
 				"canceled": "Canceladas"
 			},
-			"editAction": "Editar ciclo",
-			"offBadge": "Off",
-			"manualBadge": "Datas manuais",
-			"editSaved": "Ciclo atualizado",
+			"editAction": "Editar",
+			"offBadge": "Recesso",
+			"manualBadge": "Ajustado",
+			"editSaved": "Ciclo salvo",
 			"datesReset": "Datas automáticas restauradas",
-			"offResumed": "Ciclo reativado",
+			"offResumed": "Ciclo retomado",
 			"editDialog": {
 				"title": "Editar ciclo",
-				"subtitle": "Ajuste as datas manualmente ou mantenha o período como recesso da equipe.",
+				"subtitle": "Altere o período ou marque um recesso da equipe. Os ciclos seguintes se ajustam sozinhos.",
 				"offNamePlaceholder": "Ex.: Recesso de fim de ano",
 				"descriptionLabel": "Descrição",
 				"datesHeading": "Período",
@@ -4276,16 +4276,17 @@
 				"durationDays_other": "{{count}} dias",
 				"startDate": "Início",
 				"endDate": "Término",
-				"cascadeHint": "Os próximos ciclos abertos se reajustam automaticamente após esta data.",
-				"resetDates": "Restaurar datas automáticas",
-				"offLabel": "Manter ciclo como off (recesso)",
-				"offDescription": "Tarefas abertas pulam automaticamente para o próximo ciclo ativo, e o período fica fora da média de velocidade."
+				"cascadeHint": "Os ciclos seguintes acompanham qualquer mudança de data.",
+				"nextStartsPreview": "Próximo ciclo passa a começar em {{date}}",
+				"resetDates": "Voltar ao automático",
+				"offLabel": "Período de recesso",
+				"offDescription": "Pausa entregas neste período e leva as tarefas abertas para o ciclo seguinte, sem contar nos relatórios."
 			},
 			"offBanner": {
-				"title": "Ciclo mantido como off (recesso)",
-				"descriptionWithNext": "As tarefas abertas pulam automaticamente para {{nextTitle}} ({{nextDates}}). Este período não entra na média de velocidade do workspace.",
-				"description": "As tarefas abertas pulam este período automaticamente para o próximo ciclo ativo, e ele não entra na média de velocidade do workspace.",
-				"resume": "Reativar ciclo"
+				"title": "Equipe em recesso neste período",
+				"descriptionWithNext": "Nenhuma entrega é esperada aqui. As tarefas abertas seguem direto para {{nextTitle}} ({{nextDates}}) e este período não conta nos relatórios.",
+				"description": "Nenhuma entrega é esperada aqui. As tarefas abertas seguem para o próximo ciclo e este período não conta nos relatórios.",
+				"resume": "Transformar em ciclo normal"
 			}
 		},
 		"estimate": {
@@ -4523,7 +4524,7 @@
 				"project": "Projeto",
 				"averageVelocity": "Velocidade média",
 				"completionRate": "% concluído",
-				"carryOverRate": "% ficou para trás",
+				"carryOverRate": "% levado adiante",
 				"scopeChange": "Variação de escopo"
 			},
 			"byPerson": {

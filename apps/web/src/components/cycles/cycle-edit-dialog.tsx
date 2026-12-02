@@ -1,5 +1,5 @@
-import { CalendarOff, RotateCcw } from "lucide-react";
-import { type FormEvent, useEffect, useState } from "react";
+import { ArrowRight, RotateCcw } from "lucide-react";
+import { type FormEvent, useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { errorMessage } from "@/components/project/error-message";
 import { Button } from "@/components/ui/button";
@@ -20,24 +20,37 @@ import { Textarea } from "@/components/ui/textarea";
 import useUpdateCycle from "@/hooks/mutations/cycle/use-update-cycle";
 import { toast } from "@/lib/toast";
 import type { CycleWithProgress } from "@/types/cycle";
+import { CycleDateField } from "./cycle-date-field";
 import {
+  addIsoDays,
   diffIsoDays,
   exclusiveEndsOnToInclusive,
+  formatIsoDateShort,
   inclusiveEndToExclusiveEndsOn,
 } from "./cycle-format";
 
 type CycleEditDialogProps = {
   cycle: CycleWithProgress;
+  minStartsOn?: string;
+  hasFollowingCycles?: boolean;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 };
 
 export function CycleEditDialog({
   cycle,
+  minStartsOn,
+  hasFollowingCycles = false,
   open,
   onOpenChange,
 }: CycleEditDialogProps) {
   const { t } = useTranslation();
+  const nameId = useId();
+  const descId = useId();
+  const startId = useId();
+  const endId = useId();
+  const offId = useId();
+
   const { mutateAsync: updateCycle, isPending } = useUpdateCycle(
     cycle.projectId,
   );
@@ -46,30 +59,31 @@ export function CycleEditDialog({
     number: cycle.number,
   });
 
-  const initialInclusiveEnd = exclusiveEndsOnToInclusive(cycle.endsOn);
-
   const [name, setName] = useState(cycle.name ?? "");
   const [description, setDescription] = useState(cycle.description ?? "");
   const [startsOn, setStartsOn] = useState(cycle.startsOn);
-  const [inclusiveEnd, setInclusiveEnd] = useState(initialInclusiveEnd);
+  const [inclusiveEnd, setInclusiveEnd] = useState(() =>
+    exclusiveEndsOnToInclusive(cycle.endsOn),
+  );
   const [isOff, setIsOff] = useState(cycle.isOff);
 
+  // Fill once per dialog open so live background updates don't clobber edits.
+  const filledFor = useRef<string | null>(null);
+  const formKey = open ? cycle.id : null;
+
   useEffect(() => {
-    if (!open) return;
+    if (formKey === null) {
+      filledFor.current = null;
+      return;
+    }
+    if (filledFor.current === formKey) return;
+    filledFor.current = formKey;
     setName(cycle.name ?? "");
     setDescription(cycle.description ?? "");
     setStartsOn(cycle.startsOn);
     setInclusiveEnd(exclusiveEndsOnToInclusive(cycle.endsOn));
     setIsOff(cycle.isOff);
-  }, [
-    open,
-    cycle.id,
-    cycle.name,
-    cycle.description,
-    cycle.startsOn,
-    cycle.endsOn,
-    cycle.isOff,
-  ]);
+  }, [formKey, cycle]);
 
   const exclusiveEnd = inclusiveEnd
     ? inclusiveEndToExclusiveEndsOn(inclusiveEnd)
@@ -79,14 +93,23 @@ export function CycleEditDialog({
   const datesValid =
     Boolean(startsOn && inclusiveEnd) &&
     durationDays >= 1 &&
-    durationDays <= 366;
+    durationDays <= 366 &&
+    (!minStartsOn || startsOn >= minStartsOn);
 
   const datesChanged =
     startsOn !== cycle.startsOn || exclusiveEnd !== cycle.endsOn;
 
-  const handleSubmit = async (event: FormEvent) => {
+  const handleStartChange = (nextStart: string) => {
+    setStartsOn(nextStart);
+    if (nextStart > inclusiveEnd) {
+      const prevSpan = Math.max(1, diffIsoDays(startsOn, exclusiveEnd));
+      setInclusiveEnd(addIsoDays(nextStart, prevSpan - 1));
+    }
+  };
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!datesValid) return;
+    if (!datesValid || isPending) return;
 
     try {
       await updateCycle({
@@ -104,6 +127,7 @@ export function CycleEditDialog({
   };
 
   const handleResetDates = async () => {
+    if (isPending) return;
     try {
       await updateCycle({
         id: cycle.id,
@@ -118,8 +142,12 @@ export function CycleEditDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogPopup className="sm:max-w-md">
-        <form onSubmit={(event) => void handleSubmit(event)}>
+      <DialogPopup className="sm:max-w-120">
+        <form
+          className="contents"
+          noValidate
+          onSubmit={(event) => void handleSubmit(event)}
+        >
           <DialogHeader>
             <DialogTitle>{t("tasks:cycles.editDialog.title")}</DialogTitle>
             <DialogDescription>
@@ -127,14 +155,13 @@ export function CycleEditDialog({
             </DialogDescription>
           </DialogHeader>
 
-          <DialogPanel className="flex flex-col gap-4">
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="cycle-edit-name">
-                {t("tasks:cycles.nameLabel")}
-              </Label>
+          <DialogPanel className="space-y-4">
+            <div className="space-y-1.5">
+              <Label htmlFor={nameId}>{t("tasks:cycles.nameLabel")}</Label>
               <Input
-                id="cycle-edit-name"
+                id={nameId}
                 value={name}
+                autoComplete="off"
                 placeholder={
                   isOff
                     ? t("tasks:cycles.editDialog.offNamePlaceholder")
@@ -144,12 +171,12 @@ export function CycleEditDialog({
               />
             </div>
 
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="cycle-edit-desc">
+            <div className="space-y-1.5">
+              <Label htmlFor={descId}>
                 {t("tasks:cycles.editDialog.descriptionLabel")}
               </Label>
               <Textarea
-                id="cycle-edit-desc"
+                id={descId}
                 rows={2}
                 value={description}
                 placeholder={t("tasks:cycles.descriptionPlaceholder")}
@@ -157,13 +184,13 @@ export function CycleEditDialog({
               />
             </div>
 
-            <div className="flex flex-col gap-2">
+            <div className="space-y-2">
               <div className="flex items-center justify-between gap-2">
                 <span className="font-medium text-foreground text-sm">
                   {t("tasks:cycles.editDialog.datesHeading")}
                 </span>
                 {datesValid && (
-                  <span className="text-muted-foreground text-xs tabular-nums">
+                  <span className="rounded bg-muted px-1.5 py-0.5 font-medium text-[11px] text-muted-foreground tabular-nums">
                     {t("tasks:cycles.editDialog.durationDays", {
                       count: durationDays,
                     })}
@@ -172,41 +199,52 @@ export function CycleEditDialog({
               </div>
 
               <div className="grid grid-cols-2 gap-3">
-                <div className="flex flex-col gap-1">
+                <div className="flex flex-col gap-1.5">
                   <Label
-                    htmlFor="cycle-edit-start"
+                    htmlFor={startId}
                     className="text-muted-foreground text-xs"
                   >
                     {t("tasks:cycles.editDialog.startDate")}
                   </Label>
-                  <Input
-                    id="cycle-edit-start"
-                    type="date"
+                  <CycleDateField
+                    id={startId}
                     value={startsOn}
-                    onChange={(event) => setStartsOn(event.target.value)}
+                    minIso={minStartsOn}
+                    maxIso={addIsoDays(startsOn, 365)}
+                    onChange={handleStartChange}
                   />
                 </div>
-                <div className="flex flex-col gap-1">
+                <div className="flex flex-col gap-1.5">
                   <Label
-                    htmlFor="cycle-edit-end"
+                    htmlFor={endId}
                     className="text-muted-foreground text-xs"
                   >
                     {t("tasks:cycles.editDialog.endDate")}
                   </Label>
-                  <Input
-                    id="cycle-edit-end"
-                    type="date"
-                    min={startsOn}
+                  <CycleDateField
+                    id={endId}
                     value={inclusiveEnd}
-                    onChange={(event) => setInclusiveEnd(event.target.value)}
+                    minIso={startsOn}
+                    maxIso={addIsoDays(startsOn, 365)}
+                    onChange={setInclusiveEnd}
                   />
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="text-muted-foreground text-xs">
-                  {t("tasks:cycles.editDialog.cascadeHint")}
-                </p>
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+                {datesChanged && hasFollowingCycles && datesValid ? (
+                  <p className="inline-flex items-center gap-1.5 text-foreground/85 text-xs">
+                    <ArrowRight className="size-3 text-muted-foreground" />
+                    {t("tasks:cycles.editDialog.nextStartsPreview", {
+                      date: formatIsoDateShort(exclusiveEnd),
+                    })}
+                  </p>
+                ) : (
+                  <p className="text-muted-foreground text-xs">
+                    {t("tasks:cycles.editDialog.cascadeHint")}
+                  </p>
+                )}
+
                 {cycle.isManual && !datesChanged && (
                   <Button
                     type="button"
@@ -222,25 +260,24 @@ export function CycleEditDialog({
               </div>
             </div>
 
-            <div className="flex items-start justify-between gap-3 border-border/70 border-t pt-3.5">
+            <label
+              htmlFor={offId}
+              className="flex cursor-pointer items-center justify-between gap-4 rounded-xl border border-border/80 bg-muted/25 p-3.5 transition-colors hover:bg-muted/45 has-data-checked:border-foreground/20 has-data-checked:bg-muted/55"
+            >
               <div className="flex min-w-0 flex-col gap-0.5">
-                <Label
-                  htmlFor="cycle-edit-off"
-                  className="inline-flex items-center gap-1.5 font-medium text-foreground text-sm"
-                >
-                  <CalendarOff className="size-3.5 text-muted-foreground" />
+                <span className="font-medium text-foreground text-sm">
                   {t("tasks:cycles.editDialog.offLabel")}
-                </Label>
-                <p className="text-muted-foreground text-xs">
+                </span>
+                <span className="text-muted-foreground text-xs leading-relaxed">
                   {t("tasks:cycles.editDialog.offDescription")}
-                </p>
+                </span>
               </div>
               <Switch
-                id="cycle-edit-off"
+                id={offId}
                 checked={isOff}
                 onCheckedChange={(checked) => setIsOff(Boolean(checked))}
               />
-            </div>
+            </label>
           </DialogPanel>
 
           <DialogFooter>
