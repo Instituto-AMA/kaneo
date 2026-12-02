@@ -575,6 +575,20 @@
       "when": 1796160359496,
       "tag": "0081_milestone_dependencies",
       "breakpoints": true
+    },
+    {
+      "idx": 82,
+      "version": "7",
+      "when": 1796176987387,
+      "tag": "0082_cycles",
+      "breakpoints": true
+    },
+    {
+      "idx": 83,
+      "version": "7",
+      "when": 1796220824908,
+      "tag": "0083_cycle_manual_and_off",
+      "breakpoints": true
     }
   ]
 }

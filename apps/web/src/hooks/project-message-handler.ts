@@ -53,9 +53,28 @@ export function createProjectMessageHandler({
       queryClient.invalidateQueries({ queryKey: ["columns", projectId] });
       queryClient.invalidateQueries({ queryKey: ["milestones", projectId] });
       queryClient.invalidateQueries({ queryKey: ["roadmap"] });
+      queryClient.invalidateQueries({ queryKey: ["cycles", projectId] });
+      queryClient.invalidateQueries({
+        queryKey: ["cycle-settings", projectId],
+      });
+      queryClient.invalidateQueries({ queryKey: ["cycle-report"] });
+      queryClient.invalidateQueries({ queryKey: ["workspace-insights"] });
       if (message.linksChanged)
         queryClient.invalidateQueries({ queryKey: ["external-links"] });
       return;
+    }
+
+    if (
+      [
+        "TASK_UPDATED",
+        "TASK_CREATED",
+        "TASK_DELETED",
+        "TASK_MOVED",
+        "TASK_LABEL_UPDATED",
+      ].includes(message.type)
+    ) {
+      queryClient.invalidateQueries({ queryKey: ["cycles", projectId] });
+      queryClient.invalidateQueries({ queryKey: ["cycle-report"] });
     }
 
     if (message.type === "TASK_RELATION_UPDATED") {
@@ -311,6 +330,14 @@ export function createProjectMessageHandler({
         ["tasks", projectId],
         applyBoardReorder(board, message.tasks),
       );
+      if (
+        message.tasks.some(
+          (change: { status?: string }) => change.status !== undefined,
+        )
+      ) {
+        queryClient.invalidateQueries({ queryKey: ["cycles", projectId] });
+        queryClient.invalidateQueries({ queryKey: ["cycle-report"] });
+      }
       return;
     }
     if (

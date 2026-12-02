@@ -60,8 +60,10 @@ import {
 } from "./controllers/require-task-permission";
 import updateTask from "./controllers/update-task";
 import updateTaskAssignee from "./controllers/update-task-assignee";
+import updateTaskCycle from "./controllers/update-task-cycle";
 import updateTaskDescription from "./controllers/update-task-description";
 import updateTaskDueDate from "./controllers/update-task-due-date";
+import updateTaskEstimate from "./controllers/update-task-estimate";
 import updateTaskMilestone from "./controllers/update-task-milestone";
 import updateTaskPriority from "./controllers/update-task-priority";
 import updateTaskRecurrence from "./controllers/update-task-recurrence";
@@ -108,8 +110,10 @@ import {
   ticketIdParam,
   ticketIdQuery,
   updateAssigneeBody,
+  updateCycleBody,
   updateDescriptionBody,
   updateDueDateBody,
+  updateEstimateBody,
   updateMilestoneBody,
   updatePriorityBody,
   updateRecurrenceBody,
@@ -648,6 +652,68 @@ const updateTaskMilestoneRoute = createRoute({
   },
 });
 
+const updateTaskCycleRoute = createRoute({
+  method: "put",
+  operationId: "updateTaskCycle",
+  path: "/cycle/{id}",
+  tags: ["Tasks"],
+  summary: "Update task cycle",
+  description:
+    "Put the task in an open cycle of its project, or send null to remove it from its cycle.",
+  middleware: [
+    workspaceAccess.fromTask(),
+    requireWorkspacePermission({ task: ["update"] }),
+    requireEntitlement,
+  ] as const,
+  request: {
+    params: taskParam,
+    body: {
+      required: true,
+      content: { "application/json": { schema: updateCycleBody } },
+    },
+  },
+  responses: {
+    200: jsonResponse("The updated task", taskSchema),
+    400: errorResponse(
+      "Cycle is closed or does not belong to the task's project",
+    ),
+    403: errorResponse(
+      "No access to the project, or missing task:update permission",
+    ),
+    404: errorResponse("Task not found"),
+  },
+});
+
+const updateTaskEstimateRoute = createRoute({
+  method: "put",
+  operationId: "updateTaskEstimate",
+  path: "/estimate/{id}",
+  tags: ["Tasks"],
+  summary: "Update task estimate",
+  description:
+    "Set the task's effort estimate from 0 to 100 points, or send null to mark it unestimated.",
+  middleware: [
+    workspaceAccess.fromTask(),
+    requireWorkspacePermission({ task: ["update"] }),
+    requireEntitlement,
+  ] as const,
+  request: {
+    params: taskParam,
+    body: {
+      required: true,
+      content: { "application/json": { schema: updateEstimateBody } },
+    },
+  },
+  responses: {
+    200: jsonResponse("The updated task", taskSchema),
+    400: errorResponse("Estimate must be an integer between 0 and 100"),
+    403: errorResponse(
+      "No access to the project, or missing task:update permission",
+    ),
+    404: errorResponse("Task not found"),
+  },
+});
+
 const updateTaskAssigneeRoute = createRoute({
   method: "put",
   operationId: "updateTaskAssignee",
@@ -1010,6 +1076,8 @@ const task = apiRouter<BaseVariables & { workspaceId: string }>()
       customFields,
       draftAssetIds,
       milestoneId,
+      cycleId,
+      estimate,
     } = c.req.valid("json");
 
     const parsedStartDate =
@@ -1037,6 +1105,8 @@ const task = apiRouter<BaseVariables & { workspaceId: string }>()
       customFields,
       draftAssetIds,
       milestoneId,
+      cycleId,
+      estimate,
     });
 
     return c.json(task, 200);
@@ -1201,6 +1271,22 @@ const task = apiRouter<BaseVariables & { workspaceId: string }>()
     const { milestoneId } = c.req.valid("json");
 
     const task = await updateTaskMilestone({ id, milestoneId });
+
+    return c.json(task, 200);
+  })
+  .openapi(updateTaskCycleRoute, async (c) => {
+    const { id } = c.req.valid("param");
+    const { cycleId } = c.req.valid("json");
+
+    const task = await updateTaskCycle({ id, cycleId });
+
+    return c.json(task, 200);
+  })
+  .openapi(updateTaskEstimateRoute, async (c) => {
+    const { id } = c.req.valid("param");
+    const { estimate } = c.req.valid("json");
+
+    const task = await updateTaskEstimate({ id, estimate });
 
     return c.json(task, 200);
   })

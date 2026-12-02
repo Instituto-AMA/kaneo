@@ -71,6 +71,9 @@ vi.mock("react-i18next", () => ({
 vi.mock("@/hooks/queries/project/use-get-project", () => ({
   default: () => project.current,
 }));
+vi.mock("@/hooks/queries/cycle/use-get-cycle-settings", () => ({
+  default: () => ({ data: undefined }),
+}));
 vi.mock("@/hooks/use-project-websocket", () => ({
   useProjectWebSocket: () => undefined,
 }));

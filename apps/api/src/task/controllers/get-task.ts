@@ -30,6 +30,8 @@ async function getTask(taskId: string, board = false, userId?: string) {
       columnId: taskTable.columnId,
       priority: taskTable.priority,
       milestoneId: taskTable.milestoneId,
+      cycleId: taskTable.cycleId,
+      estimate: taskTable.estimate,
       startDate: taskTable.startDate,
       dueDate: taskTable.dueDate,
       recurrence: taskTable.recurrence,

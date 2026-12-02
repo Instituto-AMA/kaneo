@@ -13,6 +13,7 @@ import { resolveImportTaskStatus } from "../resolve-import-task-status";
 import { claimTaskNumber } from "./claim-task-numbers";
 import { nextTaskPosition } from "./next-task-position";
 import { resolveImportAssignees } from "../resolve-import-assignees";
+import { assertValidEstimate } from "./update-task-estimate";
 
 export type ImportTask = {
   title: string;
@@ -22,6 +23,7 @@ export type ImportTask = {
   startDate?: string | null;
   dueDate?: string | null;
   userId?: string | null;
+  estimate?: number | null;
 };
 
 async function importTasks(
@@ -77,6 +79,7 @@ async function importTasks(
     }
 
     try {
+      assertValidEstimate(taskData.estimate);
       const resolved = resolveImportTaskStatus(taskData.status, columns);
       if ("error" in resolved) {
         results.push({ success: false, error: resolved.error, task: taskData });
@@ -131,6 +134,7 @@ async function importTasks(
             dueDate: taskData.dueDate ? new Date(taskData.dueDate) : null,
             description: taskData.description || "",
             priority,
+            estimate: taskData.estimate ?? null,
             number: taskNumber,
             position,
           })

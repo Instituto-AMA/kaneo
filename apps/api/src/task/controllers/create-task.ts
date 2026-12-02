@@ -22,6 +22,8 @@ import {
   getProjectWorkspaceId,
 } from "../../utils/assert-assignable-user";
 import { assertMilestoneInProject } from "../assert-milestone-in-project";
+import { assertCycleInProject } from "../assert-cycle-in-project";
+import { assertValidEstimate } from "./update-task-estimate";
 import type { TaskRecurrence } from "../recurrence/schema";
 import {
   assertRequiredCustomFields,
@@ -66,6 +68,8 @@ async function createTask({
   customFields,
   draftAssetIds,
   milestoneId,
+  cycleId,
+  estimate,
 }: {
   projectId: string;
   currentUserId: string;
@@ -80,7 +84,10 @@ async function createTask({
   customFields?: CustomFieldInput[];
   draftAssetIds?: string[];
   milestoneId?: string;
+  cycleId?: string | null;
+  estimate?: number | null;
 }) {
+  assertValidEstimate(estimate);
   const resolvedStatus = status || "to-do";
   const resolvedPriority = priority || "no-priority";
   const normalizedCustomFields = deduplicateCustomFields(customFields);
@@ -164,6 +171,7 @@ async function createTask({
 
   const { createdTask, workspaceId } = await db.transaction(async (tx) => {
     if (milestoneId) await assertMilestoneInProject(milestoneId, projectId, tx);
+    if (cycleId) await assertCycleInProject(cycleId, projectId, tx);
     const taskNumber = await claimTaskNumber(projectId, tx);
     const workspaceId = await getProjectWorkspaceId(projectId, tx);
     const nextPosition = await nextTaskPosition(
@@ -187,6 +195,8 @@ async function createTask({
         priority: resolvedPriority,
         recurrence: recurrence ?? null,
         milestoneId: milestoneId ?? null,
+        cycleId: cycleId ?? null,
+        estimate: estimate ?? null,
         number: taskNumber,
         position: nextPosition,
       })

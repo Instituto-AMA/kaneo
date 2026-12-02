@@ -13,7 +13,9 @@ import { toggleFilterValue } from "@/lib/task-filters/toggle-filter-value";
 import { useUserPreferencesStore } from "@/store/user-preferences";
 import type { ProjectWithTasks } from "@/types/project";
 import type Task from "@/types/task";
+import { partitionAssignableCycles } from "@/components/cycles/cycle-format";
 import useGetCachedCustomFieldValues from "./queries/custom-field/use-get-all-custom-field-values-by-project";
+import useGetProjectCycles from "./queries/cycle/use-get-project-cycles";
 import useGetLabelsByWorkspace from "./queries/label/use-get-labels-by-workspace";
 import { useStoredState } from "./use-stored-state";
 
@@ -21,6 +23,8 @@ const DEFAULT_FILTERS: BoardFilters = {
   status: null,
   priority: null,
   milestone: null,
+  cycle: null,
+  estimate: null,
   assignee: null,
   dueDate: null,
   startDate: null,
@@ -35,6 +39,8 @@ const FILTER_KEYS: Array<keyof BoardFilters> = [
   "status",
   "priority",
   "milestone",
+  "cycle",
+  "estimate",
   "assignee",
   "dueDate",
   "startDate",
@@ -141,6 +147,17 @@ export function useTaskFiltersWithLabelsSupport(
     effectiveFilters.customFields ? projectId : undefined,
   );
   const { getValuesForTask, hasData } = customFieldValues;
+  const { data: cycleData } = useGetProjectCycles(
+    projectId ?? "",
+    Boolean(projectId && effectiveFilters.cycle?.length),
+  );
+  const { currentCycleId, nextCycleId } = useMemo(() => {
+    const partitioned = partitionAssignableCycles(cycleData?.cycles ?? []);
+    return {
+      currentCycleId: partitioned.current?.id ?? null,
+      nextCycleId: partitioned.upcoming[0]?.id ?? null,
+    };
+  }, [cycleData]);
 
   const createFilterMatcher = useCallback(() => {
     const context = {
@@ -151,6 +168,8 @@ export function useTaskFiltersWithLabelsSupport(
       today: new Date(),
       getCustomFieldValues: getValuesForTask,
       labelIds: matchingLabelIds,
+      currentCycleId,
+      nextCycleId,
     };
     // Missing query data is unknown, rather than an empty value on every task.
     const readyFilters = !hasData
@@ -166,6 +185,8 @@ export function useTaskFiltersWithLabelsSupport(
     hasData,
     descriptionMatches,
     matchingLabelIds,
+    currentCycleId,
+    nextCycleId,
   ]);
 
   const createMatcher = useCallback(() => {
@@ -238,6 +259,8 @@ export function useTaskFiltersWithLabelsSupport(
       | "status"
       | "priority"
       | "milestone"
+      | "cycle"
+      | "estimate"
       | "assignee"
       | "dueDate"
       | "startDate"

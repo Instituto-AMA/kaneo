@@ -32,6 +32,11 @@ it("serves a plugin layout from its own route", () => {
     params: { workspaceId: "w", projectId: "p" },
     search: { returnTo: undefined },
   });
+  expect(viewLocation("cycles", "w", "p")).toEqual({
+    to: "/dashboard/workspace/$workspaceId/project/$projectId/cycles",
+    params: { workspaceId: "w", projectId: "p" },
+    search: { returnTo: undefined },
+  });
 });
 
 it("returns to the last task layout, falling back to board or list", () => {

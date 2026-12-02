@@ -29,6 +29,10 @@ export function useUpdateTaskStatus() {
       });
       queryClient.invalidateQueries({ queryKey: ["roadmap"] });
       queryClient.invalidateQueries({
+        queryKey: ["cycles", variables.projectId],
+      });
+      queryClient.invalidateQueries({ queryKey: ["cycle-report"] });
+      queryClient.invalidateQueries({
         queryKey: ["activities", variables.id],
       });
       // Per-task relation responses embed the linked tasks' status and

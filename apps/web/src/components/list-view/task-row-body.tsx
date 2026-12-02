@@ -8,6 +8,8 @@ import { AssigneeButton } from "@/components/task-chips/assignee-button";
 import { ChecklistChip } from "@/components/task-chips/checklist-chip";
 import { DueDateChip } from "@/components/task-chips/due-date-chip";
 import { LabelChips } from "@/components/task-chips/label-chips";
+import { CycleChip } from "@/components/task-chips/cycle-chip";
+import { EstimateChip } from "@/components/task-chips/estimate-chip";
 import { MilestoneChip } from "@/components/task-chips/milestone-chip";
 import { stopCardEvents } from "@/components/task-chips/stop-card-events";
 import { SubtasksChip } from "@/components/task-chips/subtasks-chip";
@@ -101,6 +103,8 @@ export function TaskRowBody({
 
       <div className="flex shrink-0 items-center justify-end gap-1">
         <CardFieldList fields={cardFields} max={3} />
+        <EstimateChip task={task} />
+        <CycleChip task={task} />
         <MilestoneChip task={task} />
         {showLabels && (
           <LabelChips task={task} workspaceId={workspaceId} max={2} />

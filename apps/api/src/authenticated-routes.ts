@@ -10,6 +10,7 @@ import calendarFeed from "./calendar-feed";
 import column from "./column";
 import comment from "./comment";
 import customField from "./custom-field";
+import cycle from "./cycle";
 import milestone from "./milestone";
 import discordIntegration from "./discord-integration";
 import externalLink from "./external-link";
@@ -105,6 +106,7 @@ export function registerAuthenticatedRoutes(api: OpenAPIHono<ApiEnvironment>) {
   const workspaceApi = api.route("/workspace", workspace);
   const customFieldApi = api.route("/custom-field", customField);
   const milestoneApi = api.route("/milestone", milestone);
+  const cycleApi = api.route("/cycle", cycle);
   const importApi = api.route("/import", importRoutes);
   const userApi = api.route("/user", user);
   const adminApi = api.route("/admin", admin);
@@ -142,6 +144,7 @@ export function registerAuthenticatedRoutes(api: OpenAPIHono<ApiEnvironment>) {
     workspaceApi,
     customFieldApi,
     milestoneApi,
+    cycleApi,
     importApi,
     userApi,
     adminApi,

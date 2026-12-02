@@ -11958,6 +11958,154 @@
 						"errors",
 						"save"
 					]
+				},
+				"cycles": {
+					"type": "object",
+					"additionalProperties": false,
+					"properties": {
+						"title": {
+							"type": "string"
+						},
+						"subtitle": {
+							"type": "string"
+						},
+						"configurationTitle": {
+							"type": "string"
+						},
+						"enableLabel": {
+							"type": "string"
+						},
+						"enableDescription": {
+							"type": "string"
+						},
+						"cadenceLabel": {
+							"type": "string"
+						},
+						"cadenceDescription": {
+							"type": "string"
+						},
+						"cadenceOptions": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"week": {
+									"type": "string"
+								},
+								"twoWeeks": {
+									"type": "string"
+								},
+								"month": {
+									"type": "string"
+								}
+							},
+							"required": ["week", "twoWeeks", "month"]
+						},
+						"startWeekdayLabel": {
+							"type": "string"
+						},
+						"startWeekdayDescription": {
+							"type": "string"
+						},
+						"weekdays": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"0": {
+									"type": "string"
+								},
+								"1": {
+									"type": "string"
+								},
+								"2": {
+									"type": "string"
+								},
+								"3": {
+									"type": "string"
+								},
+								"4": {
+									"type": "string"
+								},
+								"5": {
+									"type": "string"
+								},
+								"6": {
+									"type": "string"
+								}
+							},
+							"required": ["0", "1", "2", "3", "4", "5", "6"]
+						},
+						"upcomingCountLabel": {
+							"type": "string"
+						},
+						"upcomingCountDescription": {
+							"type": "string"
+						},
+						"upcomingCountValue_one": {
+							"type": "string"
+						},
+						"upcomingCountValue_zero": {
+							"type": "string"
+						},
+						"upcomingCountValue_two": {
+							"type": "string"
+						},
+						"upcomingCountValue_few": {
+							"type": "string"
+						},
+						"upcomingCountValue_many": {
+							"type": "string"
+						},
+						"upcomingCountValue_other": {
+							"type": "string"
+						},
+						"timeZoneLabel": {
+							"type": "string"
+						},
+						"timeZoneDescription": {
+							"type": "string"
+						},
+						"carryOverNotice": {
+							"type": "string"
+						},
+						"previewTitle": {
+							"type": "string"
+						},
+						"previewDescription": {
+							"type": "string"
+						},
+						"previewCurrent": {
+							"type": "string"
+						},
+						"previewUpcoming": {
+							"type": "string"
+						},
+						"saveError": {
+							"type": "string"
+						}
+					},
+					"required": [
+						"title",
+						"subtitle",
+						"configurationTitle",
+						"enableLabel",
+						"enableDescription",
+						"cadenceLabel",
+						"cadenceDescription",
+						"cadenceOptions",
+						"startWeekdayLabel",
+						"startWeekdayDescription",
+						"weekdays",
+						"upcomingCountLabel",
+						"upcomingCountDescription",
+						"timeZoneLabel",
+						"timeZoneDescription",
+						"carryOverNotice",
+						"previewTitle",
+						"previewDescription",
+						"previewCurrent",
+						"previewUpcoming",
+						"saveError"
+					]
 				}
 			},
 			"required": [
@@ -12019,7 +12167,8 @@
 				"adminOverview",
 				"adminRoles",
 				"adminSettings",
-				"adminWebhooks"
+				"adminWebhooks",
+				"cycles"
 			]
 		},
 		"navigation": {
@@ -12144,6 +12293,9 @@
 						},
 						"roadmap": {
 							"type": "string"
+						},
+						"insights": {
+							"type": "string"
 						}
 					},
 					"required": [
@@ -12156,7 +12308,8 @@
 						"inbox",
 						"myTasks",
 						"invitePeople",
-						"roadmap"
+						"roadmap",
+						"insights"
 					]
 				},
 				"projectList": {
@@ -12472,6 +12625,12 @@
 								"toggleLayout": {
 									"type": "string"
 								},
+								"undoTimelineChange": {
+									"type": "string"
+								},
+								"redoTimelineChange": {
+									"type": "string"
+								},
 								"deleteTask": {
 									"type": "string"
 								},
@@ -12684,6 +12843,15 @@
 								},
 								"editorRedo": {
 									"type": "string"
+								},
+								"goToCycles": {
+									"type": "string"
+								},
+								"setCycle": {
+									"type": "string"
+								},
+								"setEstimate": {
+									"type": "string"
 								}
 							},
 							"required": [
@@ -12710,6 +12878,8 @@
 								"createTask",
 								"createProject",
 								"toggleLayout",
+								"undoTimelineChange",
+								"redoTimelineChange",
 								"deleteTask",
 								"copyTaskUrl",
 								"copyBranchName",
@@ -12780,7 +12950,10 @@
 								"editorNumberedList",
 								"editorCodeBlock",
 								"editorUndo",
-								"editorRedo"
+								"editorRedo",
+								"goToCycles",
+								"setCycle",
+								"setEstimate"
 							]
 						},
 						"title": {
@@ -13734,6 +13907,9 @@
 						},
 						"milestones": {
 							"type": "string"
+						},
+						"cycles": {
+							"type": "string"
 						}
 					},
 					"required": [
@@ -13742,7 +13918,8 @@
 						"backlog",
 						"gantt",
 						"heading",
-						"milestones"
+						"milestones",
+						"cycles"
 					]
 				},
 				"common": {
@@ -16617,6 +16794,53 @@
 						"dependencyAdded": {
 							"type": "string"
 						},
+						"dependencyRemoved": {
+							"type": "string"
+						},
+						"history": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"undo": {
+									"type": "string"
+								},
+								"redo": {
+									"type": "string"
+								},
+								"undone": {
+									"type": "string"
+								},
+								"redone": {
+									"type": "string"
+								},
+								"undoFailed": {
+									"type": "string"
+								},
+								"redoFailed": {
+									"type": "string"
+								},
+								"milestoneDates": {
+									"type": "string"
+								},
+								"taskDates": {
+									"type": "string"
+								},
+								"dependency": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"undo",
+								"redo",
+								"undone",
+								"redone",
+								"undoFailed",
+								"redoFailed",
+								"milestoneDates",
+								"taskDates",
+								"dependency"
+							]
+						},
 						"blocksArrow": {
 							"type": "string"
 						},
@@ -16811,6 +17035,42 @@
 						},
 						"bulkSetSuccess_other": {
 							"type": "string"
+						},
+						"details": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"open": {
+									"type": "string"
+								},
+								"edit": {
+									"type": "string"
+								},
+								"progress": {
+									"type": "string"
+								},
+								"dependencies": {
+									"type": "string"
+								},
+								"blocks": {
+									"type": "string"
+								},
+								"tasks": {
+									"type": "string"
+								},
+								"completed": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"open",
+								"edit",
+								"progress",
+								"dependencies",
+								"blocks",
+								"tasks",
+								"completed"
+							]
 						}
 					},
 					"required": [
@@ -16845,6 +17105,8 @@
 						"connectHint",
 						"dependencyLoop",
 						"dependencyAdded",
+						"dependencyRemoved",
+						"history",
 						"blocksArrow",
 						"dependencyConflict",
 						"checkpoints",
@@ -16897,7 +17159,531 @@
 						"dragHint",
 						"due",
 						"filter",
-						"bulkSet"
+						"bulkSet",
+						"details"
+					]
+				},
+				"cycles": {
+					"type": "object",
+					"additionalProperties": false,
+					"properties": {
+						"pageTitle": {
+							"type": "string"
+						},
+						"label": {
+							"type": "string"
+						},
+						"filter": {
+							"type": "string"
+						},
+						"listLabel": {
+							"type": "string"
+						},
+						"numberedTitle": {
+							"type": "string"
+						},
+						"current": {
+							"type": "string"
+						},
+						"next": {
+							"type": "string"
+						},
+						"noCycle": {
+							"type": "string"
+						},
+						"groupCurrent": {
+							"type": "string"
+						},
+						"groupUpcoming": {
+							"type": "string"
+						},
+						"groupPrevious": {
+							"type": "string"
+						},
+						"searchPlaceholder": {
+							"type": "string"
+						},
+						"searchBacklogPlaceholder": {
+							"type": "string"
+						},
+						"addTasks": {
+							"type": "string"
+						},
+						"taskAdded": {
+							"type": "string"
+						},
+						"removeFromCycle": {
+							"type": "string"
+						},
+						"bulkSet": {
+							"type": "string"
+						},
+						"bulkSetSuccess_one": {
+							"type": "string"
+						},
+						"bulkSetSuccess_zero": {
+							"type": "string"
+						},
+						"bulkSetSuccess_two": {
+							"type": "string"
+						},
+						"bulkSetSuccess_few": {
+							"type": "string"
+						},
+						"bulkSetSuccess_many": {
+							"type": "string"
+						},
+						"bulkSetSuccess_other": {
+							"type": "string"
+						},
+						"taskUpdateError": {
+							"type": "string"
+						},
+						"updateError": {
+							"type": "string"
+						},
+						"loadError": {
+							"type": "string"
+						},
+						"noTasks": {
+							"type": "string"
+						},
+						"nameLabel": {
+							"type": "string"
+						},
+						"descriptionPlaceholder": {
+							"type": "string"
+						},
+						"addDescription": {
+							"type": "string"
+						},
+						"daysRemaining_one": {
+							"type": "string"
+						},
+						"daysRemaining_zero": {
+							"type": "string"
+						},
+						"daysRemaining_two": {
+							"type": "string"
+						},
+						"daysRemaining_few": {
+							"type": "string"
+						},
+						"daysRemaining_many": {
+							"type": "string"
+						},
+						"daysRemaining_other": {
+							"type": "string"
+						},
+						"startsInDays_one": {
+							"type": "string"
+						},
+						"startsInDays_zero": {
+							"type": "string"
+						},
+						"startsInDays_two": {
+							"type": "string"
+						},
+						"startsInDays_few": {
+							"type": "string"
+						},
+						"startsInDays_many": {
+							"type": "string"
+						},
+						"startsInDays_other": {
+							"type": "string"
+						},
+						"closedOn": {
+							"type": "string"
+						},
+						"disabledTitle": {
+							"type": "string"
+						},
+						"disabledDescription": {
+							"type": "string"
+						},
+						"openSettings": {
+							"type": "string"
+						},
+						"pausedHistoryBanner": {
+							"type": "string"
+						},
+						"stats": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"scope": {
+									"type": "string"
+								},
+								"started": {
+									"type": "string"
+								},
+								"completed": {
+									"type": "string"
+								},
+								"carriedOver": {
+									"type": "string"
+								},
+								"unestimatedCount_one": {
+									"type": "string"
+								},
+								"unestimatedCount_zero": {
+									"type": "string"
+								},
+								"unestimatedCount_two": {
+									"type": "string"
+								},
+								"unestimatedCount_few": {
+									"type": "string"
+								},
+								"unestimatedCount_many": {
+									"type": "string"
+								},
+								"unestimatedCount_other": {
+									"type": "string"
+								}
+							},
+							"required": ["scope", "started", "completed", "carriedOver"]
+						},
+						"chart": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"title": {
+									"type": "string"
+								},
+								"ideal": {
+									"type": "string"
+								},
+								"today": {
+									"type": "string"
+								}
+							},
+							"required": ["title", "ideal", "today"]
+						},
+						"breakdown": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"title": {
+									"type": "string"
+								},
+								"assignees": {
+									"type": "string"
+								},
+								"priorities": {
+									"type": "string"
+								},
+								"milestones": {
+									"type": "string"
+								},
+								"labels": {
+									"type": "string"
+								},
+								"unlabeled": {
+									"type": "string"
+								},
+								"pointsProgress": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"title",
+								"assignees",
+								"priorities",
+								"milestones",
+								"labels",
+								"unlabeled",
+								"pointsProgress"
+							]
+						},
+						"outcomeGroups": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"carriedOver": {
+									"type": "string"
+								},
+								"completed": {
+									"type": "string"
+								},
+								"canceled": {
+									"type": "string"
+								}
+							},
+							"required": ["carriedOver", "completed", "canceled"]
+						},
+						"editAction": {
+							"type": "string"
+						},
+						"offBadge": {
+							"type": "string"
+						},
+						"manualBadge": {
+							"type": "string"
+						},
+						"editSaved": {
+							"type": "string"
+						},
+						"datesReset": {
+							"type": "string"
+						},
+						"offResumed": {
+							"type": "string"
+						},
+						"editDialog": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"title": {
+									"type": "string"
+								},
+								"subtitle": {
+									"type": "string"
+								},
+								"offNamePlaceholder": {
+									"type": "string"
+								},
+								"descriptionLabel": {
+									"type": "string"
+								},
+								"datesHeading": {
+									"type": "string"
+								},
+								"durationDays_one": {
+									"type": "string"
+								},
+								"durationDays_zero": {
+									"type": "string"
+								},
+								"durationDays_two": {
+									"type": "string"
+								},
+								"durationDays_few": {
+									"type": "string"
+								},
+								"durationDays_many": {
+									"type": "string"
+								},
+								"durationDays_other": {
+									"type": "string"
+								},
+								"startDate": {
+									"type": "string"
+								},
+								"endDate": {
+									"type": "string"
+								},
+								"cascadeHint": {
+									"type": "string"
+								},
+								"nextStartsPreview": {
+									"type": "string"
+								},
+								"resetDates": {
+									"type": "string"
+								},
+								"offLabel": {
+									"type": "string"
+								},
+								"offDescription": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"title",
+								"subtitle",
+								"offNamePlaceholder",
+								"descriptionLabel",
+								"datesHeading",
+								"startDate",
+								"endDate",
+								"cascadeHint",
+								"nextStartsPreview",
+								"resetDates",
+								"offLabel",
+								"offDescription"
+							]
+						},
+						"offBanner": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"title": {
+									"type": "string"
+								},
+								"descriptionWithNext": {
+									"type": "string"
+								},
+								"description": {
+									"type": "string"
+								},
+								"resume": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"title",
+								"descriptionWithNext",
+								"description",
+								"resume"
+							]
+						}
+					},
+					"required": [
+						"pageTitle",
+						"label",
+						"filter",
+						"listLabel",
+						"numberedTitle",
+						"current",
+						"next",
+						"noCycle",
+						"groupCurrent",
+						"groupUpcoming",
+						"groupPrevious",
+						"searchPlaceholder",
+						"searchBacklogPlaceholder",
+						"addTasks",
+						"taskAdded",
+						"removeFromCycle",
+						"bulkSet",
+						"taskUpdateError",
+						"updateError",
+						"loadError",
+						"noTasks",
+						"nameLabel",
+						"descriptionPlaceholder",
+						"addDescription",
+						"closedOn",
+						"disabledTitle",
+						"disabledDescription",
+						"openSettings",
+						"pausedHistoryBanner",
+						"stats",
+						"chart",
+						"breakdown",
+						"outcomeGroups",
+						"editAction",
+						"offBadge",
+						"manualBadge",
+						"editSaved",
+						"datesReset",
+						"offResumed",
+						"editDialog",
+						"offBanner"
+					]
+				},
+				"estimate": {
+					"type": "object",
+					"additionalProperties": false,
+					"properties": {
+						"label": {
+							"type": "string"
+						},
+						"filter": {
+							"type": "string"
+						},
+						"noEstimate": {
+							"type": "string"
+						},
+						"unestimated": {
+							"type": "string"
+						},
+						"estimated": {
+							"type": "string"
+						},
+						"customPlaceholder": {
+							"type": "string"
+						},
+						"applyPoints_one": {
+							"type": "string"
+						},
+						"applyPoints_zero": {
+							"type": "string"
+						},
+						"applyPoints_two": {
+							"type": "string"
+						},
+						"applyPoints_few": {
+							"type": "string"
+						},
+						"applyPoints_many": {
+							"type": "string"
+						},
+						"applyPoints_other": {
+							"type": "string"
+						},
+						"pointsCount_one": {
+							"type": "string"
+						},
+						"pointsCount_zero": {
+							"type": "string"
+						},
+						"pointsCount_two": {
+							"type": "string"
+						},
+						"pointsCount_few": {
+							"type": "string"
+						},
+						"pointsCount_many": {
+							"type": "string"
+						},
+						"pointsCount_other": {
+							"type": "string"
+						},
+						"pointsShort_one": {
+							"type": "string"
+						},
+						"pointsShort_zero": {
+							"type": "string"
+						},
+						"pointsShort_two": {
+							"type": "string"
+						},
+						"pointsShort_few": {
+							"type": "string"
+						},
+						"pointsShort_many": {
+							"type": "string"
+						},
+						"pointsShort_other": {
+							"type": "string"
+						},
+						"bulkSet": {
+							"type": "string"
+						},
+						"bulkSetSuccess_one": {
+							"type": "string"
+						},
+						"bulkSetSuccess_zero": {
+							"type": "string"
+						},
+						"bulkSetSuccess_two": {
+							"type": "string"
+						},
+						"bulkSetSuccess_few": {
+							"type": "string"
+						},
+						"bulkSetSuccess_many": {
+							"type": "string"
+						},
+						"bulkSetSuccess_other": {
+							"type": "string"
+						},
+						"updateError": {
+							"type": "string"
+						}
+					},
+					"required": [
+						"label",
+						"filter",
+						"noEstimate",
+						"unestimated",
+						"estimated",
+						"customPlaceholder",
+						"bulkSet",
+						"updateError"
 					]
 				}
 			},
@@ -16951,7 +17737,9 @@
 				"datePicker",
 				"dateFilter",
 				"timeTracking",
-				"milestones"
+				"milestones",
+				"cycles",
+				"estimate"
 			]
 		},
 		"invitations": {
@@ -17642,8 +18430,21 @@
 						"progress": {
 							"type": "string"
 						},
-						"openProject": {
-							"type": "string"
+						"details": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"project": {
+									"type": "string"
+								},
+								"openProject": {
+									"type": "string"
+								},
+								"milestones": {
+									"type": "string"
+								}
+							},
+							"required": ["project", "openProject", "milestones"]
 						}
 					},
 					"required": [
@@ -17659,7 +18460,172 @@
 						"timelineHint",
 						"loadError",
 						"progress",
-						"openProject"
+						"details"
+					]
+				},
+				"insights": {
+					"type": "object",
+					"additionalProperties": false,
+					"properties": {
+						"pageTitle": {
+							"type": "string"
+						},
+						"loadError": {
+							"type": "string"
+						},
+						"emptyTitle": {
+							"type": "string"
+						},
+						"emptyDescription": {
+							"type": "string"
+						},
+						"allProjects": {
+							"type": "string"
+						},
+						"selectedProjects_one": {
+							"type": "string"
+						},
+						"selectedProjects_zero": {
+							"type": "string"
+						},
+						"selectedProjects_two": {
+							"type": "string"
+						},
+						"selectedProjects_few": {
+							"type": "string"
+						},
+						"selectedProjects_many": {
+							"type": "string"
+						},
+						"selectedProjects_other": {
+							"type": "string"
+						},
+						"period": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"label": {
+									"type": "string"
+								},
+								"last3": {
+									"type": "string"
+								},
+								"last6": {
+									"type": "string"
+								},
+								"last12": {
+									"type": "string"
+								},
+								"custom": {
+									"type": "string"
+								},
+								"from": {
+									"type": "string"
+								},
+								"to": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"label",
+								"last3",
+								"last6",
+								"last12",
+								"custom",
+								"from",
+								"to"
+							]
+						},
+						"velocity": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"title": {
+									"type": "string"
+								},
+								"committed": {
+									"type": "string"
+								},
+								"completed": {
+									"type": "string"
+								},
+								"movingAverage": {
+									"type": "string"
+								}
+							},
+							"required": ["title", "committed", "completed", "movingAverage"]
+						},
+						"byProject": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"title": {
+									"type": "string"
+								},
+								"project": {
+									"type": "string"
+								},
+								"averageVelocity": {
+									"type": "string"
+								},
+								"completionRate": {
+									"type": "string"
+								},
+								"carryOverRate": {
+									"type": "string"
+								},
+								"scopeChange": {
+									"type": "string"
+								},
+								"pointsValue": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"title",
+								"project",
+								"averageVelocity",
+								"completionRate",
+								"carryOverRate",
+								"scopeChange",
+								"pointsValue"
+							]
+						},
+						"byPerson": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"title": {
+									"type": "string"
+								},
+								"person": {
+									"type": "string"
+								},
+								"completedPoints": {
+									"type": "string"
+								},
+								"completedTasks": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"title",
+								"person",
+								"completedPoints",
+								"completedTasks"
+							]
+						}
+					},
+					"required": [
+						"pageTitle",
+						"loadError",
+						"emptyTitle",
+						"emptyDescription",
+						"allProjects",
+						"period",
+						"velocity",
+						"byProject",
+						"byPerson"
 					]
 				}
 			},
@@ -17671,7 +18637,8 @@
 				"myWork",
 				"myTasks",
 				"archived",
-				"roadmap"
+				"roadmap",
+				"insights"
 			]
 		},
 		"team": {

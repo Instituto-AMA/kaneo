@@ -1,7 +1,14 @@
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { Milestone } from "lucide-react";
+import { IterationCw, Milestone, Triangle } from "lucide-react";
+import {
+  formatCycleDateRange,
+  formatCycleTitle,
+  partitionAssignableCycles,
+} from "@/components/cycles/cycle-format";
+import { ESTIMATE_SHORTCUT_POINTS } from "@/components/task/task-estimate-popover";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import useGetProjectCycles from "@/hooks/queries/cycle/use-get-project-cycles";
 import useGetMilestones from "@/hooks/queries/milestone/use-get-milestones";
 import { getColumnIcon } from "@/lib/column";
 import { getInitials } from "@/lib/get-initials";
@@ -17,6 +24,7 @@ export function useBulkOptions(actions: BulkActions) {
   const { t } = useTranslation();
   const { columns, members, labels, projectId } = actions;
   const { data: milestones = [] } = useGetMilestones(projectId);
+  const { data: cycleData } = useGetProjectCycles(projectId);
 
   return useMemo(() => {
     const columnOptions: OptionMenuItem[] = columns.map((column) => ({
@@ -59,12 +67,57 @@ export function useBulkOptions(actions: BulkActions) {
         icon: <Milestone className="size-4" />,
       })),
     ];
+    const { current: currentCycle, upcoming: upcomingCycles } =
+      partitionAssignableCycles(cycleData?.cycles ?? []);
+    const cycleFallback = (num: number) =>
+      t("tasks:cycles.numberedTitle", { number: num });
+    const cycleOptions: OptionMenuItem[] = [
+      { value: "none", label: t("tasks:cycles.noCycle") },
+      ...(currentCycle
+        ? [
+            {
+              value: currentCycle.id,
+              label: `${t("tasks:cycles.current")} · ${formatCycleTitle(currentCycle, cycleFallback)}`,
+              hint: formatCycleDateRange(
+                currentCycle.startsOn,
+                currentCycle.endsOn,
+              ),
+              icon: <IterationCw className="size-4" />,
+            },
+          ]
+        : []),
+      ...upcomingCycles.map((cycle, index) => ({
+        value: cycle.id,
+        label:
+          index === 0
+            ? `${t("tasks:cycles.next")} · ${formatCycleTitle(cycle, cycleFallback)}`
+            : formatCycleTitle(cycle, cycleFallback),
+        hint: formatCycleDateRange(cycle.startsOn, cycle.endsOn),
+        icon: <IterationCw className="size-4" />,
+      })),
+    ];
+    const estimateOptions: OptionMenuItem[] = [
+      { value: "none", label: t("tasks:estimate.noEstimate") },
+      {
+        value: "0",
+        label: t("tasks:estimate.pointsCount", { count: 0 }),
+        icon: <Triangle className="size-4" />,
+      },
+      ...ESTIMATE_SHORTCUT_POINTS.map((pts) => ({
+        value: String(pts),
+        label: t("tasks:estimate.pointsCount", { count: pts }),
+        icon: <Triangle className="size-4" />,
+      })),
+    ];
     return {
       columnOptions,
       priorityOptions,
       milestoneOptions,
+      cycleOptions,
+      cyclesEnabled: Boolean(cycleData?.settings.enabled),
+      estimateOptions,
       memberOptions,
       labelOptions,
     };
-  }, [columns, members, labels, milestones, t]);
+  }, [columns, members, labels, milestones, cycleData, t]);
 }

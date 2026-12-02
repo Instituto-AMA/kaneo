@@ -14,7 +14,9 @@ type BulkTaskOperation =
   | "addLabel"
   | "removeLabel"
   | "updateDueDate"
-  | "updateMilestone";
+  | "updateMilestone"
+  | "updateCycle"
+  | "updateEstimate";
 
 const BULK_OPERATIONS: readonly BulkTaskOperation[] = [
   "updateStatus",
@@ -25,6 +27,8 @@ const BULK_OPERATIONS: readonly BulkTaskOperation[] = [
   "removeLabel",
   "updateDueDate",
   "updateMilestone",
+  "updateCycle",
+  "updateEstimate",
 ];
 
 // Route middleware runs before the validators, so c.req.valid() is unavailable.

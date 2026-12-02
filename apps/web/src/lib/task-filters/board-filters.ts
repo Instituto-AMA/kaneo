@@ -2,6 +2,8 @@ export type BoardFilters = {
   status: string[] | null;
   priority: string[] | null;
   milestone?: string[] | null;
+  cycle?: string[] | null;
+  estimate?: string[] | null;
   assignee: string[] | null;
   dueDate: string[] | null;
   startDate?: string[] | null;

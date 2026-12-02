@@ -18,6 +18,9 @@ vi.mock("@/hooks/queries/task/use-description-matches", () => ({
 vi.mock("@/hooks/queries/milestone/use-get-milestones", () => ({
   default: () => ({ data: [] }),
 }));
+vi.mock("@/hooks/queries/cycle/use-get-project-cycles", () => ({
+  default: () => ({ data: undefined }),
+}));
 vi.mock("@/hooks/use-task-filters-with-labels-support", () => ({
   useTaskFiltersWithLabelsSupport: () => ({
     includeSubtasks: state.includeSubtasks,

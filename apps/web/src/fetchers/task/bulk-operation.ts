@@ -10,7 +10,9 @@ type BulkOperationType =
   | "addLabel"
   | "removeLabel"
   | "updateDueDate"
-  | "updateMilestone";
+  | "updateMilestone"
+  | "updateCycle"
+  | "updateEstimate";
 
 async function bulkOperation({
   taskIds,

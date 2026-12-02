@@ -30,6 +30,13 @@ export const taskSchema = z
     milestoneId: z.string().nullable().optional().openapi({
       description: "The milestone the task belongs to, if any.",
     }),
+    cycleId: z.string().nullable().optional().openapi({
+      description: "The cycle the task belongs to, if any.",
+    }),
+    estimate: z.number().int().min(0).max(100).nullable().optional().openapi({
+      description:
+        "Effort estimate in points (0-100), or null when unestimated.",
+    }),
     startDate: nullableResponseTimestamp,
     dueDate: nullableResponseTimestamp,
     recurrence: z.union([taskRecurrenceSchema, z.null()]).optional(),
@@ -112,6 +119,13 @@ export const boardTaskSchema = z
     priority: z.string().openapi({ description: priorityDescription }),
     milestoneId: z.string().nullable().optional().openapi({
       description: "The milestone the task belongs to, if any.",
+    }),
+    cycleId: z.string().nullable().optional().openapi({
+      description: "The cycle the task belongs to, if any.",
+    }),
+    estimate: z.number().int().min(0).max(100).nullable().optional().openapi({
+      description:
+        "Effort estimate in points (0-100), or null when unestimated.",
     }),
     startDate: nullableResponseTimestamp,
     dueDate: nullableResponseTimestamp,

@@ -1,5 +1,6 @@
 import { useLocation, useNavigate } from "@tanstack/react-router";
 import {
+  BarChart3,
   ChartGantt,
   CircleCheck,
   House,
@@ -74,6 +75,11 @@ export function NavMain() {
       title: t("navigation:sidebar.roadmap"),
       icon: ChartGantt,
       url: `${homeUrl}/roadmap`,
+    },
+    {
+      title: t("navigation:sidebar.insights"),
+      icon: BarChart3,
+      url: `${homeUrl}/insights`,
     },
     {
       title: t("navigation:sidebar.members"),

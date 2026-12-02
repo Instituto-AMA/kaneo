@@ -1,6 +1,7 @@
 import type { LucideIcon } from "lucide-react";
 import {
   CalendarDays,
+  IterationCw,
   Milestone,
   Rows3,
   SquareKanban,
@@ -16,6 +17,7 @@ export type ProjectView =
   | "board"
   | "list"
   | "backlog"
+  | "cycles"
   | "milestones"
   | "calendar"
   | PluginLayoutId;
@@ -23,6 +25,7 @@ export type ProjectView =
 export type ProjectRoute =
   | "board"
   | "backlog"
+  | "cycles"
   | "milestones"
   | "calendar"
   | PluginLayoutId;
@@ -31,6 +34,7 @@ export type BoardLayout = "board" | "list";
 export const PROJECT_ROUTE_PATHS = {
   board: "/dashboard/workspace/$workspaceId/project/$projectId/board",
   backlog: "/dashboard/workspace/$workspaceId/project/$projectId/backlog",
+  cycles: "/dashboard/workspace/$workspaceId/project/$projectId/cycles",
   milestones: "/dashboard/workspace/$workspaceId/project/$projectId/milestones",
   calendar: "/dashboard/workspace/$workspaceId/project/$projectId/calendar",
 } as const;
@@ -57,6 +61,11 @@ export const PROJECT_VIEWS: ReadonlyArray<{
     id: "backlog",
     labelKey: "tasks:view.backlog",
     icon: SquircleDashed,
+  },
+  {
+    id: "cycles",
+    labelKey: "tasks:view.cycles",
+    icon: IterationCw,
   },
   {
     id: "milestones",
@@ -96,15 +105,16 @@ export function parseBoardLayout(value: unknown): BoardLayout | undefined {
   return value === "board" || value === "list" ? value : undefined;
 }
 
-// Backlog and milestones are scopes of their own, not layouts of the task list.
+// Backlog, cycles and milestones are scopes of their own, not layouts of the task list.
 export const TASK_LAYOUTS = PROJECT_VIEWS.filter(
-  (view) => view.id !== "backlog" && view.id !== "milestones",
+  (view) =>
+    view.id !== "backlog" && view.id !== "cycles" && view.id !== "milestones",
 );
 
 export function isScopeView(
   view: ProjectView,
-): view is "backlog" | "milestones" {
-  return view === "backlog" || view === "milestones";
+): view is "backlog" | "cycles" | "milestones" {
+  return view === "backlog" || view === "cycles" || view === "milestones";
 }
 
 export function tasksViewFor(

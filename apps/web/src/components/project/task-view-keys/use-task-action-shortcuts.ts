@@ -108,6 +108,8 @@ export function useTaskActionShortcuts(selection: TaskSelectionStore) {
   useShortcut("assignTask", () => request("assignee"), assign);
   useShortcut("changeLabels", () => request("labels"), labels);
   useShortcut("setDueDate", () => request("dueDate"), edit);
+  useShortcut("setCycle", () => request("cycle"), edit);
+  useShortcut("setEstimate", () => request("estimate"), edit);
   useShortcut("deleteTask", () => request("delete"), remove);
 
   useShortcut(

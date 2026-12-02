@@ -5,6 +5,7 @@ import db from "../database";
 const INSTANCE_ID = randomUUID();
 
 export const SEAT_RECONCILIATION_LEASE = "seat-reconciliation";
+export const CYCLE_MAINTENANCE_LEASE = "cycle-maintenance";
 
 const DEFAULT_LEASE_MS = 15 * 60 * 1000;
 
