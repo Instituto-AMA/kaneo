@@ -292,3 +292,73 @@ it("combines both date fields with assignee, priority and labels", () => {
     ),
   ).toBe(false);
 });
+
+describe("cycle and estimate filters", () => {
+  const cycleCtx = {
+    ...context,
+    currentCycleId: "cycle-curr",
+    nextCycleId: "cycle-next",
+  };
+
+  it("matches current, next, none, and specific cycle IDs", () => {
+    expect(
+      taskMatchesFilters(
+        task({ cycleId: "cycle-curr" }),
+        { ...noFilters, cycle: ["current"] },
+        cycleCtx,
+      ),
+    ).toBe(true);
+    expect(
+      taskMatchesFilters(
+        task({ cycleId: "cycle-next" }),
+        { ...noFilters, cycle: ["next"] },
+        cycleCtx,
+      ),
+    ).toBe(true);
+    expect(
+      taskMatchesFilters(
+        task({ cycleId: null }),
+        { ...noFilters, cycle: ["none"] },
+        cycleCtx,
+      ),
+    ).toBe(true);
+    expect(
+      taskMatchesFilters(
+        task({ cycleId: "cycle-99" }),
+        { ...noFilters, cycle: ["cycle-99"] },
+        cycleCtx,
+      ),
+    ).toBe(true);
+    expect(
+      taskMatchesFilters(
+        task({ cycleId: "cycle-99" }),
+        { ...noFilters, cycle: ["current"] },
+        cycleCtx,
+      ),
+    ).toBe(false);
+  });
+
+  it("treats estimate=0 as estimated and null as unestimated", () => {
+    expect(
+      taskMatchesFilters(
+        task({ estimate: 0 }),
+        { ...noFilters, estimate: ["estimated"] },
+        cycleCtx,
+      ),
+    ).toBe(true);
+    expect(
+      taskMatchesFilters(
+        task({ estimate: null }),
+        { ...noFilters, estimate: ["unestimated"] },
+        cycleCtx,
+      ),
+    ).toBe(true);
+    expect(
+      taskMatchesFilters(
+        task({ estimate: 0 }),
+        { ...noFilters, estimate: ["unestimated"] },
+        cycleCtx,
+      ),
+    ).toBe(false);
+  });
+});

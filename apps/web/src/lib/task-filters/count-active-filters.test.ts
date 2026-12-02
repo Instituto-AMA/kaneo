@@ -27,3 +27,18 @@ it("counts a milestone filter", () => {
     }),
   ).toBe(1);
 });
+
+it("counts cycle and estimate filters", () => {
+  expect(
+    countActiveFilters({
+      status: null,
+      priority: null,
+      cycle: ["current"],
+      estimate: ["estimated"],
+      assignee: null,
+      dueDate: null,
+      labels: null,
+      customFields: null,
+    }),
+  ).toBe(2);
+});

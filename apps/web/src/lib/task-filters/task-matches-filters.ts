@@ -18,6 +18,8 @@ export type TaskFilterContext = {
   weekStartsOn: Day;
   today: Date;
   labelIds?: ReadonlySet<string>;
+  currentCycleId?: string | null;
+  nextCycleId?: string | null;
   getCustomFieldValues: (
     taskId: string,
   ) => Array<{ fieldId: string; value: string | null }>;
@@ -101,6 +103,37 @@ export function taskMatchesFilters(
       "milestone",
       filters.milestone,
       () => filters.milestone?.includes(task.milestoneId ?? "none") ?? false,
+    ],
+    [
+      "cycle",
+      filters.cycle,
+      () =>
+        filters.cycle?.some((value) => {
+          if (value === "none") return !task.cycleId;
+          if (value === "current") {
+            return Boolean(
+              context.currentCycleId && task.cycleId === context.currentCycleId,
+            );
+          }
+          if (value === "next") {
+            return Boolean(
+              context.nextCycleId && task.cycleId === context.nextCycleId,
+            );
+          }
+          return task.cycleId === value;
+        }) ?? false,
+    ],
+    [
+      "estimate",
+      filters.estimate,
+      () =>
+        filters.estimate?.some((value) => {
+          const isEstimated =
+            task.estimate !== null && task.estimate !== undefined;
+          if (value === "estimated") return isEstimated;
+          if (value === "unestimated") return !isEstimated;
+          return false;
+        }) ?? false,
     ],
     [
       "assignee",

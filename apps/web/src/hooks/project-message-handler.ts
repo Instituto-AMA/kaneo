@@ -53,10 +53,19 @@ export function createProjectMessageHandler({
       queryClient.invalidateQueries({ queryKey: ["columns", projectId] });
       queryClient.invalidateQueries({ queryKey: ["milestones", projectId] });
       queryClient.invalidateQueries({ queryKey: ["roadmap"] });
+      queryClient.invalidateQueries({ queryKey: ["cycles", projectId] });
+      queryClient.invalidateQueries({
+        queryKey: ["cycle-settings", projectId],
+      });
+      queryClient.invalidateQueries({ queryKey: ["cycle-report"] });
+      queryClient.invalidateQueries({ queryKey: ["workspace-insights"] });
       if (message.linksChanged)
         queryClient.invalidateQueries({ queryKey: ["external-links"] });
       return;
     }
+
+    queryClient.invalidateQueries({ queryKey: ["cycles", projectId] });
+    queryClient.invalidateQueries({ queryKey: ["cycle-report"] });
 
     if (message.type === "TASK_RELATION_UPDATED") {
       if (message.sourceTaskId) {

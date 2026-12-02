@@ -3,9 +3,11 @@ import {
   ArrowDownToLine,
   ArrowUpToLine,
   CircleDot,
+  IterationCw,
   Milestone,
   Tag,
   Trash2,
+  Triangle,
   UserRound,
 } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -138,6 +140,24 @@ export function BulkBar({
           ),
         }
       : null,
+    can.edit && options.cyclesEnabled
+      ? {
+          value: "cycle",
+          label: t("tasks:cycles.bulkSet"),
+          items: toCommandItems("cycle", options.cycleOptions, (value) =>
+            actions.setCycle(value === "none" ? null : value),
+          ),
+        }
+      : null,
+    can.edit
+      ? {
+          value: "estimate",
+          label: t("tasks:estimate.bulkSet"),
+          items: toCommandItems("estimate", options.estimateOptions, (value) =>
+            actions.setEstimate(value === "none" ? null : Number(value)),
+          ),
+        }
+      : null,
     can.assign
       ? {
           value: "assign",
@@ -240,6 +260,36 @@ export function BulkBar({
                 void actions.setMilestone(value === "none" ? null : value)
               }
               picker="milestone"
+              onDismiss={dismissTemporary}
+              returnFocus={focusedTaskElement}
+            />
+          )}
+          {can.edit && (options.cyclesEnabled || request === "cycle") && (
+            <BulkOptionPopover
+              icon={<IterationCw />}
+              label={t("tasks:cycles.label")}
+              placeholder={t("tasks:cycles.searchPlaceholder")}
+              options={options.cycleOptions}
+              onSelect={(value) =>
+                void actions.setCycle(value === "none" ? null : value)
+              }
+              picker="cycle"
+              onDismiss={dismissTemporary}
+              returnFocus={focusedTaskElement}
+            />
+          )}
+          {can.edit && (
+            <BulkOptionPopover
+              icon={<Triangle />}
+              label={t("tasks:estimate.label")}
+              placeholder={t("tasks:estimate.customPlaceholder")}
+              options={options.estimateOptions}
+              onSelect={(value) =>
+                void actions.setEstimate(
+                  value === "none" ? null : Number(value),
+                )
+              }
+              picker="estimate"
               onDismiss={dismissTemporary}
               returnFocus={focusedTaskElement}
             />

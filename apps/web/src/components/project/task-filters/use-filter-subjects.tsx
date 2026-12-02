@@ -3,14 +3,21 @@ import { formatDateCondition } from "./format-date-condition";
 import {
   CalendarDays,
   CircleDot,
+  IterationCw,
   Milestone,
   Tag,
+  Triangle,
   UserRound,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import {
+  formatCycleTitle,
+  partitionProjectCycles,
+} from "@/components/cycles/cycle-format";
 import { getColumnIcon } from "@/lib/column";
 import { getPriorityLabel } from "@/lib/i18n/domain";
 import { getPriorityIcon } from "@/lib/priority";
+import useGetProjectCycles from "@/hooks/queries/cycle/use-get-project-cycles";
 import useGetMilestones from "@/hooks/queries/milestone/use-get-milestones";
 import { countValues } from "@/lib/task-filters/count-values";
 import { DUE_DATE_OPTIONS } from "@/lib/task-filters/due-date-options";
@@ -56,6 +63,12 @@ export function useFilterSubjects({
   const empty = t("tasks:boardFilters.noValuesUsedYet");
   const negated = new Set(filters.negated ?? []);
   const { data: milestones = [] } = useGetMilestones(projectId ?? "");
+  const { data: cycleData } = useGetProjectCycles(projectId ?? "");
+  const {
+    current: currentCycle,
+    upcoming: upcomingCycles,
+    closed: closedCycles,
+  } = partitionProjectCycles(cycleData?.cycles ?? []);
 
   const subject = (
     id: string,
@@ -75,7 +88,14 @@ export function useFilterSubjects({
   });
 
   const listSubject = (
-    key: "status" | "priority" | "milestone" | "assignee" | "dueDate",
+    key:
+      | "status"
+      | "priority"
+      | "milestone"
+      | "cycle"
+      | "estimate"
+      | "assignee"
+      | "dueDate",
     fields: Pick<FilterSubject, "label" | "icon" | "options">,
   ) =>
     subject(key, {
@@ -125,6 +145,21 @@ export function useFilterSubjects({
     assignee: countValues(tasks, (task) => [task.userId]),
     priority: countValues(tasks, (task) => [task.priority]),
     milestone: countValues(tasks, (task) => [task.milestoneId ?? "none"]),
+    cycle: countValues(tasks, (task) => {
+      if (!task.cycleId) return ["none"];
+      const keys = [task.cycleId];
+      if (currentCycle && task.cycleId === currentCycle.id)
+        keys.push("current");
+      if (upcomingCycles[0] && task.cycleId === upcomingCycles[0].id) {
+        keys.push("next");
+      }
+      return keys;
+    }),
+    estimate: countValues(tasks, (task) => [
+      task.estimate !== null && task.estimate !== undefined
+        ? "estimated"
+        : "unestimated",
+    ]),
     labels: countValues(tasks, (task) =>
       (task.labels ?? []).map((label) =>
         groupIdByLabel.get(labelGroupKey(label)),
@@ -186,6 +221,68 @@ export function useFilterSubjects({
           label: milestone.name,
           count: counts.milestone[milestone.id],
         })),
+      ],
+    }),
+    ...(cycleData?.settings.enabled ||
+    (cycleData?.cycles.length ?? 0) > 0 ||
+    (filters.cycle?.length ?? 0) > 0
+      ? [
+          listSubject("cycle", {
+            label: t("tasks:cycles.filter"),
+            icon: <IterationCw />,
+            options: [
+              ...(currentCycle
+                ? [
+                    {
+                      value: "current",
+                      label: t("tasks:cycles.current"),
+                      count: counts.cycle.current,
+                    },
+                  ]
+                : []),
+              ...(upcomingCycles[0]
+                ? [
+                    {
+                      value: "next",
+                      label: t("tasks:cycles.next"),
+                      count: counts.cycle.next,
+                    },
+                  ]
+                : []),
+              {
+                value: "none",
+                label: t("tasks:cycles.noCycle"),
+                count: counts.cycle.none,
+              },
+              ...[
+                ...(currentCycle ? [currentCycle] : []),
+                ...upcomingCycles,
+                ...closedCycles,
+              ].map((cycle) => ({
+                value: cycle.id,
+                label: formatCycleTitle(cycle, (num) =>
+                  t("tasks:cycles.numberedTitle", { number: num }),
+                ),
+                count: counts.cycle[cycle.id],
+              })),
+            ],
+          }),
+        ]
+      : []),
+    listSubject("estimate", {
+      label: t("tasks:estimate.filter"),
+      icon: <Triangle />,
+      options: [
+        {
+          value: "unestimated",
+          label: t("tasks:estimate.unestimated"),
+          count: counts.estimate.unestimated,
+        },
+        {
+          value: "estimated",
+          label: t("tasks:estimate.estimated"),
+          count: counts.estimate.estimated,
+        },
       ],
     }),
     subject(

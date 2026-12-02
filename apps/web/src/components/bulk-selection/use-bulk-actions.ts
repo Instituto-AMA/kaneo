@@ -2,11 +2,13 @@ import {
   ArchiveIcon,
   CalendarDaysIcon,
   CircleDotIcon,
+  IterationCwIcon,
   MilestoneIcon,
   SquareKanbanIcon,
   SquircleDashedIcon,
   TagIcon,
   Trash2Icon,
+  TriangleIcon,
   UserRoundIcon,
 } from "lucide-react";
 import { createElement, useMemo, useState } from "react";
@@ -101,6 +103,20 @@ export function useBulkActions(
         () => operations.bulkSetMilestone({ taskIds: taskIds(), milestoneId }),
         t("tasks:milestones.bulkSetSuccess", { count }),
         MilestoneIcon,
+        t("tasks:bulk.updateError"),
+      ),
+    setCycle: (cycleId: string | null) =>
+      run(
+        () => operations.bulkSetCycle({ taskIds: taskIds(), cycleId }),
+        t("tasks:cycles.bulkSetSuccess", { count }),
+        IterationCwIcon,
+        t("tasks:bulk.updateError"),
+      ),
+    setEstimate: (estimate: number | null) =>
+      run(
+        () => operations.bulkSetEstimate({ taskIds: taskIds(), estimate }),
+        t("tasks:estimate.bulkSetSuccess", { count }),
+        TriangleIcon,
         t("tasks:bulk.updateError"),
       ),
     assign: (userId: string) =>

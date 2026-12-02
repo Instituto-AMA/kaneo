@@ -57,7 +57,9 @@ export function useGoToProjectView({
         viewLocation(route, workspaceId, projectId, {
           currentView,
           layout:
-            currentRoute === "backlog" || currentRoute === "milestones"
+            currentRoute === "backlog" ||
+            currentRoute === "cycles" ||
+            currentRoute === "milestones"
               ? parseBoardLayout(view)
               : undefined,
         }),

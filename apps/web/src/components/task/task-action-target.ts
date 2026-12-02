@@ -4,6 +4,8 @@ export type TaskActionName =
   | "assignee"
   | "labels"
   | "dueDate"
+  | "cycle"
+  | "estimate"
   | "move"
   | "title"
   | "description"

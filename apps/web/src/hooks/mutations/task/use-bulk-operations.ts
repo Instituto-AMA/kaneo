@@ -120,6 +120,54 @@ export function useBulkOperations(projectId?: string) {
     },
   });
 
+  const bulkSetCycle = useMutation({
+    mutationFn: async ({
+      taskIds,
+      cycleId,
+    }: {
+      taskIds: string[];
+      cycleId: string | null;
+    }) => {
+      await bulkOperation({
+        taskIds,
+        operation: "updateCycle",
+        value: cycleId,
+      });
+    },
+    onSuccess: () => {
+      invalidateCommon();
+      queryClientRef.invalidateQueries({
+        queryKey: projectId ? ["cycles", projectId] : ["cycles"],
+      });
+      queryClientRef.invalidateQueries({ queryKey: ["cycle-report"] });
+      queryClientRef.invalidateQueries({ queryKey: ["workspace-insights"] });
+    },
+  });
+
+  const bulkSetEstimate = useMutation({
+    mutationFn: async ({
+      taskIds,
+      estimate,
+    }: {
+      taskIds: string[];
+      estimate: number | null;
+    }) => {
+      await bulkOperation({
+        taskIds,
+        operation: "updateEstimate",
+        value: estimate === null ? null : String(estimate),
+      });
+    },
+    onSuccess: () => {
+      invalidateCommon();
+      queryClientRef.invalidateQueries({
+        queryKey: projectId ? ["cycles", projectId] : ["cycles"],
+      });
+      queryClientRef.invalidateQueries({ queryKey: ["cycle-report"] });
+      queryClientRef.invalidateQueries({ queryKey: ["workspace-insights"] });
+    },
+  });
+
   const bulkAddLabel = useMutation({
     mutationFn: async ({
       taskIds,
@@ -168,6 +216,8 @@ export function useBulkOperations(projectId?: string) {
     bulkMoveToBoard: bulkMoveToBoard.mutateAsync,
     bulkPriority: bulkPriority.mutateAsync,
     bulkSetMilestone: bulkSetMilestone.mutateAsync,
+    bulkSetCycle: bulkSetCycle.mutateAsync,
+    bulkSetEstimate: bulkSetEstimate.mutateAsync,
     bulkAddLabel: bulkAddLabel.mutateAsync,
     bulkDueDate: bulkDueDate.mutateAsync,
   };

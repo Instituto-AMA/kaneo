@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import useGetCycleSettings from "@/hooks/queries/cycle/use-get-cycle-settings";
 import { ProjectScopeLink } from "./project-scope-link";
 import type { ProjectView } from "./project-views";
 
@@ -18,8 +19,11 @@ export function ProjectScopeToggle({
   onSelect,
 }: ProjectScopeToggleProps) {
   const { t } = useTranslation();
+  const { data: cycleSettings } = useGetCycleSettings(projectId);
   const onBacklog = currentView === "backlog";
+  const onCycles = currentView === "cycles";
   const onMilestones = currentView === "milestones";
+  const showCycles = Boolean(cycleSettings?.enabled) || onCycles;
 
   return (
     <nav
@@ -31,7 +35,7 @@ export function ProjectScopeToggle({
         currentView={currentView}
         workspaceId={workspaceId}
         projectId={projectId}
-        active={!onBacklog && !onMilestones}
+        active={!onBacklog && !onCycles && !onMilestones}
         onSelect={onSelect}
       >
         {t("tasks:title")}
@@ -46,6 +50,18 @@ export function ProjectScopeToggle({
       >
         {t("tasks:view.backlog")}
       </ProjectScopeLink>
+      {showCycles && (
+        <ProjectScopeLink
+          view="cycles"
+          currentView={currentView}
+          workspaceId={workspaceId}
+          projectId={projectId}
+          active={onCycles}
+          onSelect={onSelect}
+        >
+          {t("tasks:view.cycles")}
+        </ProjectScopeLink>
+      )}
       <ProjectScopeLink
         view="milestones"
         currentView={currentView}

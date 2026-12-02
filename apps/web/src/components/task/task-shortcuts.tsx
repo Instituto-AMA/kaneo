@@ -53,6 +53,8 @@ export function TaskShortcuts({
   useShortcut("assignTask", () => clickTaskAction("assignee"), assignable);
   useShortcut("changeLabels", () => clickTaskAction("labels"), editable);
   useShortcut("setDueDate", () => clickTaskAction("dueDate"), editable);
+  useShortcut("setCycle", () => clickTaskAction("cycle"), editable);
+  useShortcut("setEstimate", () => clickTaskAction("estimate"), editable);
   useShortcut("moveToProject", () => clickTaskAction("move"), editable);
   useShortcut("addLink", () => clickTaskAction("addLink"), editable);
   useShortcut("createSubtask", () => clickTaskAction("addSubtask"), editable);

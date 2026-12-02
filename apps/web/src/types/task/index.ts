@@ -31,6 +31,8 @@ type Task = {
   status: string;
   priority: string | null;
   milestoneId?: string | null;
+  cycleId?: string | null;
+  estimate?: number | null;
   startDate: string | null;
   dueDate: string | null;
   recurrence?: TaskRecurrence | null;

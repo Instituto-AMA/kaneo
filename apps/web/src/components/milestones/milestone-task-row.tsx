@@ -1,6 +1,8 @@
 import { ExternalLinkIcon, ListMinusIcon, XIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { RowActionsMenu } from "@/components/settings/row-actions-menu";
+import { EstimateChip } from "@/components/task-chips/estimate-chip";
+import useUpdateTaskCycle from "@/hooks/mutations/task/use-update-task-cycle";
 import useUpdateTaskMilestone from "@/hooks/mutations/task/use-update-task-milestone";
 import { useCachedProject } from "@/hooks/queries/task/use-cached-project";
 import { useUpdateTaskStatus } from "@/hooks/mutations/task/use-update-task-status";
@@ -25,8 +27,10 @@ export function MilestoneTaskRow({
   const projectSlug = useCachedProject((project) => project.slug);
   const { mutateAsync: updateStatus } = useUpdateTaskStatus();
   const { mutateAsync: updateMilestone } = useUpdateTaskMilestone();
+  const { mutateAsync: updateCycle } = useUpdateTaskCycle();
   const isPlanned = task.status === "planned";
   const hasMilestone = Boolean(task.milestoneId);
+  const hasCycle = Boolean(task.cycleId);
 
   const moveToBacklog = async () => {
     try {
@@ -49,6 +53,18 @@ export function MilestoneTaskRow({
     }
   };
 
+  const removeFromCycle = async () => {
+    try {
+      await updateCycle({
+        taskId: task.id,
+        projectId,
+        cycleId: null,
+      });
+    } catch {
+      toast.error(t("tasks:cycles.taskUpdateError"));
+    }
+  };
+
   return (
     <div className="flex items-center gap-2 px-3 py-2 text-sm">
       <span className="w-14 shrink-0 truncate font-mono text-xs text-muted-foreground">
@@ -61,6 +77,7 @@ export function MilestoneTaskRow({
       >
         {task.title}
       </button>
+      <EstimateChip task={task} />
       <span className="shrink-0 text-xs text-muted-foreground">
         {getStatusLabel(task.status)}
       </span>
@@ -91,6 +108,16 @@ export function MilestoneTaskRow({
                     label: t("tasks:milestones.removeFromMilestone"),
                     icon: XIcon,
                     onSelect: () => void removeFromMilestone(),
+                  },
+                ]
+              : []),
+            ...(hasCycle
+              ? [
+                  {
+                    id: "remove-from-cycle",
+                    label: t("tasks:cycles.removeFromCycle"),
+                    icon: XIcon,
+                    onSelect: () => void removeFromCycle(),
                   },
                 ]
               : []),

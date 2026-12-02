@@ -2976,6 +2976,44 @@
 			"secretHint": "Leave the secret blank to keep the current secret. Use the same secret in Tangled.",
 			"webhookUrl": "Webhook URL",
 			"repositoryDidHint": "Disconnect and reconnect Tangled to change the repository DID."
+		},
+		"cycles": {
+			"title": "Ciclos",
+			"subtitle": "Configure ciclos recorrentes e a passagem automática de tarefas neste projeto.",
+			"configurationTitle": "Calendário",
+			"enableLabel": "Ativar ciclos",
+			"enableDescription": "Cria o ciclo atual e mantém os próximos ciclos prontos na fila para planejamento.",
+			"cadenceLabel": "Duração",
+			"cadenceDescription": "Quanto tempo cada ciclo dura antes de encerrar.",
+			"cadenceOptions": {
+				"week": "1 semana",
+				"twoWeeks": "2 semanas (15 dias)",
+				"month": "1 mês"
+			},
+			"startWeekdayLabel": "Dia de início",
+			"startWeekdayDescription": "Dia da semana em que ciclos semanais e quinzenais começam.",
+			"weekdays": {
+				"0": "Domingo",
+				"1": "Segunda-feira",
+				"2": "Terça-feira",
+				"3": "Quarta-feira",
+				"4": "Quinta-feira",
+				"5": "Sexta-feira",
+				"6": "Sábado"
+			},
+			"upcomingCountLabel": "Ciclos seguintes na fila",
+			"upcomingCountDescription": "Quantos ciclos futuros ficam criados antecipadamente para planejar.",
+			"upcomingCountValue_one": "{{count}} ciclo",
+			"upcomingCountValue_many": "{{count}} ciclos",
+			"upcomingCountValue_other": "{{count}} ciclos",
+			"timeZoneLabel": "Fuso horário",
+			"timeZoneDescription": "Usado para definir a virada do dia de início e encerramento dos ciclos.",
+			"carryOverNotice": "Ao final de cada ciclo, tarefas abertas não canceladas passam sozinhas para o próximo ciclo, e o relatório registra os pontos que ficaram para trás.",
+			"previewTitle": "Próximas datas",
+			"previewDescription": "Calculadas a partir da duração e do fuso horário escolhidos.",
+			"previewCurrent": "Ciclo atual",
+			"previewUpcoming": "Próximo +{{index}}",
+			"saveError": "Não foi possível salvar as configurações de ciclos"
 		}
 	},
 	"navigation": {
@@ -3011,7 +3049,8 @@
 			"inbox": "Caixa de entrada",
 			"invitePeople": "Convidar pessoas",
 			"myTasks": "Minhas Tarefas",
-			"roadmap": "Roadmap"
+			"roadmap": "Roadmap",
+			"insights": "Relatórios"
 		},
 		"projectList": {
 			"viewProject": "Ver projeto",
@@ -3171,7 +3210,10 @@
 				"editorNumberedList": "Lista numerada",
 				"editorCodeBlock": "Bloco de código",
 				"editorUndo": "Desfazer",
-				"editorRedo": "Refazer"
+				"editorRedo": "Refazer",
+				"goToCycles": "Ir para ciclos",
+				"setCycle": "Definir ciclo",
+				"setEstimate": "Definir estimativa"
 			},
 			"title": "Atalhos de teclado",
 			"searchPlaceholder": "Buscar por ação ou tecla",
@@ -3419,7 +3461,8 @@
 			"backlog": "Backlog",
 			"gantt": "Gantt",
 			"heading": "Visualização",
-			"milestones": "Milestones"
+			"milestones": "Milestones",
+			"cycles": "Ciclos"
 		},
 		"common": {
 			"selectTask": "Selecionar tarefa",
@@ -4149,6 +4192,95 @@
 				"tasks": "Tarefas",
 				"completed": "Concluída"
 			}
+		},
+		"cycles": {
+			"pageTitle": "Ciclos",
+			"label": "Ciclo",
+			"filter": "Ciclo",
+			"listLabel": "Ciclos",
+			"numberedTitle": "Ciclo {{number}}",
+			"current": "Atual",
+			"next": "Próximo",
+			"noCycle": "Sem ciclo",
+			"groupCurrent": "Atual",
+			"groupUpcoming": "Próximos",
+			"groupPrevious": "Anteriores",
+			"searchPlaceholder": "Buscar ciclos…",
+			"searchBacklogPlaceholder": "Buscar tarefas para adicionar…",
+			"addTasks": "Adicionar tarefas",
+			"taskAdded": "Tarefa adicionada ao ciclo",
+			"removeFromCycle": "Remover do ciclo",
+			"bulkSet": "Definir ciclo",
+			"bulkSetSuccess_one": "Ciclo atualizado em {{count}} tarefa",
+			"bulkSetSuccess_many": "Ciclo atualizado em {{count}} tarefas",
+			"bulkSetSuccess_other": "Ciclo atualizado em {{count}} tarefas",
+			"taskUpdateError": "Não foi possível atualizar o ciclo da tarefa",
+			"updateError": "Não foi possível atualizar o ciclo",
+			"loadError": "Não foi possível carregar os ciclos",
+			"noTasks": "Nenhuma tarefa neste ciclo",
+			"nameLabel": "Nome do ciclo",
+			"descriptionPlaceholder": "Objetivo ou resumo do ciclo…",
+			"addDescription": "Adicionar descrição…",
+			"daysRemaining_one": "falta {{count}} dia",
+			"daysRemaining_many": "faltam {{count}} dias",
+			"daysRemaining_other": "faltam {{count}} dias",
+			"startsInDays_one": "começa em {{count}} dia",
+			"startsInDays_many": "começa em {{count}} dias",
+			"startsInDays_other": "começa em {{count}} dias",
+			"closedOn": "encerrado em {{date}}",
+			"disabledTitle": "Trabalhe em ciclos curtos",
+			"disabledDescription": "Agrupe entregas em ciclos recorrentes de 1 semana, 2 semanas ou 1 mês. Tarefas abertas passam automaticamente para o próximo ciclo.",
+			"openSettings": "Configurar ciclos",
+			"pausedHistoryBanner": "Os ciclos automáticos estão pausados neste projeto. O histórico permanece disponível abaixo.",
+			"stats": {
+				"scope": "Escopo",
+				"started": "Em andamento",
+				"completed": "Concluído",
+				"carriedOver": "Ficou para trás",
+				"unestimatedCount_one": "{{count}} tarefa sem estimativa",
+				"unestimatedCount_many": "{{count}} tarefas sem estimativa",
+				"unestimatedCount_other": "{{count}} tarefas sem estimativa"
+			},
+			"chart": {
+				"title": "Evolução",
+				"ideal": "Ritmo ideal",
+				"today": "Hoje"
+			},
+			"breakdown": {
+				"title": "Distribuição",
+				"assignees": "Pessoas",
+				"priorities": "Prioridade",
+				"milestones": "Milestones",
+				"labels": "Etiquetas",
+				"unlabeled": "Sem etiqueta"
+			},
+			"outcomeGroups": {
+				"carriedOver": "Passaram para o próximo ciclo",
+				"completed": "Concluídas",
+				"canceled": "Canceladas"
+			}
+		},
+		"estimate": {
+			"label": "Estimativa",
+			"filter": "Estimativa",
+			"noEstimate": "Sem estimativa",
+			"unestimated": "Sem estimativa",
+			"estimated": "Com estimativa",
+			"customPlaceholder": "0–100 pontos…",
+			"applyPoints_one": "Definir {{count}} pt",
+			"applyPoints_many": "Definir {{count}} pts",
+			"applyPoints_other": "Definir {{count}} pts",
+			"pointsCount_one": "{{count}} ponto",
+			"pointsCount_many": "{{count}} pontos",
+			"pointsCount_other": "{{count}} pontos",
+			"pointsShort_one": "{{count}} pt",
+			"pointsShort_many": "{{count}} pts",
+			"pointsShort_other": "{{count}} pts",
+			"bulkSet": "Definir estimativa",
+			"bulkSetSuccess_one": "Estimativa atualizada em {{count}} tarefa",
+			"bulkSetSuccess_many": "Estimativa atualizada em {{count}} tarefas",
+			"bulkSetSuccess_other": "Estimativa atualizada em {{count}} tarefas",
+			"updateError": "Não foi possível atualizar a estimativa da tarefa"
 		}
 	},
 	"invitations": {
@@ -4332,6 +4464,45 @@
 				"project": "Projeto",
 				"openProject": "Abrir projeto",
 				"milestones": "Milestones"
+			}
+		},
+		"insights": {
+			"pageTitle": "Relatórios",
+			"loadError": "Não foi possível carregar os relatórios do workspace",
+			"emptyTitle": "Nenhum ciclo encerrado neste período",
+			"emptyDescription": "Assim que ciclos forem encerrados, a velocidade de entrega, o percentual que ficou para trás e o resumo por projeto e pessoa aparecem aqui.",
+			"allProjects": "Todos os projetos",
+			"selectedProjects_one": "{{count}} projeto",
+			"selectedProjects_many": "{{count}} projetos",
+			"selectedProjects_other": "{{count}} projetos",
+			"period": {
+				"label": "Período",
+				"last3": "Últimos 3 meses",
+				"last6": "Últimos 6 meses",
+				"last12": "Últimos 12 meses",
+				"custom": "Personalizado",
+				"from": "Data inicial",
+				"to": "Data final"
+			},
+			"velocity": {
+				"title": "Velocidade por ciclo",
+				"committed": "Escopo",
+				"completed": "Entregue",
+				"movingAverage": "Média móvel (3)"
+			},
+			"byProject": {
+				"title": "Por projeto",
+				"project": "Projeto",
+				"averageVelocity": "Velocidade média",
+				"completionRate": "% concluído",
+				"carryOverRate": "% ficou para trás",
+				"scopeChange": "Variação de escopo"
+			},
+			"byPerson": {
+				"title": "Por pessoa",
+				"person": "Pessoa",
+				"completedPoints": "Pontos entregues",
+				"completedTasks": "Tarefas concluídas"
 			}
 		}
 	},

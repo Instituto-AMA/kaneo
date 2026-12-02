@@ -6,7 +6,9 @@ export type BulkPicker =
   | "assignee"
   | "labels"
   | "dueDate"
-  | "milestone";
+  | "milestone"
+  | "cycle"
+  | "estimate";
 export type BulkRequest = BulkPicker | "delete";
 
 type BulkRequestStore = {

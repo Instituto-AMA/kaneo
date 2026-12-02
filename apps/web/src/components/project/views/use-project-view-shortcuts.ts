@@ -14,4 +14,5 @@ export function useProjectViewShortcuts(
   );
   useShortcut("goToTasks", () => goToView(tasksView), { enabled });
   useShortcut("goToBacklog", () => goToView("backlog"), { enabled });
+  useShortcut("goToCycles", () => goToView("cycles"), { enabled });
 }

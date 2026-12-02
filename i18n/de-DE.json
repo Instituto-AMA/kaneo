@@ -2927,6 +2927,43 @@
 			"secretHint": "Leave the secret blank to keep the current secret. Use the same secret in Tangled.",
 			"webhookUrl": "Webhook URL",
 			"repositoryDidHint": "Disconnect and reconnect Tangled to change the repository DID."
+		},
+		"cycles": {
+			"cadenceDescription": "How long each cycle runs before closing.",
+			"cadenceLabel": "Duration",
+			"cadenceOptions": {
+				"month": "1 month",
+				"twoWeeks": "2 weeks",
+				"week": "1 week"
+			},
+			"carryOverNotice": "When a cycle ends, open non-canceled tasks move automatically to the next cycle, and the cycle report records carried-over scope.",
+			"configurationTitle": "Schedule",
+			"enableDescription": "Create a current cycle and keep upcoming cycles ready for planning.",
+			"enableLabel": "Enable cycles",
+			"previewCurrent": "Current cycle",
+			"previewDescription": "Dates follow the selected duration and time zone.",
+			"previewTitle": "Upcoming schedule",
+			"previewUpcoming": "Upcoming +{{index}}",
+			"saveError": "Couldn't save cycle settings",
+			"startWeekdayDescription": "Day of the week when weekly and 2-week cycles start.",
+			"startWeekdayLabel": "Start day",
+			"subtitle": "Schedule recurring cycles and automatic rollover for this project.",
+			"timeZoneDescription": "Used to determine when each cycle starts and closes.",
+			"timeZoneLabel": "Time zone",
+			"title": "Cycles",
+			"upcomingCountDescription": "Number of future cycles kept ready in the queue.",
+			"upcomingCountLabel": "Upcoming cycles",
+			"upcomingCountValue_one": "{{count}} cycle",
+			"upcomingCountValue_other": "{{count}} cycles",
+			"weekdays": {
+				"0": "Sunday",
+				"1": "Monday",
+				"2": "Tuesday",
+				"3": "Wednesday",
+				"4": "Thursday",
+				"5": "Friday",
+				"6": "Saturday"
+			}
 		}
 	},
 	"navigation": {
@@ -2962,7 +2999,8 @@
 			"inbox": "Posteingang",
 			"invitePeople": "Personen einladen",
 			"myTasks": "Meine Aufgaben",
-			"roadmap": "Roadmap"
+			"roadmap": "Roadmap",
+			"insights": "Insights"
 		},
 		"projectList": {
 			"viewProject": "Projekt ansehen",
@@ -3122,7 +3160,10 @@
 				"editorUndo": "Rückgängig",
 				"editorRedo": "Wiederholen",
 				"redoTimelineChange": "Redo the last undone timeline change",
-				"undoTimelineChange": "Undo the last timeline change"
+				"undoTimelineChange": "Undo the last timeline change",
+				"goToCycles": "Go to cycles",
+				"setCycle": "Set cycle",
+				"setEstimate": "Set estimate"
 			},
 			"title": "Tastenkürzel",
 			"searchPlaceholder": "Nach Aktion oder Taste suchen",
@@ -3365,7 +3406,8 @@
 			"backlog": "Backlog",
 			"gantt": "Gantt",
 			"heading": "Ansicht",
-			"milestones": "Milestones"
+			"milestones": "Milestones",
+			"cycles": "Cycles"
 		},
 		"common": {
 			"selectTask": "Aufgabe auswählen",
@@ -4071,6 +4113,87 @@
 				"progress": "Progress",
 				"tasks": "Tasks"
 			}
+		},
+		"cycles": {
+			"addDescription": "Add description…",
+			"addTasks": "Add tasks",
+			"breakdown": {
+				"assignees": "Assignees",
+				"labels": "Labels",
+				"milestones": "Milestones",
+				"priorities": "Priority",
+				"title": "Breakdown",
+				"unlabeled": "Unlabeled"
+			},
+			"bulkSet": "Set cycle",
+			"bulkSetSuccess_one": "Updated cycle for {{count}} task",
+			"bulkSetSuccess_other": "Updated cycle for {{count}} tasks",
+			"chart": {
+				"ideal": "Ideal pace",
+				"title": "Progress",
+				"today": "Today"
+			},
+			"closedOn": "closed {{date}}",
+			"current": "Current",
+			"daysRemaining_one": "{{count}} day left",
+			"daysRemaining_other": "{{count}} days left",
+			"descriptionPlaceholder": "Cycle goal or summary…",
+			"disabledDescription": "Group work into recurring 1-week, 2-week, or monthly cycles. Open tasks roll into the next cycle automatically.",
+			"disabledTitle": "Work in focused cycles",
+			"filter": "Cycle",
+			"groupCurrent": "Current",
+			"groupPrevious": "Previous",
+			"groupUpcoming": "Upcoming",
+			"label": "Cycle",
+			"listLabel": "Cycles",
+			"loadError": "Couldn't load cycles",
+			"nameLabel": "Cycle name",
+			"next": "Next",
+			"noCycle": "No cycle",
+			"noTasks": "No tasks in this cycle",
+			"numberedTitle": "Cycle {{number}}",
+			"openSettings": "Configure cycles",
+			"outcomeGroups": {
+				"canceled": "Canceled",
+				"carriedOver": "Carried over",
+				"completed": "Completed"
+			},
+			"pageTitle": "Cycles",
+			"pausedHistoryBanner": "Automatic cycles are paused for this project. Past cycles remain available below.",
+			"removeFromCycle": "Remove from cycle",
+			"searchBacklogPlaceholder": "Search tasks to add…",
+			"searchPlaceholder": "Search cycles…",
+			"startsInDays_one": "starts in {{count}} day",
+			"startsInDays_other": "starts in {{count}} days",
+			"stats": {
+				"carriedOver": "Carried over",
+				"completed": "Completed",
+				"scope": "Scope",
+				"started": "Started",
+				"unestimatedCount_one": "{{count}} task without estimate",
+				"unestimatedCount_other": "{{count}} tasks without estimate"
+			},
+			"taskAdded": "Task added to cycle",
+			"taskUpdateError": "Couldn't update the task's cycle",
+			"updateError": "Couldn't update the cycle"
+		},
+		"estimate": {
+			"applyPoints_one": "Set {{count}} pt",
+			"applyPoints_other": "Set {{count}} pts",
+			"bulkSet": "Set estimate",
+			"bulkSetSuccess_one": "Updated estimate for {{count}} task",
+			"bulkSetSuccess_other": "Updated estimate for {{count}} tasks",
+			"customPlaceholder": "0–100 points…",
+			"estimated": "Estimated",
+			"filter": "Estimate",
+			"label": "Estimate",
+			"noEstimate": "No estimate",
+			"pointsCount_one": "{{count}} point",
+			"pointsCount_other": "{{count}} points",
+			"pointsShort_one": "{{count}} pt",
+			"pointsShort_other": "{{count}} pts",
+			"unestimated": "Unestimated",
+			"updateError": "Couldn't update the task's estimate"
 		}
 	},
 	"invitations": {
@@ -4250,6 +4373,44 @@
 				"milestones": "Milestones",
 				"openProject": "Open project",
 				"project": "Project"
+			}
+		},
+		"insights": {
+			"allProjects": "All projects",
+			"byPerson": {
+				"completedPoints": "Points completed",
+				"completedTasks": "Tasks completed",
+				"person": "Person",
+				"title": "By person"
+			},
+			"byProject": {
+				"averageVelocity": "Avg velocity",
+				"carryOverRate": "% carried over",
+				"completionRate": "% completed",
+				"project": "Project",
+				"scopeChange": "Scope change",
+				"title": "By project"
+			},
+			"emptyDescription": "Closed cycles appear here with delivery velocity, carry-over rates, and team breakdowns.",
+			"emptyTitle": "No closed cycles in this period",
+			"loadError": "Couldn't load workspace insights",
+			"pageTitle": "Insights",
+			"period": {
+				"custom": "Custom range",
+				"from": "From date",
+				"label": "Period",
+				"last12": "Last 12 months",
+				"last3": "Last 3 months",
+				"last6": "Last 6 months",
+				"to": "To date"
+			},
+			"selectedProjects_one": "{{count}} project",
+			"selectedProjects_other": "{{count}} projects",
+			"velocity": {
+				"committed": "Scope",
+				"completed": "Completed",
+				"movingAverage": "3-cycle avg",
+				"title": "Velocity by cycle"
 			}
 		}
 	},

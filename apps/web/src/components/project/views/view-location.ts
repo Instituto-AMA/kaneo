@@ -32,7 +32,7 @@ export function viewLocation(
       },
     };
   }
-  if (route === "backlog" || route === "milestones") {
+  if (route === "backlog" || route === "cycles" || route === "milestones") {
     return {
       to: PROJECT_ROUTE_PATHS[route],
       params: { workspaceId, projectId },

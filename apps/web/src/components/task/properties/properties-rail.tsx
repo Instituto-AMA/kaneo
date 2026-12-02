@@ -1,6 +1,14 @@
-import { Calendar, CalendarDays, Milestone } from "lucide-react";
+import {
+  Calendar,
+  CalendarDays,
+  IterationCw,
+  Milestone,
+  Triangle,
+} from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { formatCycleTitle } from "@/components/cycles/cycle-format";
 import icons from "@/constants/project-icons";
+import useGetProjectCycles from "@/hooks/queries/cycle/use-get-project-cycles";
 import useGetMilestones from "@/hooks/queries/milestone/use-get-milestones";
 import { getColumnIcon } from "@/lib/column";
 import { cn } from "@/lib/cn";
@@ -9,7 +17,9 @@ import { getPriorityLabel } from "@/lib/i18n/domain";
 import { getPriorityIcon } from "@/lib/priority";
 import { TaskCustomFieldRows } from "../custom-fields/task-custom-field-rows";
 import TaskAssigneePopover from "../task-assignee-popover";
+import TaskCyclePopover from "../task-cycle-popover";
 import TaskDueDatePopover from "../task-due-date-popover";
+import TaskEstimatePopover from "../task-estimate-popover";
 import TaskLabelsPopover from "../task-labels-popover";
 import TaskMilestonePopover from "../task-milestone-popover";
 import TaskMovePopover from "../task-move-popover";
@@ -41,12 +51,23 @@ export function PropertiesRail({
   const { task, project, labels, status, assignee, dueStatus, canMoveTask } =
     useTaskProperties(taskId, projectId, workspaceId);
   const { data: milestones = [] } = useGetMilestones(projectId);
+  const { data: cycleData } = useGetProjectCycles(projectId);
 
   if (!task) return null;
 
   const milestoneName = task.milestoneId
     ? milestones.find((m) => m.id === task.milestoneId)?.name
     : undefined;
+
+  const assignedCycle = task.cycleId
+    ? cycleData?.cycles.find((c) => c.id === task.cycleId)
+    : undefined;
+  const cycleName = assignedCycle
+    ? formatCycleTitle(assignedCycle, (num) =>
+        t("tasks:cycles.numberedTitle", { number: num }),
+      )
+    : undefined;
+  const hasEstimate = task.estimate !== null && task.estimate !== undefined;
 
   const ProjectIcon =
     icons[project?.icon as keyof typeof icons] || icons.Layout;
@@ -100,6 +121,42 @@ export function PropertiesRail({
               </span>
             </PropertyValue>
           </TaskMilestonePopover>
+        </PropertyRow>
+
+        {(cycleData?.settings.enabled || Boolean(task.cycleId)) && (
+          <PropertyRow label={t("tasks:cycles.label")}>
+            <TaskCyclePopover task={task}>
+              <PropertyValue data-task-action="cycle" shortcutId="setCycle">
+                <IterationCw className="size-4 text-muted-foreground" />
+                <span
+                  className={cn(
+                    "truncate",
+                    !cycleName && "text-muted-foreground",
+                  )}
+                >
+                  {cycleName ?? t("tasks:cycles.noCycle")}
+                </span>
+              </PropertyValue>
+            </TaskCyclePopover>
+          </PropertyRow>
+        )}
+
+        <PropertyRow label={t("tasks:estimate.label")}>
+          <TaskEstimatePopover task={task}>
+            <PropertyValue data-task-action="estimate" shortcutId="setEstimate">
+              <Triangle className="size-4 text-muted-foreground" />
+              <span
+                className={cn(
+                  "truncate tabular-nums",
+                  !hasEstimate && "text-muted-foreground",
+                )}
+              >
+                {hasEstimate
+                  ? t("tasks:estimate.pointsCount", { count: task.estimate })
+                  : t("tasks:estimate.noEstimate")}
+              </span>
+            </PropertyValue>
+          </TaskEstimatePopover>
         </PropertyRow>
 
         <PropertyRow label={t("tasks:assignee.label")}>

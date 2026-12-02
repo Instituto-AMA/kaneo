@@ -85,11 +85,13 @@ export default function ProjectLayout({
     activeView ??
     (location.pathname.includes("/backlog")
       ? "backlog"
-      : location.pathname.includes("/milestones")
-        ? "milestones"
-        : location.pathname.includes("/calendar")
-          ? "calendar"
-          : "board");
+      : location.pathname.includes("/cycles")
+        ? "cycles"
+        : location.pathname.includes("/milestones")
+          ? "milestones"
+          : location.pathname.includes("/calendar")
+            ? "calendar"
+            : "board");
   const currentView = resolveProjectView(
     resolvedRoute,
     boardLayout ?? viewMode,
