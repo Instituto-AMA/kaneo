@@ -3,8 +3,11 @@ import type { CycleProgress, CycleWithProgress } from "@/types/cycle";
 import {
   addIsoDays,
   diffIsoDays,
+  exclusiveEndsOnToInclusive,
   formatCycleDateRange,
   formatCycleTitle,
+  inclusiveEndToExclusiveEndsOn,
+  partitionAssignableCycles,
   partitionProjectCycles,
   previewCycleRanges,
 } from "./cycle-format";
@@ -27,6 +30,7 @@ function makeCycle(
   number: number,
   status: "current" | "upcoming" | "closed",
   name: string | null = null,
+  isOff = false,
 ): CycleWithProgress {
   return {
     id: `c-${number}`,
@@ -36,6 +40,8 @@ function makeCycle(
     description: null,
     startsOn: "2026-12-01",
     endsOn: "2026-12-15",
+    isManual: false,
+    isOff,
     closedAt: status === "closed" ? "2026-12-15T00:00:00.000Z" : null,
     createdAt: "2026-12-01T00:00:00.000Z",
     status,
@@ -46,10 +52,22 @@ function makeCycle(
 describe("cycle-format", () => {
   it("converts exclusive end dates to inclusive labels without timezone drift", () => {
     expect(addIsoDays("2026-12-15", -1)).toBe("2026-12-14");
+    expect(exclusiveEndsOnToInclusive("2026-12-15")).toBe("2026-12-14");
+    expect(inclusiveEndToExclusiveEndsOn("2026-12-14")).toBe("2026-12-15");
     expect(diffIsoDays("2026-12-01", "2026-12-15")).toBe(14);
     expect(formatCycleDateRange("2026-12-01", "2026-12-15", "en-US")).toBe(
       "Dec 1 – Dec 14",
     );
+  });
+
+  it("skips off cycles when partitioning assignable cycles", () => {
+    const assignable = partitionAssignableCycles([
+      makeCycle(1, "current", "Recess", true),
+      makeCycle(2, "upcoming", "Holiday", true),
+      makeCycle(3, "upcoming", "Sprint 3", false),
+    ]);
+    expect(assignable.current).toBeNull();
+    expect(assignable.upcoming.map((c) => c.number)).toEqual([3]);
   });
 
   it("partitions current, upcoming (asc), and closed (desc) cycles", () => {

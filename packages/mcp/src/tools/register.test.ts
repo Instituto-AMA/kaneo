@@ -652,6 +652,23 @@ describe("registerTools", () => {
       },
     );
 
+    await tools.get("update_cycle")?.handler({
+      cycleId: "cycle-2",
+      name: "Team Recess",
+      startsOn: "2026-12-21",
+      endsOn: "2027-01-04",
+      isOff: true,
+    });
+    expect(client.json).toHaveBeenCalledWith("/api/cycle/cycle-2", {
+      method: "PUT",
+      body: JSON.stringify({
+        name: "Team Recess",
+        startsOn: "2026-12-21",
+        endsOn: "2027-01-04",
+        isOff: true,
+      }),
+    });
+
     await tools
       .get("set_task_cycle")
       ?.handler({ taskId: "task-1", cycleId: "cycle-2" });

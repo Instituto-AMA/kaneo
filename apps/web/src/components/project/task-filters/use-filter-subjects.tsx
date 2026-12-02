@@ -12,6 +12,7 @@ import {
 import { useTranslation } from "react-i18next";
 import {
   formatCycleTitle,
+  partitionAssignableCycles,
   partitionProjectCycles,
 } from "@/components/cycles/cycle-format";
 import { getColumnIcon } from "@/lib/column";
@@ -64,11 +65,11 @@ export function useFilterSubjects({
   const negated = new Set(filters.negated ?? []);
   const { data: milestones = [] } = useGetMilestones(projectId ?? "");
   const { data: cycleData } = useGetProjectCycles(projectId ?? "");
-  const {
-    current: currentCycle,
-    upcoming: upcomingCycles,
-    closed: closedCycles,
-  } = partitionProjectCycles(cycleData?.cycles ?? []);
+  const { closed: closedCycles } = partitionProjectCycles(
+    cycleData?.cycles ?? [],
+  );
+  const { current: currentCycle, upcoming: upcomingCycles } =
+    partitionAssignableCycles(cycleData?.cycles ?? []);
 
   const subject = (
     id: string,

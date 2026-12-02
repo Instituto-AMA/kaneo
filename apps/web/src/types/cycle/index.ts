@@ -35,6 +35,8 @@ export type Cycle = {
   description: string | null;
   startsOn: string;
   endsOn: string;
+  isManual: boolean;
+  isOff: boolean;
   closedAt: string | null;
   createdAt: string;
 };

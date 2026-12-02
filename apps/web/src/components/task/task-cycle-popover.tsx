@@ -6,7 +6,7 @@ import type { OptionMenuItem } from "@/components/common/option-menu/option-menu
 import {
   formatCycleDateRange,
   formatCycleTitle,
-  partitionProjectCycles,
+  partitionAssignableCycles,
 } from "@/components/cycles/cycle-format";
 import { errorMessage } from "@/components/project/error-message";
 import {
@@ -38,7 +38,7 @@ export default function TaskCyclePopover({
   if (!canUpdateTasks()) return <>{children}</>;
 
   const cycles = data?.cycles ?? [];
-  const { current, upcoming } = partitionProjectCycles(cycles);
+  const { current, upcoming } = partitionAssignableCycles(cycles);
   const cycleFallback = (num: number) =>
     t("tasks:cycles.numberedTitle", { number: num });
 

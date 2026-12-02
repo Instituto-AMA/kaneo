@@ -4,7 +4,7 @@ import { IterationCw, Milestone, Triangle } from "lucide-react";
 import {
   formatCycleDateRange,
   formatCycleTitle,
-  partitionProjectCycles,
+  partitionAssignableCycles,
 } from "@/components/cycles/cycle-format";
 import { ESTIMATE_SHORTCUT_POINTS } from "@/components/task/task-estimate-popover";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -68,7 +68,7 @@ export function useBulkOptions(actions: BulkActions) {
       })),
     ];
     const { current: currentCycle, upcoming: upcomingCycles } =
-      partitionProjectCycles(cycleData?.cycles ?? []);
+      partitionAssignableCycles(cycleData?.cycles ?? []);
     const cycleFallback = (num: number) =>
       t("tasks:cycles.numberedTitle", { number: num });
     const cycleOptions: OptionMenuItem[] = [

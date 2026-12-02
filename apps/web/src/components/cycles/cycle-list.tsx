@@ -1,3 +1,4 @@
+import { CalendarOff } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/cn";
 import type { CycleWithProgress } from "@/types/cycle";
@@ -50,13 +51,28 @@ export function CycleList({
                 )}
               >
                 <div className="flex items-center gap-2">
-                  <CycleProgressRing percent={pct} />
-                  <span className="min-w-0 flex-1 truncate font-medium text-[13px]">
+                  {cycle.isOff ? (
+                    <CalendarOff className="size-3.5 shrink-0 text-muted-foreground" />
+                  ) : (
+                    <CycleProgressRing percent={pct} />
+                  )}
+                  <span
+                    className={cn(
+                      "min-w-0 flex-1 truncate font-medium text-[13px]",
+                      cycle.isOff && "text-muted-foreground",
+                    )}
+                  >
                     {formatCycleTitle(cycle, fallback)}
                   </span>
-                  <span className="shrink-0 text-muted-foreground text-xs tabular-nums">
-                    {pct}%
-                  </span>
+                  {cycle.isOff ? (
+                    <span className="shrink-0 rounded bg-muted px-1.5 py-0.5 font-medium text-[10px] text-muted-foreground">
+                      {t("tasks:cycles.offBadge")}
+                    </span>
+                  ) : (
+                    <span className="shrink-0 text-muted-foreground text-xs tabular-nums">
+                      {pct}%
+                    </span>
+                  )}
                 </div>
                 <span className="ps-5.5 text-[11px] text-muted-foreground">
                   {formatCycleDateRange(cycle.startsOn, cycle.endsOn)}

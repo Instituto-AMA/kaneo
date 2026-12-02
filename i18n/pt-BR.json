@@ -4258,6 +4258,34 @@
 				"carriedOver": "Passaram para o próximo ciclo",
 				"completed": "Concluídas",
 				"canceled": "Canceladas"
+			},
+			"editAction": "Editar ciclo",
+			"offBadge": "Off",
+			"manualBadge": "Datas manuais",
+			"editSaved": "Ciclo atualizado",
+			"datesReset": "Datas automáticas restauradas",
+			"offResumed": "Ciclo reativado",
+			"editDialog": {
+				"title": "Editar ciclo",
+				"subtitle": "Ajuste as datas manualmente ou mantenha o período como recesso da equipe.",
+				"offNamePlaceholder": "Ex.: Recesso de fim de ano",
+				"descriptionLabel": "Descrição",
+				"datesHeading": "Período",
+				"durationDays_one": "{{count}} dia",
+				"durationDays_many": "{{count}} dias",
+				"durationDays_other": "{{count}} dias",
+				"startDate": "Início",
+				"endDate": "Término",
+				"cascadeHint": "Os próximos ciclos abertos se reajustam automaticamente após esta data.",
+				"resetDates": "Restaurar datas automáticas",
+				"offLabel": "Manter ciclo como off (recesso)",
+				"offDescription": "Tarefas abertas pulam automaticamente para o próximo ciclo ativo, e o período fica fora da média de velocidade."
+			},
+			"offBanner": {
+				"title": "Ciclo mantido como off (recesso)",
+				"descriptionWithNext": "As tarefas abertas pulam automaticamente para {{nextTitle}} ({{nextDates}}). Este período não entra na média de velocidade do workspace.",
+				"description": "As tarefas abertas pulam este período automaticamente para o próximo ciclo ativo, e ele não entra na média de velocidade do workspace.",
+				"resume": "Reativar ciclo"
 			}
 		},
 		"estimate": {

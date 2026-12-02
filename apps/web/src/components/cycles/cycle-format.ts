@@ -57,6 +57,14 @@ export function formatCycleDateRange(
   return `${formatIsoDateShort(startsOn, locale)} – ${formatIsoDateShort(inclusiveEnd, locale)}`;
 }
 
+export function exclusiveEndsOnToInclusive(endsOn: string): string {
+  return addIsoDays(endsOn, -1);
+}
+
+export function inclusiveEndToExclusiveEndsOn(inclusiveEnd: string): string {
+  return addIsoDays(inclusiveEnd, 1);
+}
+
 export function formatCycleTitle(
   cycle: { number: number; name: string | null },
   fallbackLabel: (num: number) => string,
@@ -79,6 +87,17 @@ export function partitionProjectCycles(cycles: CycleWithProgress[]): {
     .sort((a, b) => b.number - a.number);
 
   return { current, upcoming, closed };
+}
+
+export function partitionAssignableCycles(cycles: CycleWithProgress[]): {
+  current: CycleWithProgress | null;
+  upcoming: CycleWithProgress[];
+} {
+  const { current, upcoming } = partitionProjectCycles(cycles);
+  return {
+    current: current && !current.isOff ? current : null,
+    upcoming: upcoming.filter((cycle) => !cycle.isOff),
+  };
 }
 
 function daysInCalendarMonth(year: number, month: number): number {

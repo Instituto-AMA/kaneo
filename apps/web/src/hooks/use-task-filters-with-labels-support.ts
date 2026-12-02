@@ -13,7 +13,7 @@ import { toggleFilterValue } from "@/lib/task-filters/toggle-filter-value";
 import { useUserPreferencesStore } from "@/store/user-preferences";
 import type { ProjectWithTasks } from "@/types/project";
 import type Task from "@/types/task";
-import { partitionProjectCycles } from "@/components/cycles/cycle-format";
+import { partitionAssignableCycles } from "@/components/cycles/cycle-format";
 import useGetCachedCustomFieldValues from "./queries/custom-field/use-get-all-custom-field-values-by-project";
 import useGetProjectCycles from "./queries/cycle/use-get-project-cycles";
 import useGetLabelsByWorkspace from "./queries/label/use-get-labels-by-workspace";
@@ -152,7 +152,7 @@ export function useTaskFiltersWithLabelsSupport(
     Boolean(projectId && effectiveFilters.cycle?.length),
   );
   const { currentCycleId, nextCycleId } = useMemo(() => {
-    const partitioned = partitionProjectCycles(cycleData?.cycles ?? []);
+    const partitioned = partitionAssignableCycles(cycleData?.cycles ?? []);
     return {
       currentCycleId: partitioned.current?.id ?? null,
       nextCycleId: partitioned.upcoming[0]?.id ?? null,

@@ -1,6 +1,8 @@
+import { CalendarOff, SlidersHorizontal } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { errorMessage } from "@/components/project/error-message";
+import { Button } from "@/components/ui/button";
 import useUpdateCycle from "@/hooks/mutations/cycle/use-update-cycle";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { formatDateMedium } from "@/lib/format";
@@ -8,6 +10,7 @@ import { toast } from "@/lib/toast";
 import type { CycleWithProgress } from "@/types/cycle";
 import type Task from "@/types/task";
 import { CycleBacklogPicker } from "./cycle-backlog-picker";
+import { CycleEditDialog } from "./cycle-edit-dialog";
 import {
   diffIsoDays,
   formatCycleDateRange,
@@ -41,6 +44,7 @@ export function CycleHeader({
   const [titleDraft, setTitleDraft] = useState(cycle.name ?? "");
   const [editingDesc, setEditingDesc] = useState(false);
   const [descDraft, setDescDraft] = useState(cycle.description ?? "");
+  const [editDialogOpen, setEditDialogOpen] = useState(false);
 
   useEffect(() => {
     setEditingTitle(false);
@@ -125,17 +129,52 @@ export function CycleHeader({
           <span className="shrink-0 text-muted-foreground text-xs">
             {formatCycleDateRange(cycle.startsOn, cycle.endsOn)} · {timingLabel}
           </span>
+
+          {cycle.isOff && (
+            <span className="inline-flex shrink-0 items-center gap-1 rounded bg-muted px-1.5 py-0.5 font-medium text-[11px] text-muted-foreground">
+              <CalendarOff className="size-3" />
+              {t("tasks:cycles.offBadge")}
+            </span>
+          )}
+
+          {cycle.isManual && !cycle.isOff && (
+            <span className="shrink-0 rounded bg-muted/70 px-1.5 py-0.5 font-medium text-[11px] text-muted-foreground">
+              {t("tasks:cycles.manualBadge")}
+            </span>
+          )}
         </div>
 
-        {cycle.status !== "closed" && canUpdateTasks() && (
-          <CycleBacklogPicker
-            cycleId={cycle.id}
-            projectId={cycle.projectId}
-            projectSlug={projectSlug}
-            candidateTasks={candidateTasks}
-          />
-        )}
+        <div className="flex shrink-0 items-center gap-1.5">
+          {cycle.status !== "closed" && canEditCycle && (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setEditDialogOpen(true)}
+            >
+              <SlidersHorizontal />
+              {t("tasks:cycles.editAction")}
+            </Button>
+          )}
+
+          {cycle.status !== "closed" && !cycle.isOff && canUpdateTasks() && (
+            <CycleBacklogPicker
+              cycleId={cycle.id}
+              projectId={cycle.projectId}
+              projectSlug={projectSlug}
+              candidateTasks={candidateTasks}
+            />
+          )}
+        </div>
       </div>
+
+      {canEditCycle && cycle.status !== "closed" && (
+        <CycleEditDialog
+          cycle={cycle}
+          open={editDialogOpen}
+          onOpenChange={setEditDialogOpen}
+        />
+      )}
 
       {editingDesc ? (
         <textarea

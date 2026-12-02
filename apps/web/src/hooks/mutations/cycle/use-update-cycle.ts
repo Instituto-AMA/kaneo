@@ -13,6 +13,8 @@ function useUpdateCycle(projectId: string) {
       void queryClient.invalidateQueries({
         queryKey: ["cycle-report", variables.id],
       });
+      void queryClient.invalidateQueries({ queryKey: ["cycle-report"] });
+      void queryClient.invalidateQueries({ queryKey: ["tasks", projectId] });
       void queryClient.invalidateQueries({ queryKey: ["workspace-insights"] });
     },
   });

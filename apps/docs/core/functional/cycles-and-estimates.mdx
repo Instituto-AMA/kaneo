@@ -42,7 +42,9 @@ Open a project and switch to **Cycles** (`G` then `C`):
 
 - The left list groups cycles into **Current**, **Upcoming**, and **Previous**, each with its date range and progress ring.
 - Assign tasks from the task detail rail, with `Shift+C`, via bulk selection (**Set cycle**), or directly inside a cycle using **Add tasks** to pull open project tasks in without leaving the page.
-- Tasks cannot be added to a cycle that has already closed.
+- Select **Edit cycle** on any open cycle to customize its start and end dates manually—all following open cycles automatically readjust in sequence—or select **Reset to automatic dates** to snap back to the project cadence.
+- Turn on **Mark as off (recess)** for holidays, cooldowns, or team breaks. Any open tasks in that period jump automatically to the next active cycle, an extra active cycle is queued after the recess, and off periods are excluded from workspace velocity averages.
+- Tasks cannot be added to a cycle that is marked off or has already closed.
 
 ## Cycle reports and burn-up
 
@@ -75,4 +77,4 @@ Open **Insights** from the workspace sidebar to review delivery across closed cy
 You can manage cycles, estimates, and reports programmatically:
 
 - **REST API**: Cycle settings, project cycles, cycle reports, and workspace insights live under `/api/cycle`. Task assignment and estimation use `PUT /api/task/cycle/{id}`, `PUT /api/task/estimate/{id}`, `POST /api/task/{projectId}`, and `PATCH /api/task/bulk` (`updateCycle`, `updateEstimate`).
-- **MCP**: Available tools are `list_project_cycles`, `get_cycle_report`, `update_cycle_settings`, `set_task_cycle`, and `set_task_estimate`, and `create_task` accepts optional `estimate` and `cycleId` fields.
+- **MCP**: Available tools are `list_project_cycles`, `get_cycle_report`, `update_cycle_settings`, `update_cycle`, `set_task_cycle`, and `set_task_estimate`, and `create_task` accepts optional `estimate` and `cycleId` fields.

@@ -4257,7 +4257,35 @@
 			},
 			"taskAdded": "Task added to cycle",
 			"taskUpdateError": "Couldn't update the task's cycle",
-			"updateError": "Couldn't update the cycle"
+			"updateError": "Couldn't update the cycle",
+			"datesReset": "Cycle returned to automatic schedule",
+			"editAction": "Edit cycle",
+			"editDialog": {
+				"cascadeHint": "Following open cycles readjust automatically after this end date.",
+				"datesHeading": "Dates",
+				"descriptionLabel": "Description",
+				"durationDays_many": "{{count}} days",
+				"durationDays_one": "{{count}} day",
+				"durationDays_other": "{{count}} days",
+				"endDate": "End date",
+				"offDescription": "Open tasks skip automatically to the next active cycle, and this period is excluded from velocity reports.",
+				"offLabel": "Mark as off (recess)",
+				"offNamePlaceholder": "e.g. Year-end recess",
+				"resetDates": "Reset to automatic dates",
+				"startDate": "Start date",
+				"subtitle": "Adjust cycle dates or mark this period as team recess.",
+				"title": "Edit cycle"
+			},
+			"editSaved": "Cycle updated",
+			"manualBadge": "Custom dates",
+			"offBadge": "Off",
+			"offBanner": {
+				"description": "Open tasks automatically skip this period to the next active cycle, and it is excluded from workspace velocity reports.",
+				"descriptionWithNext": "Open tasks automatically jump to {{nextTitle}} ({{nextDates}}). This period is excluded from workspace velocity reports.",
+				"resume": "Resume active cycle",
+				"title": "Cycle marked as off"
+			},
+			"offResumed": "Cycle resumed"
 		},
 		"estimate": {
 			"applyPoints_many": "Set {{count}} pts",

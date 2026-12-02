@@ -1169,6 +1169,34 @@ export function registerTools(
       ),
   );
 
+  const isoDateOnlySchema = z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, "Expected YYYY-MM-DD calendar date");
+
+  registerTool(
+    "update_cycle",
+    {
+      description:
+        "Update a cycle's title, description, manual start/end dates (endsOn is exclusive YYYY-MM-DD and cascadingly reschedules following open cycles), or mark/unmark it as an off/recess period.",
+      inputSchema: z.object({
+        cycleId: nonEmptyString,
+        name: z.string().max(200).nullable().optional(),
+        description: z.string().max(10_000).nullable().optional(),
+        startsOn: isoDateOnlySchema.optional(),
+        endsOn: isoDateOnlySchema.optional(),
+        resetDates: z.boolean().optional(),
+        isOff: z.boolean().optional(),
+      }),
+    },
+    async ({ cycleId, ...fields }) =>
+      run(() =>
+        client.json(`/api/cycle/${encodeURIComponent(cycleId)}`, {
+          method: "PUT",
+          body: JSON.stringify(definedOnly(fields)),
+        }),
+      ),
+  );
+
   registerTool(
     "set_task_cycle",
     {

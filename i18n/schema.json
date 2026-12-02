@@ -17408,6 +17408,118 @@
 								}
 							},
 							"required": ["carriedOver", "completed", "canceled"]
+						},
+						"editAction": {
+							"type": "string"
+						},
+						"offBadge": {
+							"type": "string"
+						},
+						"manualBadge": {
+							"type": "string"
+						},
+						"editSaved": {
+							"type": "string"
+						},
+						"datesReset": {
+							"type": "string"
+						},
+						"offResumed": {
+							"type": "string"
+						},
+						"editDialog": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"title": {
+									"type": "string"
+								},
+								"subtitle": {
+									"type": "string"
+								},
+								"offNamePlaceholder": {
+									"type": "string"
+								},
+								"descriptionLabel": {
+									"type": "string"
+								},
+								"datesHeading": {
+									"type": "string"
+								},
+								"durationDays_one": {
+									"type": "string"
+								},
+								"durationDays_zero": {
+									"type": "string"
+								},
+								"durationDays_two": {
+									"type": "string"
+								},
+								"durationDays_few": {
+									"type": "string"
+								},
+								"durationDays_many": {
+									"type": "string"
+								},
+								"durationDays_other": {
+									"type": "string"
+								},
+								"startDate": {
+									"type": "string"
+								},
+								"endDate": {
+									"type": "string"
+								},
+								"cascadeHint": {
+									"type": "string"
+								},
+								"resetDates": {
+									"type": "string"
+								},
+								"offLabel": {
+									"type": "string"
+								},
+								"offDescription": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"title",
+								"subtitle",
+								"offNamePlaceholder",
+								"descriptionLabel",
+								"datesHeading",
+								"startDate",
+								"endDate",
+								"cascadeHint",
+								"resetDates",
+								"offLabel",
+								"offDescription"
+							]
+						},
+						"offBanner": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"title": {
+									"type": "string"
+								},
+								"descriptionWithNext": {
+									"type": "string"
+								},
+								"description": {
+									"type": "string"
+								},
+								"resume": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"title",
+								"descriptionWithNext",
+								"description",
+								"resume"
+							]
 						}
 					},
 					"required": [
@@ -17443,7 +17555,15 @@
 						"stats",
 						"chart",
 						"breakdown",
-						"outcomeGroups"
+						"outcomeGroups",
+						"editAction",
+						"offBadge",
+						"manualBadge",
+						"editSaved",
+						"datesReset",
+						"offResumed",
+						"editDialog",
+						"offBanner"
 					]
 				},
 				"estimate": {

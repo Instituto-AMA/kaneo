@@ -15,6 +15,7 @@ import { CycleEmptyState } from "./cycle-empty-state";
 import { partitionProjectCycles } from "./cycle-format";
 import { CycleHeader } from "./cycle-header";
 import { CycleList } from "./cycle-list";
+import { CycleOffBanner } from "./cycle-off-banner";
 import { CycleStats } from "./cycle-stats";
 import { CycleTaskList } from "./cycle-task-list";
 
@@ -93,6 +94,16 @@ export function CyclesView({
   }
 
   const displayedCycle = reportQuery.data?.cycle ?? activeCycle;
+  const nextActiveCycle = displayedCycle
+    ? (cycles
+        .filter(
+          (c) =>
+            c.status !== "closed" &&
+            !c.isOff &&
+            c.number > displayedCycle.number,
+        )
+        .sort((a, b) => a.number - b.number)[0] ?? null)
+    : null;
 
   return (
     <div className="flex min-h-0 flex-1 flex-col md:flex-row">
@@ -135,26 +146,36 @@ export function CyclesView({
               projectSlug={board?.slug}
               candidateTasks={candidateTasks}
             />
-            <CycleStats cycle={displayedCycle} />
 
-            {reportQuery.data && (
+            {displayedCycle.isOff ? (
+              <CycleOffBanner
+                cycle={displayedCycle}
+                nextActiveCycle={nextActiveCycle}
+              />
+            ) : (
               <>
-                <CycleBurnupChart
-                  days={reportQuery.data.days}
-                  series={reportQuery.data.series}
-                  today={reportQuery.data.today}
-                  targetScopePoints={displayedCycle.progress.scopePoints}
+                <CycleStats cycle={displayedCycle} />
+
+                {reportQuery.data && (
+                  <>
+                    <CycleBurnupChart
+                      days={reportQuery.data.days}
+                      series={reportQuery.data.series}
+                      today={reportQuery.data.today}
+                      targetScopePoints={displayedCycle.progress.scopePoints}
+                    />
+                    <CycleBreakdown breakdown={reportQuery.data.breakdown} />
+                  </>
+                )}
+
+                <CycleTaskList
+                  cycle={displayedCycle}
+                  board={board}
+                  outcomes={reportQuery.data?.outcomes ?? []}
+                  onOpenTask={onOpenTask}
                 />
-                <CycleBreakdown breakdown={reportQuery.data.breakdown} />
               </>
             )}
-
-            <CycleTaskList
-              cycle={displayedCycle}
-              board={board}
-              outcomes={reportQuery.data?.outcomes ?? []}
-              onOpenTask={onOpenTask}
-            />
           </div>
         ) : null}
       </div>

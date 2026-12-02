@@ -4175,6 +4175,33 @@
 				"carriedOver": "Carried over",
 				"completed": "Completed",
 				"canceled": "Canceled"
+			},
+			"editAction": "Edit cycle",
+			"offBadge": "Off",
+			"manualBadge": "Custom dates",
+			"editSaved": "Cycle updated",
+			"datesReset": "Cycle returned to automatic schedule",
+			"offResumed": "Cycle resumed",
+			"editDialog": {
+				"title": "Edit cycle",
+				"subtitle": "Adjust cycle dates or mark this period as team recess.",
+				"offNamePlaceholder": "e.g. Year-end recess",
+				"descriptionLabel": "Description",
+				"datesHeading": "Dates",
+				"durationDays_one": "{{count}} day",
+				"durationDays_other": "{{count}} days",
+				"startDate": "Start date",
+				"endDate": "End date",
+				"cascadeHint": "Following open cycles readjust automatically after this end date.",
+				"resetDates": "Reset to automatic dates",
+				"offLabel": "Mark as off (recess)",
+				"offDescription": "Open tasks skip automatically to the next active cycle, and this period is excluded from velocity reports."
+			},
+			"offBanner": {
+				"title": "Cycle marked as off",
+				"descriptionWithNext": "Open tasks automatically jump to {{nextTitle}} ({{nextDates}}). This period is excluded from workspace velocity reports.",
+				"description": "Open tasks automatically skip this period to the next active cycle, and it is excluded from workspace velocity reports.",
+				"resume": "Resume active cycle"
 			}
 		},
 		"estimate": {

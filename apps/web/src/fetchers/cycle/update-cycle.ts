@@ -6,6 +6,10 @@ export type UpdateCycleInput = {
   id: string;
   name?: string | null;
   description?: string | null;
+  startsOn?: string;
+  endsOn?: string;
+  resetDates?: boolean;
+  isOff?: boolean;
 };
 
 async function updateCycle({ id, ...body }: UpdateCycleInput) {
