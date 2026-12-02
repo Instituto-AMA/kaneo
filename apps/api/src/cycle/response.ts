@@ -50,6 +50,14 @@ export const cycleSchema = z
     endsOn: z
       .string()
       .openapi({ description: "Exclusive end date (YYYY-MM-DD)." }),
+    isManual: z.boolean().openapi({
+      description:
+        "Whether start or end dates were manually customized rather than following automatic cadence.",
+    }),
+    isOff: z.boolean().openapi({
+      description:
+        "Whether this cycle represents an off/recess period skipped by tasks and velocity averages.",
+    }),
     closedAt: nullableResponseTimestamp,
     createdAt: responseTimestamp,
   })

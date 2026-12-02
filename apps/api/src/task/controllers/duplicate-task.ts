@@ -387,6 +387,7 @@ async function duplicateTask({
               eq(cycleTable.id, sourceTask.cycleId),
               eq(cycleTable.projectId, sourceTask.projectId),
               isNull(cycleTable.closedAt),
+              eq(cycleTable.isOff, false),
             ),
           )
           .limit(1)

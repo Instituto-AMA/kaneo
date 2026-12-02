@@ -113,6 +113,7 @@ async function ensureCyclesInTx(
             id: cycleTable.id,
             startsOn: cycleTable.startsOn,
             endsOn: cycleTable.endsOn,
+            isOff: cycleTable.isOff,
             closedAt: cycleTable.closedAt,
           })
           .from(cycleTable)
@@ -124,6 +125,7 @@ async function ensureCyclesInTx(
     .filter(
       (cycle) =>
         cycle.closedAt === null &&
+        !cycle.isOff &&
         cycle.startsOn <= today &&
         today < cycle.endsOn,
     )

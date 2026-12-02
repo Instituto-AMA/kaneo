@@ -819,6 +819,8 @@ export const cycleTable = pgTable(
     description: text("description"),
     startsOn: date("starts_on", { mode: "string" }).notNull(),
     endsOn: date("ends_on", { mode: "string" }).notNull(),
+    isManual: boolean("is_manual").notNull().default(false),
+    isOff: boolean("is_off").notNull().default(false),
     closedAt: timestamp("closed_at", { mode: "date" }),
     createdAt: timestamp("created_at", { mode: "date" })
       .default(utcNow)
@@ -827,6 +829,7 @@ export const cycleTable = pgTable(
   (table) => [
     unique("cycle_project_number_unique").on(table.projectId, table.number),
     index("cycle_project_starts_on_idx").on(table.projectId, table.startsOn),
+    check("cycle_date_order_check", sql`${table.startsOn} < ${table.endsOn}`),
   ],
 );
 

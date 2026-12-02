@@ -102,8 +102,8 @@ export async function closeCycleInTx(
     (task) => !task.canceled && !task.completed,
   );
 
-  // Ensure the next open cycle exists whenever open tasks must carry over,
-  // or locate an already-scheduled next open cycle if present.
+  // Ensure the next active (non-off) open cycle exists whenever open tasks must
+  // carry over, automatically skipping any queued off/recess periods.
   let [nextCycle] = await tx
     .select()
     .from(cycleTable)
@@ -111,6 +111,7 @@ export async function closeCycleInTx(
       and(
         eq(cycleTable.projectId, cycle.projectId),
         isNull(cycleTable.closedAt),
+        eq(cycleTable.isOff, false),
         gt(cycleTable.number, cycle.number),
       ),
     )
@@ -119,12 +120,27 @@ export async function closeCycleInTx(
     .for("update");
 
   if (!nextCycle && openCarryTasks.length > 0) {
+    const openFollowing = await tx
+      .select({ endsOn: cycleTable.endsOn })
+      .from(cycleTable)
+      .where(
+        and(
+          eq(cycleTable.projectId, cycle.projectId),
+          isNull(cycleTable.closedAt),
+          gt(cycleTable.number, cycle.number),
+        ),
+      )
+      .orderBy(asc(cycleTable.number));
+
+    const latestEndsOn =
+      openFollowing[openFollowing.length - 1]?.endsOn ?? cycle.endsOn;
+
     const candidateStart =
-      cycle.endsOn > today
-        ? cycle.endsOn
-        : currentCycleStart(settings, today) > cycle.endsOn
+      latestEndsOn > today
+        ? latestEndsOn
+        : currentCycleStart(settings, today) > latestEndsOn
           ? currentCycleStart(settings, today)
-          : cycle.endsOn;
+          : latestEndsOn;
     const range = nextRange(settings.cadence, candidateStart);
 
     const [maxRow] = await tx

@@ -154,7 +154,8 @@ const updateCycleRoute = createRoute({
   path: "/{id}",
   tags: ["Cycles"],
   summary: "Update cycle",
-  description: "Update a cycle's optional name or description.",
+  description:
+    "Update a cycle's name, description, manual dates (re-adjusting following open cycles), or off/recess mode.",
   middleware: [
     workspaceAccess.fromCycle("id"),
     requireWorkspacePermission({ project: ["update"] }),

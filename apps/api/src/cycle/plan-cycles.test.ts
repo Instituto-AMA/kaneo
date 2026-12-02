@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
-import { planCycles } from "./plan-cycles";
+import { cascadeFollowingCycles, planCycles } from "./plan-cycles";
 
 describe("planCycles", () => {
   it("creates the current cycle plus upcoming_count future cycles when none exist", () => {
@@ -114,6 +114,83 @@ describe("planCycles", () => {
     expect(result.toCreate).toEqual([
       { number: 2, startsOn: "2026-12-01", endsOn: "2027-01-01" },
       { number: 3, startsOn: "2027-01-01", endsOn: "2027-02-01" },
+    ]);
+  });
+
+  it("preserves manually customized cycle dates and queues an extra active cycle when a cycle is marked off", () => {
+    const existing = [
+      {
+        id: "c1-current",
+        number: 1,
+        startsOn: "2026-12-01",
+        endsOn: "2026-12-20",
+        isManual: true,
+        isOff: false,
+        closedAt: null,
+      },
+      {
+        id: "c2-recess",
+        number: 2,
+        startsOn: "2026-12-20",
+        endsOn: "2027-01-05",
+        isManual: true,
+        isOff: true,
+        closedAt: null,
+      },
+      {
+        id: "c3-active",
+        number: 3,
+        startsOn: "2027-01-05",
+        endsOn: "2027-01-19",
+        isManual: false,
+        isOff: false,
+        closedAt: null,
+      },
+    ];
+
+    const result = planCycles(
+      existing,
+      { cadence: "two_weeks", startWeekday: 1, upcomingCount: 2 },
+      "2026-12-10",
+    );
+
+    // c2-recess is off, so only 1 active upcoming cycle exists -> creates #4 right after c3
+    expect(result.toUpdate).toEqual([]);
+    expect(result.toCreate).toEqual([
+      { number: 4, startsOn: "2027-01-19", endsOn: "2027-02-02" },
+    ]);
+  });
+
+  it("cascades following cycles backward or forward while preserving custom durations on manual followers", () => {
+    const followers = [
+      {
+        id: "c2-recess",
+        number: 2,
+        startsOn: "2026-12-14",
+        endsOn: "2026-12-24", // 10-day manual recess
+        isManual: true,
+        isOff: true,
+        closedAt: null,
+      },
+      {
+        id: "c3-next",
+        number: 3,
+        startsOn: "2026-12-24",
+        endsOn: "2027-01-07",
+        isManual: false,
+        isOff: false,
+        closedAt: null,
+      },
+    ];
+
+    // Cycle 1 shortened to end on 2026-12-11 -> c2 shifts to [12-11, 12-21) (still 10 days) and c3 shifts to [12-21, 01-04)
+    const updates = cascadeFollowingCycles("2026-12-11", followers, {
+      cadence: "two_weeks",
+    });
+
+    expect(updates).toEqual([
+      { id: "c2-recess", startsOn: "2026-12-11", endsOn: "2026-12-21" },
+      { id: "c3-next", startsOn: "2026-12-21", endsOn: "2027-01-04" },
     ]);
   });
 });

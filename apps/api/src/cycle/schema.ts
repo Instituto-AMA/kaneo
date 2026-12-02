@@ -67,9 +67,26 @@ export const updateCycleBody = z
     description: z.string().max(10_000).nullable().optional().openapi({
       description: "Optional cycle goal or description.",
     }),
+    startsOn: isoDateOnly.optional().openapi({
+      description:
+        "Manual inclusive start date (YYYY-MM-DD) for an open cycle. Cascadingly reschedules following open cycles.",
+    }),
+    endsOn: isoDateOnly.optional().openapi({
+      description:
+        "Manual exclusive end date (YYYY-MM-DD) for an open cycle. Cascadingly reschedules following open cycles.",
+    }),
+    resetDates: z.boolean().optional().openapi({
+      description:
+        "Clear manual date customization so the cycle returns to the project's automatic cadence.",
+    }),
+    isOff: z.boolean().optional().openapi({
+      description:
+        "Mark an open cycle as an off/recess period. Open tasks in it automatically jump to the next active cycle, and an extra active cycle is queued.",
+    }),
   })
   .openapi({
-    description: "Update the cycle's custom name or description.",
+    description:
+      "Update a cycle's title, description, manual dates (cascading to upcoming cycles), or off/recess status.",
   });
 
 export const workspaceInsightsQuery = z.object({

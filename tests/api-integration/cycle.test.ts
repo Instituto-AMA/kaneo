@@ -835,4 +835,149 @@ describe("cycles, estimates, and workspace insights API", () => {
       (await app.request(`/api/cycle/${cycB1!.id}/report`)).status,
     );
   });
+
+  it("edits cycle dates manually with cascading rescheduling and skips off/recess cycles automatically", async () => {
+    const { app, project, columns, member } = await createFixture();
+
+    await updateSettings(app, project.id, {
+      enabled: true,
+      cadence: "two_weeks",
+      startWeekday: 1,
+      upcomingCount: 2,
+      timeZone: "UTC",
+    });
+
+    const initial = await (
+      await app.request(`/api/cycle/project/${project.id}`)
+    ).json();
+    expect(initial.cycles).toHaveLength(3);
+    const [c1, c2, c3] = initial.cycles;
+
+    // Extend c1 by 3 days manually -> c2 and c3 automatically cascade +3 days!
+    const addDaysIso = (iso: string, delta: number) => {
+      const [y, m, d] = iso.split("-").map(Number);
+      return new Date(Date.UTC(y!, m! - 1, d! + delta))
+        .toISOString()
+        .slice(0, 10);
+    };
+    const stretchedEnd = addDaysIso(c1.endsOn, 3);
+
+    const editRes = await app.request(`/api/cycle/${c1.id}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ endsOn: stretchedEnd }),
+    });
+    expect(editRes.status).toBe(200);
+    const editedC1 = await editRes.json();
+    expect(editedC1.isManual).toBe(true);
+    expect(editedC1.endsOn).toBe(stretchedEnd);
+
+    const afterStretch = await (
+      await app.request(`/api/cycle/project/${project.id}`)
+    ).json();
+    expect(afterStretch.cycles[1]).toMatchObject({
+      id: c2.id,
+      startsOn: stretchedEnd,
+      endsOn: addDaysIso(stretchedEnd, 14),
+    });
+    expect(afterStretch.cycles[2]).toMatchObject({
+      id: c3.id,
+      startsOn: addDaysIso(stretchedEnd, 14),
+      endsOn: addDaysIso(stretchedEnd, 28),
+    });
+
+    // Reject overlapping c2 start before c1.endsOn with 400
+    const overlapRes = await app.request(`/api/cycle/${c2.id}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ startsOn: addDaysIso(stretchedEnd, -2) }),
+    });
+    expect(overlapRes.status).toBe(400);
+
+    // Put an open task in c2, then mark c2 as off (team recess):
+    // 1. Open task jumps automatically to c3!
+    // 2. An extra active cycle (#4) is queued so upcomingCount=2 active cycles remain!
+    const plannedTask = await insertTask(project.id, {
+      title: "Planned before recess",
+      status: columns.todo.slug,
+      columnId: columns.todo.id,
+      number: 1,
+      estimate: 8,
+      cycleId: c2.id,
+      userId: member.user.id,
+    });
+    const carryFromC1 = await insertTask(project.id, {
+      title: "Active in c1",
+      status: columns.inProgress.slug,
+      columnId: columns.inProgress.id,
+      number: 2,
+      estimate: 5,
+      cycleId: c1.id,
+      userId: member.user.id,
+    });
+    await insertTask(project.id, {
+      title: "Finished in c1",
+      status: columns.done.slug,
+      columnId: columns.done.id,
+      number: 3,
+      estimate: 13,
+      cycleId: c1.id,
+      userId: member.user.id,
+    });
+
+    const markOffRes = await app.request(`/api/cycle/${c2.id}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name: "Holiday Recess", isOff: true }),
+    });
+    expect(markOffRes.status).toBe(200);
+    expect((await markOffRes.json()).isOff).toBe(true);
+
+    const afterOff = await (
+      await app.request(`/api/cycle/project/${project.id}`)
+    ).json();
+    expect(afterOff.cycles).toHaveLength(4); // c1 (active), c2 (off), c3 (active), c4 (active)
+
+    const [movedPlanned] = await db
+      .select()
+      .from(schema.taskTable)
+      .where(eq(schema.taskTable.id, plannedTask.id));
+    expect(movedPlanned?.cycleId).toBe(c3.id);
+
+    // Assigning any task to an off cycle is rejected with 400
+    const assignToOffRes = await app.request(
+      `/api/task/cycle/${plannedTask.id}`,
+      {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ cycleId: c2.id }),
+      },
+    );
+    expect(assignToOffRes.status).toBe(400);
+
+    // Close c1 -> open task in c1 MUST skip c2 (off) and land in c3!
+    const closeC1 = await closeCycle(c1.id);
+    expect(closeC1.closed).toBe(true);
+    expect(closeC1.nextCycleId).toBe(c3.id);
+
+    const [movedCarry] = await db
+      .select()
+      .from(schema.taskTable)
+      .where(eq(schema.taskTable.id, carryFromC1.id));
+    expect(movedCarry?.cycleId).toBe(c3.id);
+
+    // Close the off cycle c2 as well -> workspace insights MUST exclude c2 so averageVelocity stays 13 (not 6.5)!
+    await closeCycle(c2.id);
+    const insightsRes = await app.request(
+      `/api/cycle/workspace/${member.workspace.id}/insights`,
+    );
+    expect(insightsRes.status).toBe(200);
+    const insights = await insightsRes.json();
+    expect(insights.cycles).toHaveLength(1);
+    expect(insights.cycles[0].cycleId).toBe(c1.id);
+    expect(insights.byProject[0]).toMatchObject({
+      cycleCount: 1,
+      averageVelocity: 13,
+    });
+  });
 });

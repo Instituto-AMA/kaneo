@@ -107,6 +107,7 @@ export default async function getWorkspaceInsights(
       and(
         inArray(cycleTable.projectId, selectedIds),
         isNotNull(cycleTable.closedAt),
+        eq(cycleTable.isOff, false),
         query.from ? gt(cycleTable.endsOn, query.from) : undefined,
         query.to ? lte(cycleTable.startsOn, query.to) : undefined,
       ),

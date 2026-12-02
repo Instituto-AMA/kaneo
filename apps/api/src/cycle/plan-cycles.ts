@@ -1,11 +1,18 @@
 import type { CycleCadence } from "../database/schema";
-import { currentCycleStart, nextRange } from "./cycle-calendar";
+import {
+  addDays,
+  currentCycleStart,
+  diffDays,
+  nextRange,
+} from "./cycle-calendar";
 
 export type ExistingCycleForPlan = {
   id: string;
   number: number;
   startsOn: string;
   endsOn: string;
+  isManual?: boolean;
+  isOff?: boolean;
   closedAt: Date | null;
 };
 
@@ -31,6 +38,42 @@ export type CyclePlanResult = {
   toCreate: PlannedCycleCreate[];
   toUpdate: PlannedCycleUpdate[];
 };
+
+export function cascadeFollowingCycles(
+  editedEndsOn: string,
+  followingOpenCycles: ExistingCycleForPlan[],
+  settings: Pick<CyclePlanSettings, "cadence">,
+): PlannedCycleUpdate[] {
+  const sorted = [...followingOpenCycles].sort((a, b) => a.number - b.number);
+  const toUpdate: PlannedCycleUpdate[] = [];
+  let cursorEndsOn = editedEndsOn;
+
+  for (const follower of sorted) {
+    const expected = follower.isManual
+      ? {
+          startsOn: cursorEndsOn,
+          endsOn: addDays(
+            cursorEndsOn,
+            Math.max(1, diffDays(follower.startsOn, follower.endsOn)),
+          ),
+        }
+      : nextRange(settings.cadence, cursorEndsOn);
+
+    if (
+      follower.startsOn !== expected.startsOn ||
+      follower.endsOn !== expected.endsOn
+    ) {
+      toUpdate.push({
+        id: follower.id,
+        startsOn: expected.startsOn,
+        endsOn: expected.endsOn,
+      });
+    }
+    cursorEndsOn = expected.endsOn;
+  }
+
+  return toUpdate;
+}
 
 export function planCycles(
   existingCycles: ExistingCycleForPlan[],
@@ -64,26 +107,30 @@ export function planCycles(
       (cycle) => cycle.id !== currentExisting.id,
     );
   } else if (activeOpen.length > 0) {
-    // Open cycles exist in the future without an active current cycle: anchor the
-    // earliest open cycle to the current period so cycle numbers stay chronological.
     const [firstOpen, ...restOpen] = activeOpen;
-    const currentRange = nextRange(
-      settings.cadence,
-      currentCycleStart(settings, today),
-    );
-    if (
-      firstOpen &&
-      (firstOpen.startsOn !== currentRange.startsOn ||
-        firstOpen.endsOn !== currentRange.endsOn)
-    ) {
-      toUpdate.push({
-        id: firstOpen.id,
-        startsOn: currentRange.startsOn,
-        endsOn: currentRange.endsOn,
-      });
+    if (firstOpen?.isManual) {
+      // Preserve a manually scheduled future cycle rather than snapping it back.
+      cursorEndsOn = firstOpen.endsOn;
+      futureExisting = restOpen;
+    } else {
+      const currentRange = nextRange(
+        settings.cadence,
+        currentCycleStart(settings, today),
+      );
+      if (
+        firstOpen &&
+        (firstOpen.startsOn !== currentRange.startsOn ||
+          firstOpen.endsOn !== currentRange.endsOn)
+      ) {
+        toUpdate.push({
+          id: firstOpen.id,
+          startsOn: currentRange.startsOn,
+          endsOn: currentRange.endsOn,
+        });
+      }
+      cursorEndsOn = currentRange.endsOn;
+      futureExisting = restOpen;
     }
-    cursorEndsOn = currentRange.endsOn;
-    futureExisting = restOpen;
   } else {
     const currentRange = nextRange(
       settings.cadence,
@@ -100,6 +147,22 @@ export function planCycles(
   }
 
   for (const future of futureExisting) {
+    if (future.isManual) {
+      if (future.startsOn < cursorEndsOn) {
+        const duration = Math.max(1, diffDays(future.startsOn, future.endsOn));
+        const shiftedEndsOn = addDays(cursorEndsOn, duration);
+        toUpdate.push({
+          id: future.id,
+          startsOn: cursorEndsOn,
+          endsOn: shiftedEndsOn,
+        });
+        cursorEndsOn = shiftedEndsOn;
+      } else {
+        cursorEndsOn = future.endsOn;
+      }
+      continue;
+    }
+
     const expected = nextRange(settings.cadence, cursorEndsOn);
     if (
       future.startsOn !== expected.startsOn ||
@@ -114,9 +177,15 @@ export function planCycles(
     cursorEndsOn = expected.endsOn;
   }
 
+  // Off/recess cycles do not count toward the active upcoming quota, so marking
+  // a cycle as off automatically queues an extra active cycle on the next date.
+  const activeFutureCount = futureExisting.filter(
+    (cycle) => !cycle.isOff,
+  ).length;
+
   const missingUpcoming = Math.max(
     0,
-    settings.upcomingCount - futureExisting.length,
+    settings.upcomingCount - activeFutureCount,
   );
 
   for (let i = 0; i < missingUpcoming; i += 1) {
