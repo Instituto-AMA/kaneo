@@ -1,4 +1,4 @@
-import { and, asc, eq, gt, inArray, isNull, sql } from "drizzle-orm";
+import { eq, inArray, sql } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import db from "../database";
 import {
@@ -11,13 +11,9 @@ import {
   type CycleTaskOutcomeKind,
 } from "../database/schema";
 import { publishEvent } from "../events";
-import {
-  addDays,
-  currentCycleStart,
-  nextRange,
-  todayIn,
-} from "./cycle-calendar";
+import { addDays, todayIn } from "./cycle-calendar";
 import { summarizeOutcomeRows } from "./cycle-progress";
+import { ensureNextActiveCycleInTx } from "./ensure-next-active-cycle";
 import { isCanceled, isCompleted } from "./task-outcome-sql";
 import { upsertCycleSnapshotValues } from "./upsert-cycle-snapshot";
 
@@ -104,66 +100,14 @@ export async function closeCycleInTx(
 
   // Ensure the next active (non-off) open cycle exists whenever open tasks must
   // carry over, automatically skipping any queued off/recess periods.
-  let [nextCycle] = await tx
-    .select()
-    .from(cycleTable)
-    .where(
-      and(
-        eq(cycleTable.projectId, cycle.projectId),
-        isNull(cycleTable.closedAt),
-        eq(cycleTable.isOff, false),
-        gt(cycleTable.number, cycle.number),
-      ),
-    )
-    .orderBy(asc(cycleTable.number))
-    .limit(1)
-    .for("update");
-
-  if (!nextCycle && openCarryTasks.length > 0) {
-    const openFollowing = await tx
-      .select({ endsOn: cycleTable.endsOn })
-      .from(cycleTable)
-      .where(
-        and(
-          eq(cycleTable.projectId, cycle.projectId),
-          isNull(cycleTable.closedAt),
-          gt(cycleTable.number, cycle.number),
-        ),
-      )
-      .orderBy(asc(cycleTable.number));
-
-    const latestEndsOn =
-      openFollowing[openFollowing.length - 1]?.endsOn ?? cycle.endsOn;
-
-    const candidateStart =
-      latestEndsOn > today
-        ? latestEndsOn
-        : currentCycleStart(settings, today) > latestEndsOn
-          ? currentCycleStart(settings, today)
-          : latestEndsOn;
-    const range = nextRange(settings.cadence, candidateStart);
-
-    const [maxRow] = await tx
-      .select({
-        maxNumber: sql<number>`coalesce(max(${cycleTable.number}), 0)`,
-      })
-      .from(cycleTable)
-      .where(eq(cycleTable.projectId, cycle.projectId));
-
-    const nextNumber = Number(maxRow?.maxNumber ?? cycle.number) + 1;
-
-    const [createdNext] = await tx
-      .insert(cycleTable)
-      .values({
-        projectId: cycle.projectId,
-        number: nextNumber,
-        startsOn: range.startsOn,
-        endsOn: range.endsOn,
-      })
-      .returning();
-
-    nextCycle = createdNext;
-  }
+  const nextCycle = await ensureNextActiveCycleInTx(tx, {
+    projectId: cycle.projectId,
+    afterNumber: cycle.number,
+    fallbackEndsOn: cycle.endsOn,
+    settings,
+    today,
+    createIfMissing: openCarryTasks.length > 0,
+  });
 
   const outcomeRows = cycleTasks.map((task) => {
     const outcome: CycleTaskOutcomeKind = task.canceled

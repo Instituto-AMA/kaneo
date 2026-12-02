@@ -67,7 +67,9 @@ export function InsightsProjectTable({
                     </button>
                   </td>
                   <td className="px-3.5 py-2.5 text-right tabular-nums">
-                    {row.averageVelocity} pts
+                    {t("workspace:insights.byProject.pointsValue", {
+                      value: row.averageVelocity,
+                    })}
                   </td>
                   <td className="px-3.5 py-2.5 text-right tabular-nums">
                     {row.completionRate}%
@@ -77,7 +79,9 @@ export function InsightsProjectTable({
                   </td>
                   <td className="px-3.5 py-2.5 text-right text-muted-foreground tabular-nums">
                     <span className="font-medium text-foreground">
-                      {signedDelta} pts
+                      {t("workspace:insights.byProject.pointsValue", {
+                        value: signedDelta,
+                      })}
                     </span>{" "}
                     ({signedRate})
                   </td>

@@ -1,13 +1,7 @@
-import { and, eq, gt, isNull, lte } from "drizzle-orm";
-import { todayIn } from "../cycle/cycle-calendar";
+import { and, eq, isNull } from "drizzle-orm";
 import { ensureCycles } from "../cycle/ensure-cycles";
-import { upsertActiveCycleSnapshots } from "../cycle/upsert-cycle-snapshot";
 import db from "../database";
-import {
-  cycleTable,
-  projectCycleSettingsTable,
-  projectTable,
-} from "../database/schema";
+import { projectCycleSettingsTable, projectTable } from "../database/schema";
 import { CYCLE_MAINTENANCE_LEASE, withJobLease } from "./leader-lock";
 
 export async function runCycleMaintenance(
@@ -23,12 +17,11 @@ export async function runCycleMaintenance(
 async function executeCycleMaintenance(
   now: Date,
 ): Promise<{ degraded: boolean }> {
-  let enabledProjects: { projectId: string; timeZone: string }[];
+  let enabledProjects: { projectId: string }[];
   try {
     enabledProjects = await db
       .select({
         projectId: projectCycleSettingsTable.projectId,
-        timeZone: projectCycleSettingsTable.timeZone,
       })
       .from(projectCycleSettingsTable)
       .innerJoin(
@@ -48,27 +41,11 @@ async function executeCycleMaintenance(
 
   let degraded = false;
 
-  for (const { projectId, timeZone } of enabledProjects) {
+  for (const { projectId } of enabledProjects) {
     try {
+      // ensureCycles closes expired cycles, queues upcoming ones, and upserts
+      // today's snapshot for active non-off cycles inside one transaction.
       await ensureCycles(projectId, undefined, now);
-
-      const today = todayIn(timeZone, now);
-      const activeCycles = await db
-        .select({ id: cycleTable.id })
-        .from(cycleTable)
-        .where(
-          and(
-            eq(cycleTable.projectId, projectId),
-            isNull(cycleTable.closedAt),
-            lte(cycleTable.startsOn, today),
-            gt(cycleTable.endsOn, today),
-          ),
-        );
-
-      await upsertActiveCycleSnapshots(
-        db,
-        activeCycles.map((cycle) => ({ id: cycle.id, day: today })),
-      );
     } catch (error) {
       degraded = true;
       console.error(

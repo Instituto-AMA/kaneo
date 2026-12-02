@@ -50,6 +50,38 @@ function buildCalendarDays(startsOn: string, endsOn: string): string[] {
   return days;
 }
 
+async function fetchLabelsByTaskId(
+  scopeTaskIds: string[],
+): Promise<Map<string, { name: string; color: string }[]>> {
+  const labelsByTaskId = new Map<string, { name: string; color: string }[]>();
+  if (scopeTaskIds.length === 0) {
+    return labelsByTaskId;
+  }
+
+  const labelRows = await db
+    .select({
+      taskId: labelTable.taskId,
+      name: labelTable.name,
+      color: labelTable.color,
+    })
+    .from(labelTable)
+    .where(
+      and(
+        inArray(labelTable.taskId, scopeTaskIds),
+        isNull(labelTable.deletionStartedAt),
+      ),
+    );
+
+  for (const lbl of labelRows) {
+    if (!lbl.taskId) continue;
+    const list = labelsByTaskId.get(lbl.taskId) ?? [];
+    list.push({ name: lbl.name, color: lbl.color });
+    labelsByTaskId.set(lbl.taskId, list);
+  }
+
+  return labelsByTaskId;
+}
+
 function accumulateBreakdown(
   items: {
     taskId: string;
@@ -357,28 +389,7 @@ export default async function getCycleReport(id: string) {
       .filter((row) => row.outcome !== "canceled")
       .map((row) => row.taskId);
 
-    const labelsByTaskId = new Map<string, { name: string; color: string }[]>();
-    if (scopeTaskIds.length > 0) {
-      const labelRows = await db
-        .select({
-          taskId: labelTable.taskId,
-          name: labelTable.name,
-          color: labelTable.color,
-        })
-        .from(labelTable)
-        .where(
-          and(
-            inArray(labelTable.taskId, scopeTaskIds),
-            isNull(labelTable.deletionStartedAt),
-          ),
-        );
-      for (const lbl of labelRows) {
-        if (!lbl.taskId) continue;
-        const list = labelsByTaskId.get(lbl.taskId) ?? [];
-        list.push({ name: lbl.name, color: lbl.color });
-        labelsByTaskId.set(lbl.taskId, list);
-      }
-    }
+    const labelsByTaskId = await fetchLabelsByTaskId(scopeTaskIds);
 
     const breakdown = accumulateBreakdown(
       outcomeRows
@@ -437,28 +448,7 @@ export default async function getCycleReport(id: string) {
   const scopeRows = liveRows.filter((row) => !row.canceled);
   const scopeTaskIds = scopeRows.map((row) => row.taskId);
 
-  const labelsByTaskId = new Map<string, { name: string; color: string }[]>();
-  if (scopeTaskIds.length > 0) {
-    const labelRows = await db
-      .select({
-        taskId: labelTable.taskId,
-        name: labelTable.name,
-        color: labelTable.color,
-      })
-      .from(labelTable)
-      .where(
-        and(
-          inArray(labelTable.taskId, scopeTaskIds),
-          isNull(labelTable.deletionStartedAt),
-        ),
-      );
-    for (const lbl of labelRows) {
-      if (!lbl.taskId) continue;
-      const list = labelsByTaskId.get(lbl.taskId) ?? [];
-      list.push({ name: lbl.name, color: lbl.color });
-      labelsByTaskId.set(lbl.taskId, list);
-    }
-  }
+  const labelsByTaskId = await fetchLabelsByTaskId(scopeTaskIds);
 
   const breakdown = accumulateBreakdown(scopeRows, labelsByTaskId);
 

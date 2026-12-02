@@ -3,7 +3,7 @@ title: "Cycles, estimates, and insights"
 description: "Work in recurring 1-week, 2-week, or monthly cycles, estimate effort in points, and review delivery velocity across your workspace."
 ---
 
-Cycles divide project work into recurring, fixed-length timeboxes—1 week, 2 weeks, or 1 month—while **Estimates** measure task effort from 0 to 100 points. Together, they power per-cycle burn-up reports and workspace **Insights** without getting in the way of your board or milestones.
+Cycles divide project work into recurring, fixed-length timeboxes (1 week, 2 weeks, or 1 month), while **Estimates** measure task effort from 0 to 100 points. Together, they power per-cycle burn-up reports and workspace **Insights** without getting in the way of your board or milestones.
 
 ## Cycles vs. milestones
 
@@ -32,7 +32,7 @@ Every task has an optional **Estimate** property:
 
 - **Unestimated (`null`)**: The task has not been sized yet. Cycle stats highlight how many tasks in the cycle still lack an estimate so scope gaps stay visible.
 - **`0` points**: Explicitly sized as zero effort (for example, a trivial chore or config toggle), counted as estimated.
-- **Presets & custom values**: Pick a quick preset (`0`, `1`, `2`, `3`, `5`, `8`, `13`, `21`) or enter any whole number from `0` to `100`.
+- **Presets and custom values**: Pick a quick preset (`1`, `2`, `3`, `5`, `8`, `13`, `21`) or enter any whole number from `0` to `100`.
 
 Press `Shift+E` on any focused or open task to set its estimate, or select multiple tasks and choose **Set estimate** from the bulk action bar.
 
@@ -42,15 +42,15 @@ Open a project and switch to **Cycles** (`G` then `C`):
 
 - The left list groups cycles into **Current**, **Upcoming**, and **Previous**, each with its date range and progress ring.
 - Assign tasks from the task detail rail, with `Shift+C`, via bulk selection (**Set cycle**), or directly inside a cycle using **Add tasks** to pull open project tasks in without leaving the page.
-- Select **Edit cycle** on any open cycle to customize its start and end dates manually—all following open cycles automatically readjust in sequence—or select **Reset to automatic dates** to snap back to the project cadence.
-- Turn on **Mark as off (recess)** for holidays, cooldowns, or team breaks. Any open tasks in that period jump automatically to the next active cycle, an extra active cycle is queued after the recess, and off periods are excluded from workspace velocity averages.
-- Tasks cannot be added to a cycle that is marked off or has already closed.
+- Select **Edit cycle** on any open cycle to customize its start and end dates manually. All following open cycles readjust automatically in sequence. Select **Reset dates** to return to the project cadence.
+- Turn on **Team recess** for holidays, cooldowns, or team breaks. Any open tasks in that period move automatically to the next active cycle, an extra active cycle is queued after the recess, and recess periods stay out of workspace velocity averages.
+- Tasks cannot be added to a cycle in team recess or one that has already closed.
 
 ## Cycle reports and burn-up
 
 Selecting any cycle opens its report:
 
-- **Summary metrics**: Scope, Started, Completed, and Carried over—shown in points when tasks are estimated (with task counts alongside), plus a count of unestimated tasks.
+- **Summary metrics**: Scope, Started, Completed, and Carried over, shown in points when tasks are estimated (with task counts alongside), plus a count of unestimated tasks.
 - **Daily burn-up**: Tracks total scope, started work, and completed work day by day against the ideal linear pace from day 1 to the end of the cycle.
 - **Breakdown**: Switch between **Assignees**, **Priority**, **Milestones**, and **Labels** to see completed vs. total scope for each slice.
 
@@ -67,7 +67,7 @@ When a cycle reaches its end date in the project's configured time zone:
 
 Open **Insights** from the workspace sidebar to review delivery across closed cycles in every project you can access:
 
-- Filter by one or more projects and by period (**Last 3 months**, **Last 6 months**, **Last 12 months**, or a custom date range).
+- Filter by one or more projects and by period (**Last 3 cycles**, **Last 6 cycles**, **Last 12 cycles**, or a custom date range).
 - **Velocity by cycle**: Compares committed scope and completed points per closed cycle alongside a 3-cycle moving average. Click any cycle bar to jump straight to that cycle's report.
 - **By project**: Summarizes average velocity, completion rate, carry-over rate, and mid-cycle scope change per project.
 - **By person**: Aggregates completed points and tasks per assignee across the selected closed cycles.

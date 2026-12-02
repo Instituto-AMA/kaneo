@@ -61,7 +61,9 @@ export function InsightsPersonTable({ rows }: InsightsPersonTableProps) {
                     </div>
                   </td>
                   <td className="px-3.5 py-2.5 text-right font-medium tabular-nums">
-                    {row.completedPoints} pts
+                    {t("tasks:estimate.pointsShort", {
+                      count: row.completedPoints,
+                    })}
                   </td>
                   <td className="px-3.5 py-2.5 text-right text-muted-foreground tabular-nums">
                     {row.completedTasks}

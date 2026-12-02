@@ -894,6 +894,33 @@ describe("cycles, estimates, and workspace insights API", () => {
     });
     expect(overlapRes.status).toBe(400);
 
+    // Resetting manual dates on the active cycle restores automatic cadence and cascades followers back
+    const resetRes = await app.request(`/api/cycle/${c1.id}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ resetDates: true }),
+    });
+    expect(resetRes.status).toBe(200);
+    expect(await resetRes.json()).toMatchObject({
+      id: c1.id,
+      isManual: false,
+      startsOn: c1.startsOn,
+      endsOn: c1.endsOn,
+    });
+    const afterReset = await (
+      await app.request(`/api/cycle/project/${project.id}`)
+    ).json();
+    expect(afterReset.cycles[1]).toMatchObject({
+      id: c2.id,
+      startsOn: c2.startsOn,
+      endsOn: c2.endsOn,
+    });
+    expect(afterReset.cycles[2]).toMatchObject({
+      id: c3.id,
+      startsOn: c3.startsOn,
+      endsOn: c3.endsOn,
+    });
+
     // Put an open task in c2, then mark c2 as off (team recess):
     // 1. Open task jumps automatically to c3!
     // 2. An extra active cycle (#4) is queued so upcomingCount=2 active cycles remain!

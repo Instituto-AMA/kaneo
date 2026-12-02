@@ -4045,7 +4045,8 @@
 				"milestones": "Milestones",
 				"priorities": "Priority",
 				"title": "Breakdown",
-				"unlabeled": "Unlabeled"
+				"unlabeled": "Unlabeled",
+				"pointsProgress": "{{completed}}/{{scope}} pts"
 			},
 			"bulkSet": "Set cycle",
 			"bulkSetSuccess_other": "Updated cycle for {{count}} tasks",
@@ -4326,7 +4327,8 @@
 				"completionRate": "% completed",
 				"project": "Project",
 				"scopeChange": "Scope change",
-				"title": "By project"
+				"title": "By project",
+				"pointsValue": "{{value}} pts"
 			},
 			"emptyDescription": "Closed cycles appear here with delivery velocity, carry-over rates, and team breakdowns.",
 			"emptyTitle": "No closed cycles in this period",
@@ -4336,9 +4338,9 @@
 				"custom": "Custom range",
 				"from": "From date",
 				"label": "Period",
-				"last12": "Last 12 months",
-				"last3": "Last 3 months",
-				"last6": "Last 6 months",
+				"last12": "Last 12 cycles",
+				"last3": "Last 3 cycles",
+				"last6": "Last 6 cycles",
 				"to": "To date"
 			},
 			"selectedProjects_other": "{{count}} projects",

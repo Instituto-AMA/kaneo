@@ -4169,7 +4169,8 @@
 				"priorities": "Priority",
 				"milestones": "Milestones",
 				"labels": "Labels",
-				"unlabeled": "Unlabeled"
+				"unlabeled": "Unlabeled",
+				"pointsProgress": "{{completed}}/{{scope}} pts"
 			},
 			"outcomeGroups": {
 				"carriedOver": "Carried over",
@@ -4413,9 +4414,9 @@
 			"selectedProjects_other": "{{count}} projects",
 			"period": {
 				"label": "Period",
-				"last3": "Last 3 months",
-				"last6": "Last 6 months",
-				"last12": "Last 12 months",
+				"last3": "Last 3 cycles",
+				"last6": "Last 6 cycles",
+				"last12": "Last 12 cycles",
 				"custom": "Custom range",
 				"from": "From date",
 				"to": "To date"
@@ -4432,7 +4433,8 @@
 				"averageVelocity": "Avg velocity",
 				"completionRate": "% completed",
 				"carryOverRate": "% carried over",
-				"scopeChange": "Scope change"
+				"scopeChange": "Scope change",
+				"pointsValue": "{{value}} pts"
 			},
 			"byPerson": {
 				"title": "By person",

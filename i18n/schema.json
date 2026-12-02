@@ -17382,6 +17382,9 @@
 								},
 								"unlabeled": {
 									"type": "string"
+								},
+								"pointsProgress": {
+									"type": "string"
 								}
 							},
 							"required": [
@@ -17390,7 +17393,8 @@
 								"priorities",
 								"milestones",
 								"labels",
-								"unlabeled"
+								"unlabeled",
+								"pointsProgress"
 							]
 						},
 						"outcomeGroups": {
@@ -18572,6 +18576,9 @@
 								},
 								"scopeChange": {
 									"type": "string"
+								},
+								"pointsValue": {
+									"type": "string"
 								}
 							},
 							"required": [
@@ -18580,7 +18587,8 @@
 								"averageVelocity",
 								"completionRate",
 								"carryOverRate",
-								"scopeChange"
+								"scopeChange",
+								"pointsValue"
 							]
 						},
 						"byPerson": {

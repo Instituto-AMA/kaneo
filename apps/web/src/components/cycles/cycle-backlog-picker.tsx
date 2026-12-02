@@ -40,7 +40,10 @@ export function CycleBacklogPicker({
     return {
       value: task.id,
       label: code ? `${code} · ${task.title}` : task.title,
-      hint: task.estimate != null ? `${task.estimate} pts` : undefined,
+      hint:
+        task.estimate != null
+          ? t("tasks:estimate.pointsShort", { count: task.estimate })
+          : undefined,
     };
   });
 

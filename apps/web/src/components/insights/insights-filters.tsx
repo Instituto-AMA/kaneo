@@ -1,6 +1,7 @@
 import { Check, Filter } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { CycleDateField } from "@/components/cycles/cycle-date-field";
 import icons from "@/constants/project-icons";
 import { Button } from "@/components/ui/button";
 import {
@@ -92,20 +93,24 @@ export function InsightsFilters({
 
       {preset === "custom" && (
         <div className="flex items-center gap-1.5 text-xs">
-          <input
-            type="date"
+          <CycleDateField
+            size="xs"
+            clearable
             value={from}
-            aria-label={t("workspace:insights.period.from")}
-            onChange={(event) => onDateRangeChange(event.target.value, to)}
-            className="h-7 rounded-md border border-input bg-background px-2 text-foreground text-xs outline-none focus-visible:border-ring"
+            maxIso={to || undefined}
+            placeholder={t("workspace:insights.period.from")}
+            ariaLabel={t("workspace:insights.period.from")}
+            onChange={(nextFrom) => onDateRangeChange(nextFrom, to)}
           />
           <span className="text-muted-foreground">–</span>
-          <input
-            type="date"
+          <CycleDateField
+            size="xs"
+            clearable
             value={to}
-            aria-label={t("workspace:insights.period.to")}
-            onChange={(event) => onDateRangeChange(from, event.target.value)}
-            className="h-7 rounded-md border border-input bg-background px-2 text-foreground text-xs outline-none focus-visible:border-ring"
+            minIso={from || undefined}
+            placeholder={t("workspace:insights.period.to")}
+            ariaLabel={t("workspace:insights.period.to")}
+            onChange={(nextTo) => onDateRangeChange(from, nextTo)}
           />
         </div>
       )}

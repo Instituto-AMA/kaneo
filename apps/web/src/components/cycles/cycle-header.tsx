@@ -153,7 +153,7 @@ export function CycleHeader({
             <Button
               type="button"
               variant="outline"
-              size="sm"
+              size="xs"
               onClick={() => setEditDialogOpen(true)}
             >
               <SlidersHorizontal />

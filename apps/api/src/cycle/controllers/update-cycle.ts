@@ -1,4 +1,4 @@
-import { and, asc, eq, gt, inArray, isNull, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, isNull } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import db from "../../database";
 import {
@@ -8,9 +8,15 @@ import {
   taskTable,
 } from "../../database/schema";
 import { publishEvent } from "../../events";
-import { diffDays, nextRange, todayIn } from "../cycle-calendar";
+import {
+  currentCycleStart,
+  diffDays,
+  nextRange,
+  todayIn,
+} from "../cycle-calendar";
 import { EMPTY_CYCLE_PROGRESS, getCycleProgress } from "../cycle-progress";
 import { ensureCycles } from "../ensure-cycles";
+import { ensureNextActiveCycleInTx } from "../ensure-next-active-cycle";
 import { cascadeFollowingCycles } from "../plan-cycles";
 import { isCanceled, isCompleted } from "../task-outcome-sql";
 import { classifyCycleStatus, defaultCycleSettings } from "./cycle-settings";
@@ -138,10 +144,46 @@ export default async function updateCycle(id: string, body: UpdateCycleInput) {
             .set({ startsOn: item.startsOn, endsOn: item.endsOn })
             .where(eq(cycleTable.id, item.id));
         }
-      } else {
-        if (body.resetDates === true) {
-          nextIsManual = false;
+      } else if (body.resetDates === true) {
+        const precedingOpen = openCycles.filter(
+          (c) => c.number < existing.number,
+        );
+        const prevOpen = precedingOpen[precedingOpen.length - 1];
+        const today = todayIn(settings.timeZone, now);
+        const autoStart = prevOpen
+          ? prevOpen.endsOn
+          : currentCycleStart(settings, today);
+        const autoRange = nextRange(settings.cadence, autoStart);
+
+        nextStartsOn = autoRange.startsOn;
+        nextEndsOn = autoRange.endsOn;
+        nextIsManual = false;
+
+        await tx
+          .update(cycleTable)
+          .set({
+            name: normalizedName,
+            description: normalizedDescription,
+            startsOn: nextStartsOn,
+            endsOn: nextEndsOn,
+            isManual: false,
+            isOff: nextIsOff,
+          })
+          .where(eq(cycleTable.id, existing.id));
+
+        const followingOpen = openCycles.filter(
+          (c) => c.number > existing.number,
+        );
+        const cascaded = cascadeFollowingCycles(nextEndsOn, followingOpen, {
+          cadence: settings.cadence,
+        });
+        for (const item of cascaded) {
+          await tx
+            .update(cycleTable)
+            .set({ startsOn: item.startsOn, endsOn: item.endsOn })
+            .where(eq(cycleTable.id, item.id));
         }
+      } else {
         await tx
           .update(cycleTable)
           .set({
@@ -174,56 +216,12 @@ export default async function updateCycle(id: string, body: UpdateCycleInput) {
             .map((t) => t.id);
 
           if (openTaskIds.length > 0) {
-            let [nextActiveCycle] = await tx
-              .select()
-              .from(cycleTable)
-              .where(
-                and(
-                  eq(cycleTable.projectId, existing.projectId),
-                  isNull(cycleTable.closedAt),
-                  eq(cycleTable.isOff, false),
-                  gt(cycleTable.number, existing.number),
-                ),
-              )
-              .orderBy(asc(cycleTable.number))
-              .limit(1)
-              .for("update");
-
-            if (!nextActiveCycle) {
-              const allOpen = await tx
-                .select({ endsOn: cycleTable.endsOn })
-                .from(cycleTable)
-                .where(
-                  and(
-                    eq(cycleTable.projectId, existing.projectId),
-                    isNull(cycleTable.closedAt),
-                  ),
-                )
-                .orderBy(asc(cycleTable.number));
-
-              const tailEndsOn =
-                allOpen[allOpen.length - 1]?.endsOn ?? nextEndsOn;
-              const range = nextRange(settings.cadence, tailEndsOn);
-
-              const [maxRow] = await tx
-                .select({
-                  maxNumber: sql<number>`coalesce(max(${cycleTable.number}), 0)`,
-                })
-                .from(cycleTable)
-                .where(eq(cycleTable.projectId, existing.projectId));
-
-              const [created] = await tx
-                .insert(cycleTable)
-                .values({
-                  projectId: existing.projectId,
-                  number: Number(maxRow?.maxNumber ?? existing.number) + 1,
-                  startsOn: range.startsOn,
-                  endsOn: range.endsOn,
-                })
-                .returning();
-
-              nextActiveCycle = created;
-            }
+            const nextActiveCycle = await ensureNextActiveCycleInTx(tx, {
+              projectId: existing.projectId,
+              afterNumber: existing.number,
+              fallbackEndsOn: nextEndsOn,
+              settings,
+            });
 
             if (nextActiveCycle) {
               await tx

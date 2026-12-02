@@ -4252,7 +4252,8 @@
 				"priorities": "Prioridade",
 				"milestones": "Milestones",
 				"labels": "Etiquetas",
-				"unlabeled": "Sem etiqueta"
+				"unlabeled": "Sem etiqueta",
+				"pointsProgress": "{{completed}}/{{scope}} pts"
 			},
 			"outcomeGroups": {
 				"carriedOver": "Levadas ao próximo ciclo",
@@ -4506,9 +4507,9 @@
 			"selectedProjects_other": "{{count}} projetos",
 			"period": {
 				"label": "Período",
-				"last3": "Últimos 3 meses",
-				"last6": "Últimos 6 meses",
-				"last12": "Últimos 12 meses",
+				"last3": "Últimos 3 ciclos",
+				"last6": "Últimos 6 ciclos",
+				"last12": "Últimos 12 ciclos",
 				"custom": "Personalizado",
 				"from": "Data inicial",
 				"to": "Data final"
@@ -4525,7 +4526,8 @@
 				"averageVelocity": "Velocidade média",
 				"completionRate": "% concluído",
 				"carryOverRate": "% levado adiante",
-				"scopeChange": "Variação de escopo"
+				"scopeChange": "Variação de escopo",
+				"pointsValue": "{{value}} pts"
 			},
 			"byPerson": {
 				"title": "Por pessoa",

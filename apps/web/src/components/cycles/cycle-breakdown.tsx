@@ -147,9 +147,12 @@ export function CycleBreakdown({ breakdown }: CycleBreakdownProps) {
 
                 <div className="shrink-0 text-right text-muted-foreground text-xs tabular-nums">
                   <span className="font-medium text-foreground">
-                    {item.completedPoints}/{item.scopePoints}
+                    {t("tasks:cycles.breakdown.pointsProgress", {
+                      completed: item.completedPoints,
+                      scope: item.scopePoints,
+                    })}
                   </span>{" "}
-                  pts · {item.completedCount}/{item.scopeCount}
+                  · {item.completedCount}/{item.scopeCount}
                 </div>
               </div>
             );
