@@ -68,11 +68,18 @@ export const bulkUpdateBody = z.object({
     "removeLabel",
     "updateDueDate",
     "updateMilestone",
+    "updateCycle",
+    "updateEstimate",
   ]),
   value: z.string().nullable().optional().openapi({
     description:
-      "The new value for the chosen operation. Unused by `delete`; null clears an assignee, due date or milestone.",
+      "The new value for the chosen operation. Unused by `delete`; null clears an assignee, due date, milestone, cycle or estimate.",
   }),
+});
+
+const taskEstimateInput = z.number().int().min(0).max(100).nullable().openapi({
+  description:
+    "Effort estimate from 0 to 100 points, or null when unestimated.",
 });
 
 export const createTaskBody = z.object({
@@ -86,6 +93,10 @@ export const createTaskBody = z.object({
   milestoneId: z.string().optional().openapi({
     description: "A milestone of the same project.",
   }),
+  cycleId: z.string().nullable().optional().openapi({
+    description: "An open cycle of the same project.",
+  }),
+  estimate: taskEstimateInput.optional(),
   recurrence: taskRecurrenceSchema
     .optional()
     .openapi({ description: "Omit to create a task that does not repeat." }),
@@ -147,6 +158,7 @@ export const importTasksBody = z.object({
         description:
           "Assignable user's ID or email address. Emails match case-insensitively. Null, empty, or omitted leaves the task unassigned.",
       }),
+      estimate: taskEstimateInput.optional(),
     }),
   ),
 });
@@ -161,6 +173,15 @@ export const updateMilestoneBody = z.object({
   milestoneId: z.string().nullable().openapi({
     description: "Null removes the task from its milestone.",
   }),
+});
+export const updateCycleBody = z.object({
+  cycleId: z.string().nullable().openapi({
+    description:
+      "An open cycle of the task's project, or null to remove the task from its cycle.",
+  }),
+});
+export const updateEstimateBody = z.object({
+  estimate: taskEstimateInput,
 });
 export const updateRecurrenceBody = z.object({
   recurrence: z

@@ -26,6 +26,8 @@ import { publishTaskMutation } from "./task-mutation-effects";
 import { getSubtaskParentProjects } from "../get-subtask-parent-projects";
 import { assertValidPriority } from "../validate-task-fields";
 import { assertMilestoneInProject } from "../assert-milestone-in-project";
+import { assertCycleInProject } from "../assert-cycle-in-project";
+import { assertValidEstimate } from "./update-task-estimate";
 
 type BulkOperation =
   | "updateStatus"
@@ -35,7 +37,9 @@ type BulkOperation =
   | "addLabel"
   | "removeLabel"
   | "updateDueDate"
-  | "updateMilestone";
+  | "updateMilestone"
+  | "updateCycle"
+  | "updateEstimate";
 
 async function bulkUpdateTasks({
   taskIds,
@@ -571,6 +575,81 @@ async function bulkUpdateTasks({
 
       for (const projectId of projectIds)
         await publishEvent("project.updated", { projectId });
+
+      break;
+    }
+
+    case "updateCycle": {
+      const cycleId = value?.trim() || null;
+
+      const projectIds = [...new Set(tasks.map((t) => t.projectId))];
+      const cycleProjectId = projectIds[0];
+
+      if (cycleId && (!cycleProjectId || projectIds.length !== 1)) {
+        throw new HTTPException(400, {
+          message: "Cycle does not belong to the tasks' project",
+        });
+      }
+
+      const updated = await db.transaction(async (tx) => {
+        if (cycleId && cycleProjectId) {
+          await assertCycleInProject(cycleId, cycleProjectId, tx);
+        }
+
+        return tx
+          .update(taskTable)
+          .set({ cycleId })
+          .where(
+            and(
+              inArray(taskTable.id, foundIds),
+              inArray(taskTable.projectId, projectIds),
+            ),
+          )
+          .returning({ id: taskTable.id });
+      });
+
+      updatedCount = updated.length;
+
+      for (const projectId of projectIds) {
+        await publishEvent("project.updated", { projectId });
+      }
+
+      break;
+    }
+
+    case "updateEstimate": {
+      let estimate: number | null = null;
+      const trimmed = value?.trim() ?? "";
+      if (value !== null && value !== undefined && trimmed !== "") {
+        if (!/^-?\d+$/.test(trimmed)) {
+          throw new HTTPException(400, {
+            message: "Estimate must be an integer between 0 and 100",
+          });
+        }
+        estimate = Number(trimmed);
+        assertValidEstimate(estimate);
+      }
+
+      const projectIds = [...new Set(tasks.map((t) => t.projectId))];
+
+      const updated = await db.transaction(async (tx) =>
+        tx
+          .update(taskTable)
+          .set({ estimate })
+          .where(
+            and(
+              inArray(taskTable.id, foundIds),
+              inArray(taskTable.projectId, projectIds),
+            ),
+          )
+          .returning({ id: taskTable.id }),
+      );
+
+      updatedCount = updated.length;
+
+      for (const projectId of projectIds) {
+        await publishEvent("project.updated", { projectId });
+      }
 
       break;
     }

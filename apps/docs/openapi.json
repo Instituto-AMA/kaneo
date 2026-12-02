@@ -227,6 +227,22 @@
             ],
             "description": "The milestone the task belongs to, if any."
           },
+          "cycleId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The cycle the task belongs to, if any."
+          },
+          "estimate": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 100,
+            "description": "Effort estimate in points (0-100), or null when unestimated."
+          },
           "startDate": {
             "type": [
               "string",
@@ -1323,6 +1339,22 @@
               "null"
             ],
             "description": "The milestone the task belongs to, if any."
+          },
+          "cycleId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The cycle the task belongs to, if any."
+          },
+          "estimate": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 100,
+            "description": "Effort estimate in points (0-100), or null when unestimated."
           },
           "startDate": {
             "type": [
@@ -5073,6 +5105,734 @@
           "targetDate",
           "progress",
           "milestones"
+        ]
+      },
+      "ProjectCycles": {
+        "type": "object",
+        "properties": {
+          "settings": {
+            "$ref": "#/components/schemas/CycleSettings"
+          },
+          "today": {
+            "type": "string",
+            "description": "Current calendar date in the project's configured time zone."
+          },
+          "cycles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CycleWithProgress"
+            }
+          }
+        },
+        "required": [
+          "settings",
+          "today",
+          "cycles"
+        ]
+      },
+      "CycleSettings": {
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "type": "string"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "cadence": {
+            "type": "string",
+            "enum": [
+              "week",
+              "two_weeks",
+              "month"
+            ],
+            "description": "Cycle duration: 1 week, 2 weeks, or 1 calendar month."
+          },
+          "startWeekday": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 6
+          },
+          "upcomingCount": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 6
+          },
+          "timeZone": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "projectId",
+          "enabled",
+          "cadence",
+          "startWeekday",
+          "upcomingCount",
+          "timeZone",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "CycleWithProgress": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Cycle"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "string",
+                "enum": [
+                  "current",
+                  "upcoming",
+                  "closed"
+                ],
+                "description": "Lifecycle state relative to the project's configured time zone."
+              },
+              "progress": {
+                "$ref": "#/components/schemas/CycleProgress"
+              }
+            },
+            "required": [
+              "status",
+              "progress"
+            ]
+          }
+        ]
+      },
+      "CycleProgress": {
+        "type": "object",
+        "properties": {
+          "scopePoints": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "scopeCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "startedPoints": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "startedCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "completedPoints": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "completedCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "canceledPoints": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "canceledCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "carriedOverPoints": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "carriedOverCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "unestimatedCount": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "scopePoints",
+          "scopeCount",
+          "startedPoints",
+          "startedCount",
+          "completedPoints",
+          "completedCount",
+          "canceledPoints",
+          "canceledCount",
+          "carriedOverPoints",
+          "carriedOverCount",
+          "unestimatedCount"
+        ]
+      },
+      "Cycle": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "projectId": {
+            "type": "string"
+          },
+          "number": {
+            "type": "integer",
+            "exclusiveMinimum": 0
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "startsOn": {
+            "type": "string",
+            "description": "Inclusive start date (YYYY-MM-DD)."
+          },
+          "endsOn": {
+            "type": "string",
+            "description": "Exclusive end date (YYYY-MM-DD)."
+          },
+          "closedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "projectId",
+          "number",
+          "name",
+          "description",
+          "startsOn",
+          "endsOn",
+          "closedAt",
+          "createdAt"
+        ]
+      },
+      "WorkspaceInsights": {
+        "type": "object",
+        "properties": {
+          "projects": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "slug": {
+                  "type": "string"
+                },
+                "icon": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "slug",
+                "icon"
+              ]
+            }
+          },
+          "cycles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkspaceInsightsCyclePoint"
+            }
+          },
+          "byProject": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkspaceInsightsProjectSummary"
+            }
+          },
+          "byPerson": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkspaceInsightsPersonSummary"
+            }
+          }
+        },
+        "required": [
+          "projects",
+          "cycles",
+          "byProject",
+          "byPerson"
+        ]
+      },
+      "WorkspaceInsightsCyclePoint": {
+        "type": "object",
+        "properties": {
+          "cycleId": {
+            "type": "string"
+          },
+          "projectId": {
+            "type": "string"
+          },
+          "projectName": {
+            "type": "string"
+          },
+          "projectSlug": {
+            "type": "string"
+          },
+          "projectIcon": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "number": {
+            "type": "integer",
+            "exclusiveMinimum": 0
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "startsOn": {
+            "type": "string"
+          },
+          "endsOn": {
+            "type": "string"
+          },
+          "closedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "committedPoints": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "completedPoints": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "carriedOverPoints": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "initialScopePoints": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "scopeDeltaPoints": {
+            "type": "integer"
+          },
+          "movingAverageCompleted": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "cycleId",
+          "projectId",
+          "projectName",
+          "projectSlug",
+          "projectIcon",
+          "number",
+          "name",
+          "startsOn",
+          "endsOn",
+          "closedAt",
+          "committedPoints",
+          "completedPoints",
+          "carriedOverPoints",
+          "initialScopePoints",
+          "scopeDeltaPoints",
+          "movingAverageCompleted"
+        ]
+      },
+      "WorkspaceInsightsProjectSummary": {
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "type": "string"
+          },
+          "projectName": {
+            "type": "string"
+          },
+          "projectSlug": {
+            "type": "string"
+          },
+          "projectIcon": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "cycleCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "averageVelocity": {
+            "type": "number",
+            "minimum": 0
+          },
+          "completionRate": {
+            "type": "number",
+            "minimum": 0
+          },
+          "carryOverRate": {
+            "type": "number",
+            "minimum": 0
+          },
+          "totalScopeChangePoints": {
+            "type": "integer"
+          },
+          "scopeChangeRate": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "projectId",
+          "projectName",
+          "projectSlug",
+          "projectIcon",
+          "cycleCount",
+          "averageVelocity",
+          "completionRate",
+          "carryOverRate",
+          "totalScopeChangePoints",
+          "scopeChangeRate"
+        ]
+      },
+      "WorkspaceInsightsPersonSummary": {
+        "type": "object",
+        "properties": {
+          "assigneeId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "image": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "completedPoints": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "completedTasks": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "assigneeId",
+          "name",
+          "image",
+          "completedPoints",
+          "completedTasks"
+        ]
+      },
+      "CycleReport": {
+        "type": "object",
+        "properties": {
+          "cycle": {
+            "$ref": "#/components/schemas/CycleWithProgress"
+          },
+          "today": {
+            "type": "string"
+          },
+          "initialScopePoints": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "days": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "series": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CycleBurnupPoint"
+            }
+          },
+          "breakdown": {
+            "type": "object",
+            "properties": {
+              "assignees": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/CycleBreakdownItem"
+                }
+              },
+              "priorities": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/CycleBreakdownItem"
+                }
+              },
+              "milestones": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/CycleBreakdownItem"
+                }
+              },
+              "labels": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/CycleBreakdownItem"
+                }
+              }
+            },
+            "required": [
+              "assignees",
+              "priorities",
+              "milestones",
+              "labels"
+            ]
+          },
+          "carriedOverTasks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CycleOutcomeTask"
+            }
+          },
+          "outcomes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CycleOutcomeTask"
+            }
+          }
+        },
+        "required": [
+          "cycle",
+          "today",
+          "initialScopePoints",
+          "days",
+          "series",
+          "breakdown",
+          "carriedOverTasks",
+          "outcomes"
+        ]
+      },
+      "CycleBurnupPoint": {
+        "type": "object",
+        "properties": {
+          "day": {
+            "type": "string"
+          },
+          "scopePoints": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "scopeCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "startedPoints": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "completedPoints": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "completedCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "unestimatedCount": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "day",
+          "scopePoints",
+          "scopeCount",
+          "startedPoints",
+          "completedPoints",
+          "completedCount",
+          "unestimatedCount"
+        ]
+      },
+      "CycleBreakdownItem": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "color": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "image": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "scopePoints": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "scopeCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "completedPoints": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "completedCount": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "color",
+          "image",
+          "scopePoints",
+          "scopeCount",
+          "completedPoints",
+          "completedCount"
+        ]
+      },
+      "CycleOutcomeTask": {
+        "type": "object",
+        "properties": {
+          "taskId": {
+            "type": "string"
+          },
+          "number": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "priority": {
+            "type": "string"
+          },
+          "points": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "assigneeId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "assigneeName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "assigneeImage": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "milestoneId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "completed",
+              "carried_over",
+              "canceled"
+            ]
+          },
+          "carriedToCycleId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "carriedToCycleNumber": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "exclusiveMinimum": 0
+          }
+        },
+        "required": [
+          "taskId",
+          "number",
+          "title",
+          "status",
+          "priority",
+          "points",
+          "assigneeId",
+          "assigneeName",
+          "assigneeImage",
+          "milestoneId",
+          "outcome",
+          "carriedToCycleId",
+          "carriedToCycleNumber"
         ]
       },
       "ImportSourceProjectList": {
@@ -13053,7 +13813,9 @@
                       "addLabel",
                       "removeLabel",
                       "updateDueDate",
-                      "updateMilestone"
+                      "updateMilestone",
+                      "updateCycle",
+                      "updateEstimate"
                     ]
                   },
                   "value": {
@@ -13061,7 +13823,7 @@
                       "string",
                       "null"
                     ],
-                    "description": "The new value for the chosen operation. Unused by `delete`; null clears an assignee, due date or milestone."
+                    "description": "The new value for the chosen operation. Unused by `delete`; null clears an assignee, due date, milestone, cycle or estimate."
                   }
                 },
                 "required": [
@@ -13612,6 +14374,22 @@
                   "milestoneId": {
                     "type": "string",
                     "description": "A milestone of the same project."
+                  },
+                  "cycleId": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "description": "An open cycle of the same project."
+                  },
+                  "estimate": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": 0,
+                    "maximum": 100,
+                    "description": "Effort estimate from 0 to 100 points, or null when unestimated."
                   },
                   "recurrence": {
                     "allOf": [
@@ -14585,6 +15363,15 @@
                             "null"
                           ],
                           "description": "Assignable user's ID or email address. Emails match case-insensitively. Null, empty, or omitted leaves the task unassigned."
+                        },
+                        "estimate": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ],
+                          "minimum": 0,
+                          "maximum": 100,
+                          "description": "Effort estimate from 0 to 100 points, or null when unestimated."
                         }
                       },
                       "required": [
@@ -14904,6 +15691,202 @@
           },
           "400": {
             "description": "Milestone not in the task's project",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "No access to the project, or missing task:update permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Task not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiKeyRateLimited"
+          }
+        }
+      }
+    },
+    "/task/cycle/{id}": {
+      "put": {
+        "operationId": "updateTaskCycle",
+        "tags": [
+          "Tasks"
+        ],
+        "summary": "Update task cycle",
+        "description": "Put the task in an open cycle of its project, or send null to remove it from its cycle.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "cycleId": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "description": "An open cycle of the task's project, or null to remove the task from its cycle."
+                  }
+                },
+                "required": [
+                  "cycleId"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The updated task",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Task"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Cycle is closed or does not belong to the task's project",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "No access to the project, or missing task:update permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Task not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiKeyRateLimited"
+          }
+        }
+      }
+    },
+    "/task/estimate/{id}": {
+      "put": {
+        "operationId": "updateTaskEstimate",
+        "tags": [
+          "Tasks"
+        ],
+        "summary": "Update task estimate",
+        "description": "Set the task's effort estimate from 0 to 100 points, or send null to mark it unestimated.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "estimate": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": 0,
+                    "maximum": 100,
+                    "description": "Effort estimate from 0 to 100 points, or null when unestimated."
+                  }
+                },
+                "required": [
+                  "estimate"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The updated task",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Task"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Estimate must be an integer between 0 and 100",
             "content": {
               "application/json": {
                 "schema": {
@@ -27179,6 +28162,543 @@
           },
           "404": {
             "description": "Milestone not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiKeyRateLimited"
+          }
+        }
+      }
+    },
+    "/cycle/project/{projectId}": {
+      "get": {
+        "operationId": "getProjectCycles",
+        "tags": [
+          "Cycles"
+        ],
+        "summary": "List project cycles",
+        "description": "List a project's cycles (current, upcoming and closed) with their progress and cycle settings. Automatically closes expired cycles and schedules missing upcoming ones.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "projectId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Project cycles and settings",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectCycles"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "No access to the project, or missing read permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Project not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiKeyRateLimited"
+          }
+        }
+      }
+    },
+    "/cycle/project/{projectId}/settings": {
+      "get": {
+        "operationId": "getCycleSettings",
+        "tags": [
+          "Cycles"
+        ],
+        "summary": "Get project cycle settings",
+        "description": "Read the cycle cadence, start weekday, upcoming queue size and time zone of a project.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "projectId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Project cycle settings",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CycleSettings"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "No access to the project, or missing read permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Project not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiKeyRateLimited"
+          }
+        }
+      },
+      "put": {
+        "operationId": "updateCycleSettings",
+        "tags": [
+          "Cycles"
+        ],
+        "summary": "Update project cycle settings",
+        "description": "Enable or disable cycles, or change cadence, start weekday, upcoming count or time zone. Future unstarted cycles are rescheduled in sequence.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "projectId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "enabled": {
+                    "type": "boolean",
+                    "description": "Enable or disable automatic cycles for the project. Disabling preserves existing cycle history."
+                  },
+                  "cadence": {
+                    "type": "string",
+                    "enum": [
+                      "week",
+                      "two_weeks",
+                      "month"
+                    ],
+                    "description": "Cycle duration: 1 week, 2 weeks, or 1 calendar month."
+                  },
+                  "startWeekday": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 6,
+                    "description": "Start day of the week from 0 (Sunday) to 6 (Saturday). Defaults to 1 (Monday). Ignored when cadence is month."
+                  },
+                  "upcomingCount": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 6,
+                    "description": "Number of upcoming future cycles to keep pre-scheduled (1 to 6)."
+                  },
+                  "timeZone": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120,
+                    "description": "IANA time zone identifier, e.g. America/Sao_Paulo.",
+                    "example": "America/Sao_Paulo"
+                  }
+                },
+                "description": "Only supplied fields are updated. Enabling or changing cadence reschedules future cycles that have not started yet."
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated project cycle settings",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CycleSettings"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid settings",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "No access to the project, or missing project:update permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Project not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiKeyRateLimited"
+          }
+        }
+      }
+    },
+    "/cycle/workspace/{workspaceId}/insights": {
+      "get": {
+        "operationId": "getWorkspaceInsights",
+        "tags": [
+          "Cycles"
+        ],
+        "summary": "Get workspace cycle insights",
+        "description": "Aggregate cycle velocity, completion rate, carry-over rate, scope change and per-person delivery across accessible projects in a workspace.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "workspaceId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "description": "Include cycles ending after this date (YYYY-MM-DD).",
+              "example": "2026-12-01"
+            },
+            "required": false,
+            "description": "Include cycles ending after this date (YYYY-MM-DD).",
+            "name": "from",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "description": "Include cycles starting on or before this date (YYYY-MM-DD).",
+              "example": "2026-12-01"
+            },
+            "required": false,
+            "description": "Include cycles starting on or before this date (YYYY-MM-DD).",
+            "name": "to",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "description": "Limit each project to its N most recent closed cycles when no explicit date range is set."
+            },
+            "required": false,
+            "description": "Limit each project to its N most recent closed cycles when no explicit date range is set.",
+            "name": "lastCycles",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 4000,
+              "description": "Comma-separated project IDs to filter by, intersected with accessible projects."
+            },
+            "required": false,
+            "description": "Comma-separated project IDs to filter by, intersected with accessible projects.",
+            "name": "projectIds",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Workspace cycle insights",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkspaceInsights"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query parameters",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "No access to the workspace, or missing read permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Workspace not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiKeyRateLimited"
+          }
+        }
+      }
+    },
+    "/cycle/{id}/report": {
+      "get": {
+        "operationId": "getCycleReport",
+        "tags": [
+          "Cycles"
+        ],
+        "summary": "Get cycle report",
+        "description": "Get the summary, daily burn-up series, breakdowns by assignee, priority, milestone and label, and carried-over tasks of a cycle. Closed cycles read frozen outcomes from cycle_task_outcome.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Cycle report",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CycleReport"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "No access to the project, or missing read permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Cycle not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiKeyRateLimited"
+          }
+        }
+      }
+    },
+    "/cycle/{id}": {
+      "put": {
+        "operationId": "updateCycle",
+        "tags": [
+          "Cycles"
+        ],
+        "summary": "Update cycle",
+        "description": "Update a cycle's optional name or description.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 200,
+                    "description": "Optional custom cycle title. Send null or empty string to fall back to Cycle {number}."
+                  },
+                  "description": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 10000,
+                    "description": "Optional cycle goal or description."
+                  }
+                },
+                "description": "Update the cycle's custom name or description."
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated cycle",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CycleWithProgress"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid body",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "No access to the project, or missing project:update permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Cycle not found",
             "content": {
               "application/json": {
                 "schema": {

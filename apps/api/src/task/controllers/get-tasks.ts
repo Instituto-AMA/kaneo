@@ -188,6 +188,12 @@ async function getTasksPage(
     status: taskTable.status,
     priority: taskTable.priority,
     milestoneId: taskTable.milestoneId,
+    ...(options.publicOnly
+      ? {}
+      : {
+          cycleId: taskTable.cycleId,
+          estimate: taskTable.estimate,
+        }),
     startDate: taskTable.startDate,
     dueDate: taskTable.dueDate,
     recurrence: taskTable.recurrence,

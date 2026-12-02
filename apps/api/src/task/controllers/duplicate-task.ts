@@ -1,5 +1,5 @@
 import { createId } from "@paralleldrive/cuid2";
-import { and, eq, isNotNull } from "drizzle-orm";
+import { and, eq, isNotNull, isNull } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import db from "../../database";
 import {
@@ -7,6 +7,7 @@ import {
   columnTable,
   customFieldDefinitionTable,
   customFieldValueTable,
+  cycleTable,
   labelTable,
   projectTable,
   taskRelationTable,
@@ -376,6 +377,23 @@ async function duplicateTask({
         column?.id ?? null,
       );
 
+      let copiedCycleId: string | null = null;
+      if (sourceTask.cycleId) {
+        const [openCycle] = await tx
+          .select({ id: cycleTable.id })
+          .from(cycleTable)
+          .where(
+            and(
+              eq(cycleTable.id, sourceTask.cycleId),
+              eq(cycleTable.projectId, sourceTask.projectId),
+              isNull(cycleTable.closedAt),
+            ),
+          )
+          .limit(1)
+          .for("share");
+        copiedCycleId = openCycle?.id ?? null;
+      }
+
       const [task] = await tx
         .insert(taskTable)
         .values({
@@ -391,6 +409,8 @@ async function duplicateTask({
           priority: sourceTask.priority,
           // The copy stays in the source project, so its milestone still fits.
           milestoneId: sourceTask.milestoneId,
+          cycleId: copiedCycleId,
+          estimate: sourceTask.estimate,
           number: taskNumber,
           position: nextPosition,
         })

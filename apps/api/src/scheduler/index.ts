@@ -5,6 +5,7 @@ import { replayDeferredLabelFields } from "../plugins/sync/replay-deferred-label
 import * as Sentry from "@sentry/node";
 import { Cron } from "croner";
 import { checkDueDateReminders } from "./due-date-reminders";
+import { runCycleMaintenance } from "./cycle-maintenance";
 import { checkProjectWebhookReminders } from "./project-webhook-reminders";
 import { reconcileWorkspaceSeats } from "./seat-reconciliation";
 import { checkTrialReminders } from "./trial-reminders";
@@ -103,6 +104,13 @@ export function initializeScheduler(): void {
     new Cron(
       "17 * * * *",
       withCheckIn("seat-reconciliation", reconcileWorkspaceSeats),
+    ),
+  );
+  jobs.push(
+    new Cron(
+      "5 * * * *",
+      { protect: true },
+      withCheckIn("cycle-maintenance", () => runCycleMaintenance()),
     ),
   );
   jobs.push(

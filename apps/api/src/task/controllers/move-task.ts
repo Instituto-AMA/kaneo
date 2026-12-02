@@ -153,8 +153,9 @@ async function moveTask({
         columnId: resolvedColumn.id,
         number: nextTaskNumber,
         position: nextPosition,
-        // Milestones belong to a project, so the task leaves its milestone.
+        // Milestones and cycles belong to a project, so the task leaves them.
         milestoneId: null,
+        cycleId: null,
       })
       .where(
         and(
