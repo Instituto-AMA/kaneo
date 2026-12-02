@@ -7,14 +7,18 @@ import {
   columnTable,
   commentTable,
   customFieldDefinitionTable,
-  milestoneTable,
   customFieldValueTable,
+  cycleSnapshotTable,
+  cycleTable,
+  cycleTaskOutcomeTable,
   externalLinkTable,
   githubIntegrationTable,
   integrationTable,
   invitationTable,
   labelTable,
+  milestoneTable,
   notificationTable,
+  projectCycleSettingsTable,
   projectTable,
   sessionTable,
   taskRelationTable,
@@ -107,10 +111,73 @@ export const projectTableRelations = relations(
     assets: many(assetTable),
     columns: many(columnTable),
     milestones: many(milestoneTable),
+    cycleSettings: one(projectCycleSettingsTable),
+    cycles: many(cycleTable),
     workflowRules: many(workflowRuleTable),
     githubIntegration: many(githubIntegrationTable),
     integrations: many(integrationTable),
     notificationWorkspaceProjects: many(userNotificationWorkspaceProjectTable),
+  }),
+);
+
+export const projectCycleSettingsTableRelations = relations(
+  projectCycleSettingsTable,
+  ({ one }) => ({
+    project: one(projectTable, {
+      fields: [projectCycleSettingsTable.projectId],
+      references: [projectTable.id],
+    }),
+  }),
+);
+
+export const cycleTableRelations = relations(cycleTable, ({ one, many }) => ({
+  project: one(projectTable, {
+    fields: [cycleTable.projectId],
+    references: [projectTable.id],
+  }),
+  tasks: many(taskTable),
+  snapshots: many(cycleSnapshotTable),
+  outcomes: many(cycleTaskOutcomeTable, { relationName: "outcomeCycle" }),
+  carriedOverOutcomes: many(cycleTaskOutcomeTable, {
+    relationName: "carriedToCycle",
+  }),
+}));
+
+export const cycleSnapshotTableRelations = relations(
+  cycleSnapshotTable,
+  ({ one }) => ({
+    cycle: one(cycleTable, {
+      fields: [cycleSnapshotTable.cycleId],
+      references: [cycleTable.id],
+    }),
+  }),
+);
+
+export const cycleTaskOutcomeTableRelations = relations(
+  cycleTaskOutcomeTable,
+  ({ one }) => ({
+    cycle: one(cycleTable, {
+      fields: [cycleTaskOutcomeTable.cycleId],
+      references: [cycleTable.id],
+      relationName: "outcomeCycle",
+    }),
+    task: one(taskTable, {
+      fields: [cycleTaskOutcomeTable.taskId],
+      references: [taskTable.id],
+    }),
+    assignee: one(userTable, {
+      fields: [cycleTaskOutcomeTable.assigneeId],
+      references: [userTable.id],
+    }),
+    milestone: one(milestoneTable, {
+      fields: [cycleTaskOutcomeTable.milestoneId],
+      references: [milestoneTable.id],
+    }),
+    carriedToCycle: one(cycleTable, {
+      fields: [cycleTaskOutcomeTable.carriedToCycleId],
+      references: [cycleTable.id],
+      relationName: "carriedToCycle",
+    }),
   }),
 );
 
@@ -145,6 +212,7 @@ export const milestoneTableRelations = relations(
       references: [projectTable.id],
     }),
     tasks: many(taskTable),
+    cycleTaskOutcomes: many(cycleTaskOutcomeTable),
   }),
 );
 
@@ -165,6 +233,11 @@ export const taskTableRelations = relations(taskTable, ({ one, many }) => ({
     fields: [taskTable.milestoneId],
     references: [milestoneTable.id],
   }),
+  cycle: one(cycleTable, {
+    fields: [taskTable.cycleId],
+    references: [cycleTable.id],
+  }),
+  cycleOutcomes: many(cycleTaskOutcomeTable),
   timeEntries: many(timeEntryTable),
   activities: many(activityTable),
   comments: many(commentTable),

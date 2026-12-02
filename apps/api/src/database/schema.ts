@@ -2,12 +2,16 @@ import { createId } from "@paralleldrive/cuid2";
 import { relations, sql } from "drizzle-orm";
 import {
   boolean,
+  check,
   customType,
+  date,
   foreignKey,
   index,
   integer,
   jsonb,
   pgTable,
+  primaryKey,
+  smallint,
   text,
   timestamp,
   unique,
@@ -754,6 +758,78 @@ export const milestoneDependencyTable = pgTable(
   ],
 );
 
+export type CycleCadence = "week" | "two_weeks" | "month";
+export type CycleTaskOutcomeKind = "completed" | "carried_over" | "canceled";
+
+export const projectCycleSettingsTable = pgTable(
+  "project_cycle_settings",
+  {
+    projectId: text("project_id")
+      .primaryKey()
+      .references(() => projectTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    enabled: boolean("enabled").notNull().default(false),
+    cadence: text("cadence")
+      .$type<CycleCadence>()
+      .notNull()
+      .default("two_weeks"),
+    startWeekday: smallint("start_weekday").notNull().default(1),
+    upcomingCount: smallint("upcoming_count").notNull().default(2),
+    timeZone: text("time_zone").notNull().default("UTC"),
+    createdAt: timestamp("created_at", { mode: "date" })
+      .default(utcNow)
+      .notNull(),
+    updatedAt: timestamp("updated_at", { mode: "date" })
+      .default(utcNow)
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [
+    check(
+      "project_cycle_settings_cadence_check",
+      sql`${table.cadence} in ('week', 'two_weeks', 'month')`,
+    ),
+    check(
+      "project_cycle_settings_start_weekday_check",
+      sql`${table.startWeekday} between 0 and 6`,
+    ),
+    check(
+      "project_cycle_settings_upcoming_count_check",
+      sql`${table.upcomingCount} between 1 and 6`,
+    ),
+  ],
+);
+
+export const cycleTable = pgTable(
+  "cycle",
+  {
+    id: text("id")
+      .$defaultFn(() => createId())
+      .primaryKey(),
+    projectId: text("project_id")
+      .notNull()
+      .references(() => projectTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    number: integer("number").notNull(),
+    name: text("name"),
+    description: text("description"),
+    startsOn: date("starts_on", { mode: "string" }).notNull(),
+    endsOn: date("ends_on", { mode: "string" }).notNull(),
+    closedAt: timestamp("closed_at", { mode: "date" }),
+    createdAt: timestamp("created_at", { mode: "date" })
+      .default(utcNow)
+      .notNull(),
+  },
+  (table) => [
+    unique("cycle_project_number_unique").on(table.projectId, table.number),
+    index("cycle_project_starts_on_idx").on(table.projectId, table.startsOn),
+  ],
+);
+
 export const taskTable = pgTable(
   "task",
   {
@@ -786,6 +862,11 @@ export const taskTable = pgTable(
       onDelete: "set null",
       onUpdate: "cascade",
     }),
+    estimate: integer("estimate"),
+    cycleId: text("cycle_id").references(() => cycleTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
     startDate: timestamp("start_date", { mode: "date" }),
     dueDate: timestamp("due_date", { mode: "date" }),
     recurrence: jsonb("recurrence").$type<TaskRecurrence>(),
@@ -808,7 +889,73 @@ export const taskTable = pgTable(
     index("task_assigneeId_idx").on(table.userId),
     index("task_columnId_idx").on(table.columnId),
     index("task_milestoneId_idx").on(table.milestoneId),
+    index("task_cycleId_idx").on(table.cycleId),
     unique("task_project_number_unique").on(table.projectId, table.number),
+    check("task_estimate_check", sql`${table.estimate} between 0 and 100`),
+  ],
+);
+
+export const cycleSnapshotTable = pgTable(
+  "cycle_snapshot",
+  {
+    cycleId: text("cycle_id")
+      .notNull()
+      .references(() => cycleTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    day: date("day", { mode: "string" }).notNull(),
+    scopePoints: integer("scope_points").notNull().default(0),
+    scopeCount: integer("scope_count").notNull().default(0),
+    startedPoints: integer("started_points").notNull().default(0),
+    completedPoints: integer("completed_points").notNull().default(0),
+    completedCount: integer("completed_count").notNull().default(0),
+    unestimatedCount: integer("unestimated_count").notNull().default(0),
+  },
+  (table) => [primaryKey({ columns: [table.cycleId, table.day] })],
+);
+
+export const cycleTaskOutcomeTable = pgTable(
+  "cycle_task_outcome",
+  {
+    cycleId: text("cycle_id")
+      .notNull()
+      .references(() => cycleTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    taskId: text("task_id")
+      .notNull()
+      .references(() => taskTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    points: integer("points"),
+    assigneeId: text("assignee_id").references(() => userTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    priority: text("priority").notNull(),
+    milestoneId: text("milestone_id").references(() => milestoneTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    outcome: text("outcome").$type<CycleTaskOutcomeKind>().notNull(),
+    carriedToCycleId: text("carried_to_cycle_id").references(
+      () => cycleTable.id,
+      {
+        onDelete: "set null",
+        onUpdate: "cascade",
+      },
+    ),
+  },
+  (table) => [
+    primaryKey({ columns: [table.cycleId, table.taskId] }),
+    index("cycle_task_outcome_taskId_idx").on(table.taskId),
+    check(
+      "cycle_task_outcome_outcome_check",
+      sql`${table.outcome} in ('completed', 'carried_over', 'canceled')`,
+    ),
   ],
 );
 

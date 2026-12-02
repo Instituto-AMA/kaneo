@@ -1,7 +1,7 @@
 import { count, eq, inArray, sql } from "drizzle-orm";
+import { isCanceled, isCompleted } from "../../cycle/task-outcome-sql";
 import db from "../../database";
 import { columnTable, taskTable } from "../../database/schema";
-import { CANCELED_COLUMN_SLUGS } from "../canceled-column-slugs";
 
 export type MilestoneProgress = {
   total: number;
@@ -16,14 +16,6 @@ export const EMPTY_PROGRESS: MilestoneProgress = {
   planned: 0,
   canceled: 0,
 };
-
-// An archived task counts as completed even if it sat in a canceled column.
-// A backlog task has no column, so the comparison is null there: coalesce
-// keeps it a plain false instead of dropping the task from every count.
-const isCanceled = sql`coalesce(${taskTable.status} <> 'archived' and ${columnTable.isFinal} = true and regexp_replace(${columnTable.slug}, '-[0-9]+$', '') in (${sql.join(
-  CANCELED_COLUMN_SLUGS.map((slug) => sql`${slug}`),
-  sql`, `,
-)}), false)`;
 
 export async function getMilestoneProgress(
   milestoneIds: string[],
@@ -41,9 +33,7 @@ export async function getMilestoneProgress(
     .select({
       milestoneId: taskTable.milestoneId,
       total: count(sql`case when not ${isCanceled} then 1 end`),
-      completed: count(
-        sql`case when not ${isCanceled} and (${columnTable.isFinal} = true or ${taskTable.status} in ('done', 'archived')) then 1 end`,
-      ),
+      completed: count(sql`case when ${isCompleted} then 1 end`),
       planned: count(sql`case when ${taskTable.status} = 'planned' then 1 end`),
       canceled: count(sql`case when ${isCanceled} then 1 end`),
     })
