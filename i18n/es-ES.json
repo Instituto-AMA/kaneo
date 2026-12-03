@@ -3916,7 +3916,14 @@
 			"priorityPlaceholder": "Establecer prioridad…",
 			"assigneePlaceholder": "Asignar a…",
 			"labelPlaceholder": "Añadir etiqueta…",
-			"columnPlaceholder": "Mover a la columna…"
+			"columnPlaceholder": "Mover a la columna…",
+			"labelModeAdd": "Add",
+			"labelModeRemove": "Remove",
+			"noLabelsToRemove": "No labels on selected tasks",
+			"removeLabel": "Remove Label",
+			"removeLabelError": "Failed to remove label",
+			"removeLabelPlaceholder": "Remove label…",
+			"removeLabelSuccess": "Label removed from {{count}} tasks"
 		},
 		"move": {
 			"title": "Mover tarea",

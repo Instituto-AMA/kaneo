@@ -3804,7 +3804,14 @@
 			"priorityPlaceholder": "우선순위 설정…",
 			"assigneePlaceholder": "담당자 지정…",
 			"labelPlaceholder": "라벨 추가…",
-			"columnPlaceholder": "열로 이동…"
+			"columnPlaceholder": "열로 이동…",
+			"labelModeAdd": "Add",
+			"labelModeRemove": "Remove",
+			"noLabelsToRemove": "No labels on selected tasks",
+			"removeLabel": "Remove Label",
+			"removeLabelError": "Failed to remove label",
+			"removeLabelPlaceholder": "Remove label…",
+			"removeLabelSuccess": "Label removed from {{count}} tasks"
 		},
 		"editor": {
 			"table": {

@@ -6,7 +6,9 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { barButtonClass } from "./bar-button-class";
+import { cn } from "@/lib/cn";
+import type { ShortcutId } from "@/lib/shortcuts/catalog";
+import { barButtonClass, barIconButtonClass } from "./bar-button-class";
 import { BarTooltip } from "./bar-tooltip";
 import type { BulkPicker } from "./bulk-request-store";
 import { useBulkPickerRequest } from "./use-bulk-picker-request";
@@ -19,6 +21,8 @@ type BulkOptionPopoverProps = {
   onSelect: (value: string) => void;
   className?: string;
   picker?: BulkPicker;
+  shortcutId?: ShortcutId;
+  showLabel?: boolean;
   onDismiss?: () => void;
   returnFocus?: () => HTMLElement | null;
 };
@@ -31,6 +35,8 @@ export function BulkOptionPopover({
   onSelect,
   className,
   picker,
+  shortcutId,
+  showLabel = false,
   onDismiss,
   returnFocus,
 }: BulkOptionPopoverProps) {
@@ -57,19 +63,26 @@ export function BulkOptionPopover({
         onDismiss?.();
       }}
     >
-      <BarTooltip label={label}>
+      <BarTooltip
+        label={label}
+        shortcutId={shortcutId}
+        onlyWhenCompact={showLabel}
+      >
         <PopoverTrigger
           render={
             <button
               type="button"
-              className={
-                className ? `${barButtonClass} ${className}` : barButtonClass
-              }
+              className={cn(
+                showLabel ? barButtonClass : barIconButtonClass,
+                className,
+              )}
             />
           }
         >
           {icon}
-          <span className="max-lg:sr-only">{label}</span>
+          <span className={showLabel ? "max-lg:sr-only" : "sr-only"}>
+            {label}
+          </span>
         </PopoverTrigger>
       </BarTooltip>
       <PopoverContent

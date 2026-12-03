@@ -7,7 +7,8 @@ import {
   MenuSeparator,
   MenuTrigger,
 } from "@/components/ui/menu";
-import { barButtonClass } from "./bar-button-class";
+import { barIconButtonClass } from "./bar-button-class";
+import { BarTooltip } from "./bar-tooltip";
 
 type BulkMoreMenuProps = {
   onSearch: () => void;
@@ -21,20 +22,23 @@ export function BulkMoreMenu({
   onDelete,
 }: BulkMoreMenuProps) {
   const { t } = useTranslation();
+  const label = t("tasks:bulk.moreActions");
 
   return (
     <Menu>
-      <MenuTrigger
-        render={
-          <button
-            type="button"
-            aria-label={t("tasks:bulk.moreActions")}
-            className={`${barButtonClass} w-7 justify-center px-0`}
-          />
-        }
-      >
-        <MoreHorizontal />
-      </MenuTrigger>
+      <BarTooltip label={label}>
+        <MenuTrigger
+          render={
+            <button
+              type="button"
+              aria-label={label}
+              className={barIconButtonClass}
+            />
+          }
+        >
+          <MoreHorizontal />
+        </MenuTrigger>
+      </BarTooltip>
       <MenuPopup side="top" align="end" sideOffset={8} className="min-w-52">
         <MenuItem onClick={onSearch}>
           <Search />

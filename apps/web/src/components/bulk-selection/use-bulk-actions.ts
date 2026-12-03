@@ -21,6 +21,7 @@ import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { PriorityGlyph } from "@/components/task-chips/priority-glyph";
 import { type ToastIcon, toast } from "@/lib/toast";
 import { useCachedProject } from "@/hooks/queries/task/use-cached-project";
+import { getBulkLabelSets } from "./bulk-label-sets";
 
 export function useBulkActions(
   selectedTaskIds: Set<string>,
@@ -42,16 +43,16 @@ export function useBulkActions(
   const [deleteCount, setDeleteCount] = useState<number | null>(null);
   const [lastDeleteCount, setLastDeleteCount] = useState(0);
 
-  const labels = useMemo(() => {
-    const byName = new Map<string, (typeof workspaceLabels)[number]>();
-    for (const label of workspaceLabels) {
-      const existing = byName.get(label.name);
-      if (!existing || (label.taskId === null && existing.taskId !== null)) {
-        byName.set(label.name, label);
-      }
-    }
-    return Array.from(byName.values());
-  }, [workspaceLabels]);
+  const { labels, removableLabels } = useMemo(() => {
+    const projectTasks = project
+      ? [
+          ...project.columns.flatMap((column) => column.tasks),
+          ...project.plannedTasks,
+          ...project.archivedTasks,
+        ]
+      : [];
+    return getBulkLabelSets(workspaceLabels, selectedTaskIds, projectTasks);
+  }, [workspaceLabels, selectedTaskIds, project]);
 
   const count = selectedTaskIds.size;
   const taskIds = () => Array.from(selectedTaskIds);
@@ -77,6 +78,7 @@ export function useBulkActions(
     columns: project?.columns ?? [],
     members,
     labels,
+    removableLabels,
     permissions: {
       edit: canUpdateTasks(),
       delete: canDeleteTasks(),
@@ -132,6 +134,13 @@ export function useBulkActions(
         t("tasks:bulk.addLabelSuccess", { count }),
         TagIcon,
         t("tasks:bulk.addLabelError"),
+      ),
+    removeLabel: (labelId: string) =>
+      run(
+        () => operations.bulkRemoveLabel({ taskIds: taskIds(), labelId }),
+        t("tasks:bulk.removeLabelSuccess", { count }),
+        TagIcon,
+        t("tasks:bulk.removeLabelError"),
       ),
     setDueDate: (date: Date | undefined) =>
       run(

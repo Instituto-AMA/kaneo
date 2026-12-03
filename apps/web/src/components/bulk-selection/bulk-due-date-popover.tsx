@@ -7,7 +7,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { barButtonClass } from "./bar-button-class";
+import { barIconButtonClass } from "./bar-button-class";
 import { BarTooltip } from "./bar-tooltip";
 import { useBulkPickerRequest } from "./use-bulk-picker-request";
 
@@ -42,12 +42,12 @@ export function BulkDueDatePopover({
         else onDismiss?.();
       }}
     >
-      <BarTooltip label={label}>
+      <BarTooltip label={label} shortcutId="setDueDate">
         <PopoverTrigger
-          render={<button type="button" className={barButtonClass} />}
+          render={<button type="button" className={barIconButtonClass} />}
         >
           <CalendarDays />
-          <span className="max-lg:sr-only">{label}</span>
+          <span className="sr-only">{label}</span>
         </PopoverTrigger>
       </BarTooltip>
       <PopoverContent
