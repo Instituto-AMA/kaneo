@@ -3788,7 +3788,14 @@
 			"priorityPlaceholder": "Đặt mức ưu tiên…",
 			"assigneePlaceholder": "Giao cho…",
 			"labelPlaceholder": "Thêm nhãn…",
-			"columnPlaceholder": "Chuyển sang cột…"
+			"columnPlaceholder": "Chuyển sang cột…",
+			"labelModeAdd": "Add",
+			"labelModeRemove": "Remove",
+			"noLabelsToRemove": "No labels on selected tasks",
+			"removeLabel": "Remove Label",
+			"removeLabelError": "Failed to remove label",
+			"removeLabelPlaceholder": "Remove label…",
+			"removeLabelSuccess": "Label removed from {{count}} tasks"
 		},
 		"editor": {
 			"table": {

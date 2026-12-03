@@ -3852,6 +3852,12 @@
 			"addLabel": "Add Label",
 			"addLabelSuccess": "Label added to {{count}} tasks",
 			"addLabelError": "Failed to add label",
+			"removeLabel": "Remove Label",
+			"removeLabelSuccess": "Label removed from {{count}} tasks",
+			"removeLabelError": "Failed to remove label",
+			"labelModeAdd": "Add",
+			"labelModeRemove": "Remove",
+			"noLabelsToRemove": "No labels on selected tasks",
 			"updateDueDateError": "Failed to update due date",
 			"actions": "Actions",
 			"searchActions": "Search actions...",
@@ -3864,6 +3870,7 @@
 			"priorityPlaceholder": "Set priority…",
 			"assigneePlaceholder": "Assign to…",
 			"labelPlaceholder": "Add label…",
+			"removeLabelPlaceholder": "Remove label…",
 			"columnPlaceholder": "Move to column…"
 		},
 		"editor": {

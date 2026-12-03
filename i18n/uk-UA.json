@@ -3974,7 +3974,14 @@
 			"priorityPlaceholder": "Встановити пріоритет…",
 			"assigneePlaceholder": "Призначити…",
 			"labelPlaceholder": "Додати мітку…",
-			"columnPlaceholder": "Перемістити в колонку…"
+			"columnPlaceholder": "Перемістити в колонку…",
+			"labelModeAdd": "Add",
+			"labelModeRemove": "Remove",
+			"noLabelsToRemove": "No labels on selected tasks",
+			"removeLabel": "Remove Label",
+			"removeLabelError": "Failed to remove label",
+			"removeLabelPlaceholder": "Remove label…",
+			"removeLabelSuccess": "Label removed from {{count}} tasks"
 		},
 		"editor": {
 			"table": {

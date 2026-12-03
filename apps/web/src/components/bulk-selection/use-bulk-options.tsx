@@ -22,7 +22,8 @@ const PRIORITIES = ["urgent", "high", "medium", "low", "no-priority"];
 
 export function useBulkOptions(actions: BulkActions) {
   const { t } = useTranslation();
-  const { columns, members, labels, projectId } = actions;
+  const { columns, members, labels, removableLabels, count, projectId } =
+    actions;
   const { data: milestones = [] } = useGetMilestones(projectId);
   const { data: cycleData } = useGetProjectCycles(projectId);
 
@@ -52,6 +53,11 @@ export function useBulkOptions(actions: BulkActions) {
     const labelOptions: OptionMenuItem[] = labels.map((label) => ({
       value: label.id,
       label: label.name,
+      selected: count > 0 && label.assignedCount === count,
+      hint:
+        count > 1 && label.assignedCount > 0 && label.assignedCount < count
+          ? `${label.assignedCount}/${count}`
+          : undefined,
       icon: (
         <span
           className="size-2 rounded-full"
@@ -59,6 +65,19 @@ export function useBulkOptions(actions: BulkActions) {
         />
       ),
     }));
+    const removableLabelOptions: OptionMenuItem[] = removableLabels.map(
+      (label) => ({
+        value: label.id,
+        label: label.name,
+        hint: count > 1 ? String(label.assignedCount) : undefined,
+        icon: (
+          <span
+            className="size-2 rounded-full"
+            style={{ backgroundColor: resolveLabelColor(label.color) }}
+          />
+        ),
+      }),
+    );
     const milestoneOptions: OptionMenuItem[] = [
       { value: "none", label: t("tasks:milestones.noMilestone") },
       ...milestones.map((milestone) => ({
@@ -118,6 +137,16 @@ export function useBulkOptions(actions: BulkActions) {
       estimateOptions,
       memberOptions,
       labelOptions,
+      removableLabelOptions,
     };
-  }, [columns, members, labels, milestones, cycleData, t]);
+  }, [
+    columns,
+    members,
+    labels,
+    removableLabels,
+    count,
+    milestones,
+    cycleData,
+    t,
+  ]);
 }

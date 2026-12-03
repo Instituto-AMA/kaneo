@@ -3900,6 +3900,12 @@
 			"addLabel": "Adicionar etiqueta",
 			"addLabelSuccess": "Etiqueta adicionada a {{count}} tarefas",
 			"addLabelError": "Falha ao adicionar etiqueta",
+			"removeLabel": "Remover etiqueta",
+			"removeLabelSuccess": "Etiqueta removida de {{count}} tarefas",
+			"removeLabelError": "Falha ao remover etiqueta",
+			"labelModeAdd": "Adicionar",
+			"labelModeRemove": "Remover",
+			"noLabelsToRemove": "Nenhuma etiqueta nas tarefas selecionadas",
 			"updateDueDateError": "Falha ao atualizar data de vencimento",
 			"actions": "Ações",
 			"searchActions": "Buscar ações...",
@@ -3912,6 +3918,7 @@
 			"priorityPlaceholder": "Definir prioridade…",
 			"assigneePlaceholder": "Atribuir a…",
 			"labelPlaceholder": "Adicionar etiqueta…",
+			"removeLabelPlaceholder": "Remover etiqueta…",
 			"columnPlaceholder": "Mover para a coluna…"
 		},
 		"editor": {

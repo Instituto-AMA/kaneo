@@ -15994,6 +15994,42 @@
 						"addLabelError": {
 							"type": "string"
 						},
+						"removeLabel": {
+							"type": "string"
+						},
+						"removeLabelSuccess": {
+							"type": "string"
+						},
+						"removeLabelSuccess_zero": {
+							"type": "string"
+						},
+						"removeLabelSuccess_one": {
+							"type": "string"
+						},
+						"removeLabelSuccess_two": {
+							"type": "string"
+						},
+						"removeLabelSuccess_few": {
+							"type": "string"
+						},
+						"removeLabelSuccess_many": {
+							"type": "string"
+						},
+						"removeLabelSuccess_other": {
+							"type": "string"
+						},
+						"removeLabelError": {
+							"type": "string"
+						},
+						"labelModeAdd": {
+							"type": "string"
+						},
+						"labelModeRemove": {
+							"type": "string"
+						},
+						"noLabelsToRemove": {
+							"type": "string"
+						},
 						"updateDueDateError": {
 							"type": "string"
 						},
@@ -16030,6 +16066,9 @@
 						"labelPlaceholder": {
 							"type": "string"
 						},
+						"removeLabelPlaceholder": {
+							"type": "string"
+						},
 						"columnPlaceholder": {
 							"type": "string"
 						}
@@ -16051,6 +16090,11 @@
 						"updatePriorityError",
 						"addLabel",
 						"addLabelError",
+						"removeLabel",
+						"removeLabelError",
+						"labelModeAdd",
+						"labelModeRemove",
+						"noLabelsToRemove",
 						"updateDueDateError",
 						"actions",
 						"searchActions",
@@ -16063,6 +16107,7 @@
 						"priorityPlaceholder",
 						"assigneePlaceholder",
 						"labelPlaceholder",
+						"removeLabelPlaceholder",
 						"columnPlaceholder"
 					]
 				},
