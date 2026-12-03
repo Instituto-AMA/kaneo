@@ -19,6 +19,9 @@ async function createTask(
   customFields?: { fieldId: string; value: string }[],
   draftAssetIds?: string[],
   recurrence?: CreateTaskRequest["recurrence"],
+  milestoneId?: string,
+  cycleId?: string | null,
+  estimate?: number | null,
 ) {
   if (!projectId) {
     throw new Error("No project selected for task creation");
@@ -36,6 +39,9 @@ async function createTask(
       recurrence,
       customFields,
       draftAssetIds,
+      ...(milestoneId ? { milestoneId } : {}),
+      ...(cycleId !== undefined ? { cycleId } : {}),
+      ...(estimate !== undefined ? { estimate } : {}),
     },
     param: { projectId },
   });

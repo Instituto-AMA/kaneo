@@ -1,7 +1,7 @@
 import type { PluginProjectColumn } from "@kaneo/plugin-sdk/web";
 import { useT } from "@kaneo/plugin-sdk/web";
-import { isWeekend } from "date-fns";
-import { type RefObject, useRef } from "react";
+import { isToday, isWeekend } from "date-fns";
+import { type RefObject, useMemo, useRef } from "react";
 import { cn } from "./cn.js";
 import { GanttDayHeader } from "./gantt-day-header.js";
 import { GanttTaskRow } from "./gantt-task-row.js";
@@ -18,6 +18,7 @@ type GanttChartProps = {
   projectSlug: string | undefined;
   showTaskRail: boolean;
   isMobile: boolean;
+  compact?: boolean;
   railWidthRem: number;
   todayCellRef: RefObject<HTMLDivElement | null>;
   onOpenTask: (taskId: string) => void;
@@ -31,6 +32,7 @@ export function GanttChart({
   projectSlug,
   showTaskRail,
   isMobile,
+  compact = false,
   railWidthRem,
   todayCellRef,
   onOpenTask,
@@ -42,6 +44,11 @@ export function GanttChart({
   const scrollRef = useRef<HTMLDivElement>(null);
   usePanAndSlide(scrollRef, timeline, pixelsPerDay, onShowDate);
   const railOffsetRem = showTaskRail ? railWidthRem : 0;
+
+  const finalSlugs = useMemo(
+    () => new Set(columns.filter((col) => col.isFinal).map((col) => col.slug)),
+    [columns],
+  );
 
   return (
     <div
@@ -55,6 +62,7 @@ export function GanttChart({
           timeline={timeline}
           showTaskRail={showTaskRail}
           isMobile={isMobile}
+          compact={compact}
           railWidthRem={railWidthRem}
           todayCellRef={todayCellRef}
         />
@@ -62,22 +70,33 @@ export function GanttChart({
         <div className="gantt:relative">
           <div
             ref={timelineTrackRef}
-            className="gantt:absolute gantt:inset-y-0 gantt:z-0 gantt:grid"
+            className="gantt:pointer-events-none gantt:absolute gantt:inset-y-0 gantt:z-0 gantt:grid"
             style={{
               left: `${railOffsetRem}rem`,
               gridTemplateColumns: timeline.gridTemplateColumns,
               width: `${timeline.timelineMinWidthRem}rem`,
             }}
           >
-            {timeline.days.map((day) => (
-              <div
-                key={`bg-line-${day.toISOString()}`}
-                className={cn(
-                  "gantt:h-full gantt:min-h-0 gantt:border-r gantt:border-border/60",
-                  isWeekend(day) && "gantt:bg-muted/25",
-                )}
-              />
-            ))}
+            {timeline.days.map((day) => {
+              const currentDay = isToday(day);
+              return (
+                <div
+                  key={`bg-line-${day.toISOString()}`}
+                  className={cn(
+                    "gantt:relative gantt:h-full gantt:min-h-0 gantt:border-r gantt:border-border/45",
+                    isWeekend(day) && "gantt:bg-muted/20",
+                    currentDay && "gantt:bg-primary/[0.03]",
+                  )}
+                >
+                  {currentDay && (
+                    <span
+                      aria-hidden="true"
+                      className="gantt:absolute gantt:inset-y-0 gantt:left-1/2 gantt:w-0.5 gantt:-translate-x-1/2 gantt:bg-primary/55"
+                    />
+                  )}
+                </div>
+              );
+            })}
           </div>
 
           <div className="gantt:relative gantt:z-10 gantt:flex gantt:flex-col">
@@ -92,6 +111,7 @@ export function GanttChart({
                 pixelsPerDay={pixelsPerDay}
                 projectSlug={projectSlug}
                 statusLabel={statusLabel(task.status, columns, t)}
+                isFinalColumn={finalSlugs.has(task.status)}
                 onOpenTask={onOpenTask}
                 onShowDate={onShowDate}
               />

@@ -572,6 +572,36 @@
 										"lagoon",
 										"orchid"
 									]
+								},
+								"milestone": {
+									"type": "string"
+								},
+								"cycle": {
+									"type": "string"
+								},
+								"noOpenCycles": {
+									"type": "string"
+								},
+								"chooseProjectFirst": {
+									"type": "string"
+								},
+								"labelsSelected_one": {
+									"type": "string"
+								},
+								"labelsSelected_zero": {
+									"type": "string"
+								},
+								"labelsSelected_two": {
+									"type": "string"
+								},
+								"labelsSelected_few": {
+									"type": "string"
+								},
+								"labelsSelected_many": {
+									"type": "string"
+								},
+								"labelsSelected_other": {
+									"type": "string"
 								}
 							},
 							"required": [
@@ -608,7 +638,11 @@
 								"discardDescription",
 								"discardButton",
 								"untitledTask",
-								"labelColors"
+								"labelColors",
+								"milestone",
+								"cycle",
+								"noOpenCycles",
+								"chooseProjectFirst"
 							]
 						}
 					},
@@ -8253,6 +8287,93 @@
 						},
 						"reorderError": {
 							"type": "string"
+						},
+						"deleteEmptyDescription": {
+							"type": "string"
+						},
+						"deleteWithTasksWarning_one": {
+							"type": "string"
+						},
+						"deleteWithTasksWarning_zero": {
+							"type": "string"
+						},
+						"deleteWithTasksWarning_two": {
+							"type": "string"
+						},
+						"deleteWithTasksWarning_few": {
+							"type": "string"
+						},
+						"deleteWithTasksWarning_many": {
+							"type": "string"
+						},
+						"deleteWithTasksWarning_other": {
+							"type": "string"
+						},
+						"deleteTaskHandlingLabel": {
+							"type": "string"
+						},
+						"deleteTasksOption_one": {
+							"type": "string"
+						},
+						"deleteTasksOption_zero": {
+							"type": "string"
+						},
+						"deleteTasksOption_two": {
+							"type": "string"
+						},
+						"deleteTasksOption_few": {
+							"type": "string"
+						},
+						"deleteTasksOption_many": {
+							"type": "string"
+						},
+						"deleteTasksOption_other": {
+							"type": "string"
+						},
+						"moveTasksToOption": {
+							"type": "string"
+						},
+						"reviewOnBoard": {
+							"type": "string"
+						},
+						"deleteWithTasksConfirm_one": {
+							"type": "string"
+						},
+						"deleteWithTasksConfirm_zero": {
+							"type": "string"
+						},
+						"deleteWithTasksConfirm_two": {
+							"type": "string"
+						},
+						"deleteWithTasksConfirm_few": {
+							"type": "string"
+						},
+						"deleteWithTasksConfirm_many": {
+							"type": "string"
+						},
+						"deleteWithTasksConfirm_other": {
+							"type": "string"
+						},
+						"moveAndDeleteConfirm": {
+							"type": "string"
+						},
+						"taskCountBadge_one": {
+							"type": "string"
+						},
+						"taskCountBadge_zero": {
+							"type": "string"
+						},
+						"taskCountBadge_two": {
+							"type": "string"
+						},
+						"taskCountBadge_few": {
+							"type": "string"
+						},
+						"taskCountBadge_many": {
+							"type": "string"
+						},
+						"taskCountBadge_other": {
+							"type": "string"
 						}
 					},
 					"required": [
@@ -8273,7 +8394,12 @@
 						"deleteTitle",
 						"deleteDescription",
 						"deleteConfirm",
-						"reorderError"
+						"reorderError",
+						"deleteEmptyDescription",
+						"deleteTaskHandlingLabel",
+						"moveTasksToOption",
+						"reviewOnBoard",
+						"moveAndDeleteConfirm"
 					]
 				},
 				"customFields": {
@@ -15316,6 +15442,111 @@
 						},
 						"noTasksThisMonth": {
 							"type": "string"
+						},
+						"dayTaskCount_one": {
+							"type": "string"
+						},
+						"dayTaskCount_zero": {
+							"type": "string"
+						},
+						"dayTaskCount_two": {
+							"type": "string"
+						},
+						"dayTaskCount_few": {
+							"type": "string"
+						},
+						"dayTaskCount_many": {
+							"type": "string"
+						},
+						"dayTaskCount_other": {
+							"type": "string"
+						},
+						"dayModalSubtitle_one": {
+							"type": "string"
+						},
+						"dayModalSubtitle_zero": {
+							"type": "string"
+						},
+						"dayModalSubtitle_two": {
+							"type": "string"
+						},
+						"dayModalSubtitle_few": {
+							"type": "string"
+						},
+						"dayModalSubtitle_many": {
+							"type": "string"
+						},
+						"dayModalSubtitle_other": {
+							"type": "string"
+						},
+						"dayModalEmptyTitle": {
+							"type": "string"
+						},
+						"dayModalEmptyDescription": {
+							"type": "string"
+						},
+						"newTaskForDay": {
+							"type": "string"
+						},
+						"previousDay": {
+							"type": "string"
+						},
+						"nextDay": {
+							"type": "string"
+						},
+						"filterAll": {
+							"type": "string"
+						},
+						"filterOpen": {
+							"type": "string"
+						},
+						"filterDone": {
+							"type": "string"
+						},
+						"searchDayTasks": {
+							"type": "string"
+						},
+						"startsToday": {
+							"type": "string"
+						},
+						"dueToday": {
+							"type": "string"
+						},
+						"allDay": {
+							"type": "string"
+						},
+						"overdueBadge": {
+							"type": "string"
+						},
+						"subtasksBadge_one": {
+							"type": "string"
+						},
+						"subtasksBadge_zero": {
+							"type": "string"
+						},
+						"subtasksBadge_two": {
+							"type": "string"
+						},
+						"subtasksBadge_few": {
+							"type": "string"
+						},
+						"subtasksBadge_many": {
+							"type": "string"
+						},
+						"subtasksBadge_other": {
+							"type": "string"
+						},
+						"legendDone": {
+							"type": "string"
+						},
+						"legendInProgress": {
+							"type": "string"
+						},
+						"legendOverdue": {
+							"type": "string"
+						},
+						"legendScheduled": {
+							"type": "string"
 						}
 					},
 					"required": [
@@ -15331,7 +15562,24 @@
 						"loadError",
 						"dayTasksAriaLabel",
 						"taskAriaLabel",
-						"noTasksThisMonth"
+						"noTasksThisMonth",
+						"dayModalEmptyTitle",
+						"dayModalEmptyDescription",
+						"newTaskForDay",
+						"previousDay",
+						"nextDay",
+						"filterAll",
+						"filterOpen",
+						"filterDone",
+						"searchDayTasks",
+						"startsToday",
+						"dueToday",
+						"allDay",
+						"overdueBadge",
+						"legendDone",
+						"legendInProgress",
+						"legendOverdue",
+						"legendScheduled"
 					]
 				},
 				"gantt": {
@@ -16399,6 +16647,12 @@
 						},
 						"noMatches": {
 							"type": "string"
+						},
+						"searchChip": {
+							"type": "string"
+						},
+						"removeSearch": {
+							"type": "string"
 						}
 					},
 					"required": [
@@ -16407,7 +16661,9 @@
 						"customFieldsUnavailable",
 						"customFieldsRefreshError",
 						"removeFilter",
-						"noMatches"
+						"noMatches",
+						"searchChip",
+						"removeSearch"
 					]
 				},
 				"filterMenu": {
@@ -16422,9 +16678,25 @@
 						},
 						"noResults": {
 							"type": "string"
+						},
+						"clearSubject": {
+							"type": "string"
+						},
+						"showAll": {
+							"type": "string"
+						},
+						"showAllNoFilters": {
+							"type": "string"
 						}
 					},
-					"required": ["addFilter", "searchSubject", "noResults"]
+					"required": [
+						"addFilter",
+						"searchSubject",
+						"noResults",
+						"clearSubject",
+						"showAll",
+						"showAllNoFilters"
+					]
 				},
 				"shortcuts": {
 					"type": "object",

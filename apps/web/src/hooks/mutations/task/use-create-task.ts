@@ -21,6 +21,9 @@ function useCreateTask() {
       customFields,
       draftAssetIds,
       recurrence,
+      milestoneId,
+      cycleId,
+      estimate,
     }: CreateTaskRequest) =>
       createTask(
         title,
@@ -34,6 +37,9 @@ function useCreateTask() {
         customFields,
         draftAssetIds,
         recurrence,
+        milestoneId,
+        cycleId,
+        estimate,
       ),
     onSuccess: (_data, variables) => {
       invalidateMyWork(queryClient);
@@ -45,6 +51,18 @@ function useCreateTask() {
       void queryClient.invalidateQueries({
         queryKey: ["custom-field-values", variables.projectId],
       });
+      if (variables.milestoneId) {
+        void queryClient.invalidateQueries({
+          queryKey: ["milestones", variables.projectId],
+        });
+        void queryClient.invalidateQueries({ queryKey: ["roadmap"] });
+      }
+      if (variables.cycleId) {
+        void queryClient.invalidateQueries({
+          queryKey: ["cycles", variables.projectId],
+        });
+        void queryClient.invalidateQueries({ queryKey: ["cycle-report"] });
+      }
     },
   });
 }

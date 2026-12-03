@@ -1,22 +1,25 @@
-import { useState } from "react";
+import { useNavigate } from "@tanstack/react-router";
+import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AddColumnRow } from "@/components/project/columns/add-column-row";
 import { ColumnListHeader } from "@/components/project/columns/column-list-header";
 import { ColumnListSkeleton } from "@/components/project/columns/column-list-skeleton";
 import { ColumnRow } from "@/components/project/columns/column-row";
+import { DeleteColumnDialog } from "@/components/project/columns/delete-column-dialog";
 import type { ProjectColumn } from "@/components/project/columns/types";
 import { errorMessage } from "@/components/project/error-message";
 import { toPositions } from "@/components/project/sortable/apply-order";
 import { SortableList } from "@/components/project/sortable/sortable-list";
 import { useSortableOrder } from "@/components/project/sortable/use-sortable-order";
-import { ConfirmDialog } from "@/components/settings/confirm-dialog";
 import { SettingsCard } from "@/components/settings/settings-card";
 import { useCreateColumn } from "@/hooks/mutations/column/use-create-column";
 import { useDeleteColumn } from "@/hooks/mutations/column/use-delete-column";
 import { useReorderColumns } from "@/hooks/mutations/column/use-reorder-columns";
 import { useUpdateColumn } from "@/hooks/mutations/column/use-update-column";
 import { useGetColumns } from "@/hooks/queries/column/use-get-columns";
+import { useGetTasks } from "@/hooks/queries/task/use-get-tasks";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
+import { HttpError } from "@/lib/http-error";
 import { toast } from "@/lib/toast";
 
 type ColumnListProps = {
@@ -27,16 +30,38 @@ const NO_COLUMNS: ProjectColumn[] = [];
 
 export function ColumnList({ projectId }: ColumnListProps) {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const { data: columns = NO_COLUMNS, isLoading } = useGetColumns(projectId);
+  const { data: board, refetch: refetchTasks } = useGetTasks(projectId);
   const { mutateAsync: createColumn } = useCreateColumn();
   const { mutateAsync: updateColumn } = useUpdateColumn();
   const { mutateAsync: deleteColumn, isPending: deleting } = useDeleteColumn();
   const { mutateAsync: reorderColumns } = useReorderColumns();
-  const { canUpdateProjects } = useWorkspacePermission();
-  const canEdit = canUpdateProjects();
+  const permissions = useWorkspacePermission();
+  const canEdit = permissions.canUpdateProjects();
+  const canDeleteTasks = permissions.canDeleteTasks?.() ?? true;
+  const canMoveTasks = permissions.canUpdateTasks?.() ?? true;
   const [pendingDelete, setPendingDelete] = useState<ProjectColumn | null>(
     null,
   );
+
+  const tasksBySlug = useMemo(() => {
+    const map = new Map<
+      string,
+      { id: string; title: string; number: number | null }[]
+    >();
+    for (const column of board?.columns ?? []) {
+      map.set(
+        column.slug,
+        column.tasks.map((task) => ({
+          id: task.id,
+          title: task.title,
+          number: task.number ?? null,
+        })),
+      );
+    }
+    return map;
+  }, [board?.columns]);
 
   const { ordered, move } = useSortableOrder(columns, async (next) => {
     try {
@@ -72,19 +97,54 @@ export function ColumnList({ projectId }: ColumnListProps) {
     }
   };
 
-  const confirmDelete = async () => {
+  const confirmDelete = async (options: {
+    deleteTasks?: boolean;
+    moveToColumnId?: string;
+  }) => {
     if (!pendingDelete) return;
     try {
-      await deleteColumn({ id: pendingDelete.id, projectId });
+      await deleteColumn({
+        id: pendingDelete.id,
+        projectId,
+        ...options,
+      });
       setPendingDelete(null);
     } catch (error) {
+      if (error instanceof HttpError && error.status === 409) {
+        await refetchTasks();
+        return;
+      }
       toast.error(
         errorMessage(error, t("settings:columnEditor.toastDeleteError")),
       );
     }
   };
 
+  const reviewOnBoard = () => {
+    if (!pendingDelete || !board?.workspaceId) return;
+    try {
+      window.localStorage.setItem(
+        `kaneo:board-filters:${projectId}`,
+        JSON.stringify({ status: [pendingDelete.slug] }),
+      );
+    } catch {
+      // Ignore storage quota errors and still navigate to the board.
+    }
+    setPendingDelete(null);
+    void navigate({
+      to: "/dashboard/workspace/$workspaceId/project/$projectId/board",
+      params: { workspaceId: board.workspaceId, projectId },
+    });
+  };
+
   if (isLoading) return <ColumnListSkeleton />;
+
+  const pendingDeleteTasks = pendingDelete
+    ? (tasksBySlug.get(pendingDelete.slug) ?? [])
+    : [];
+  const otherColumns = pendingDelete
+    ? ordered.filter((column) => column.id !== pendingDelete.id)
+    : [];
 
   return (
     <>
@@ -95,6 +155,7 @@ export function ColumnList({ projectId }: ColumnListProps) {
             <ColumnRow
               key={column.id}
               column={column}
+              taskCount={tasksBySlug.get(column.slug)?.length}
               canEdit={canEdit}
               onRename={(name) =>
                 update(
@@ -123,19 +184,19 @@ export function ColumnList({ projectId }: ColumnListProps) {
         </SortableList>
         {canEdit ? <AddColumnRow onCreate={create} /> : null}
       </SettingsCard>
-      <ConfirmDialog
-        open={pendingDelete !== null}
+      <DeleteColumnDialog
+        column={pendingDelete}
+        otherColumns={otherColumns}
+        tasksInColumn={pendingDeleteTasks}
+        projectSlug={board?.slug}
+        pending={deleting}
+        canDeleteTasks={canDeleteTasks}
+        canMoveTasks={canMoveTasks}
         onOpenChange={(open) => {
           if (!open) setPendingDelete(null);
         }}
-        title={t("settings:columnEditor.deleteTitle", {
-          name: pendingDelete?.name ?? "",
-        })}
-        description={t("settings:columnEditor.deleteDescription")}
-        confirmLabel={t("settings:columnEditor.deleteConfirm")}
-        pendingLabel={t("common:actions.deleting")}
-        pending={deleting}
-        onConfirm={() => void confirmDelete()}
+        onConfirm={(options) => void confirmDelete(options)}
+        onReviewOnBoard={board?.workspaceId ? reviewOnBoard : undefined}
       />
     </>
   );

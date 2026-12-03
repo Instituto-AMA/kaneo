@@ -153,7 +153,14 @@
 					"orchid": "Orchidea",
 					"sky": "Cielo"
 				},
-				"statusLoadError": "Project statuses couldn’t be loaded."
+				"statusLoadError": "Project statuses couldn’t be loaded.",
+				"chooseProjectFirst": "Select a project first",
+				"cycle": "Cycle",
+				"labelsSelected_many": "{{count}} labels",
+				"labelsSelected_one": "{{count}} label",
+				"labelsSelected_other": "{{count}} labels",
+				"milestone": "Milestone",
+				"noOpenCycles": "No open cycles in this project"
 			}
 		},
 		"plugins": {
@@ -1270,7 +1277,24 @@
 			"deleteTitle": "Eliminare “{{name}}”?",
 			"doneHeader": "Completata",
 			"dragAria": "Riordina {{name}}",
-			"reorderError": "Riordino delle colonne fallito"
+			"reorderError": "Riordino delle colonne fallito",
+			"deleteEmptyDescription": "This column is empty and will be removed from the project workflow.",
+			"deleteTaskHandlingLabel": "What should happen to tasks in this column?",
+			"deleteTasksOption_many": "Delete column and {{count}} tasks together",
+			"deleteTasksOption_one": "Delete column and {{count}} task together",
+			"deleteTasksOption_other": "Delete column and {{count}} tasks together",
+			"deleteWithTasksConfirm_many": "Delete column & {{count}} tasks",
+			"deleteWithTasksConfirm_one": "Delete column & {{count}} task",
+			"deleteWithTasksConfirm_other": "Delete column & {{count}} tasks",
+			"deleteWithTasksWarning_many": "This column has {{count}} tasks. If you continue without moving them, the column and all {{count}} tasks in it will be permanently deleted together.",
+			"deleteWithTasksWarning_one": "This column has {{count}} task. If you continue without moving it, the column and its task will be permanently deleted together.",
+			"deleteWithTasksWarning_other": "This column has {{count}} tasks. If you continue without moving them, the column and all {{count}} tasks in it will be permanently deleted together.",
+			"moveAndDeleteConfirm": "Move tasks & delete column",
+			"moveTasksToOption": "Move tasks to “{{name}}” and delete column",
+			"reviewOnBoard": "Review tasks on board",
+			"taskCountBadge_many": "{{count}} tasks",
+			"taskCountBadge_one": "{{count}} task",
+			"taskCountBadge_other": "{{count}} tasks"
 		},
 		"githubIntegration": {
 			"toast": {
@@ -3946,7 +3970,33 @@
 			"title": "Calendario",
 			"today": "Oggi",
 			"loadError": "Impossibile caricare le attività.",
-			"noTasksThisMonth": "Niente in programma questo mese"
+			"noTasksThisMonth": "Niente in programma questo mese",
+			"allDay": "Scheduled today",
+			"dayModalEmptyDescription": "Create a new task for this date or schedule existing tasks from the board.",
+			"dayModalEmptyTitle": "No tasks scheduled for this day",
+			"dayModalSubtitle_many": "{{count}} scheduled tasks on this day",
+			"dayModalSubtitle_one": "{{count}} scheduled task on this day",
+			"dayModalSubtitle_other": "{{count}} scheduled tasks on this day",
+			"dayTaskCount_many": "{{count}} tasks",
+			"dayTaskCount_one": "{{count}} task",
+			"dayTaskCount_other": "{{count}} tasks",
+			"dueToday": "Due today",
+			"filterAll": "All",
+			"filterDone": "Done",
+			"filterOpen": "Open",
+			"legendDone": "Done",
+			"legendInProgress": "In progress",
+			"legendOverdue": "Overdue",
+			"legendScheduled": "Scheduled",
+			"newTaskForDay": "New task",
+			"nextDay": "Next day",
+			"overdueBadge": "Overdue",
+			"previousDay": "Previous day",
+			"searchDayTasks": "Filter tasks on this day…",
+			"startsToday": "Starts today",
+			"subtasksBadge_many": "{{count}} subtasks",
+			"subtasksBadge_one": "{{count}} subtask",
+			"subtasksBadge_other": "{{count}} subtasks"
 		},
 		"descriptionSearchLoading": "Searching full descriptions…",
 		"descriptionSearchError": "Description search failed. Results may be incomplete.",
@@ -4022,12 +4072,17 @@
 			"noMatches": "Nessuna attività corrisponde alla tua ricerca o ai tuoi filtri.",
 			"customFieldsLoading": "Loading custom-field values. Results are shown without custom-field filters.",
 			"customFieldsRefreshError": "Custom-field values could not be refreshed. Results may be out of date.",
-			"customFieldsUnavailable": "Custom-field values could not be loaded. Results are shown without custom-field filters."
+			"customFieldsUnavailable": "Custom-field values could not be loaded. Results are shown without custom-field filters.",
+			"removeSearch": "Clear search",
+			"searchChip": "Search"
 		},
 		"filterMenu": {
 			"addFilter": "Aggiungi filtro…",
 			"searchSubject": "{{name}}…",
-			"noResults": "Nessun risultato"
+			"noResults": "Nessun risultato",
+			"clearSubject": "Clear filter",
+			"showAll": "Show all",
+			"showAllNoFilters": "Clear filters & show all"
 		},
 		"shortcuts": {
 			"assignedToMe": "Assegnata a te",

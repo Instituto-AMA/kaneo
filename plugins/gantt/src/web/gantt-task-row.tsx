@@ -12,6 +12,7 @@ type GanttTaskRowProps = {
   pixelsPerDay: number;
   projectSlug: string | undefined;
   statusLabel: string;
+  isFinalColumn?: boolean;
   onOpenTask: (taskId: string) => void;
   onShowDate: (date: Date) => void;
 };
@@ -25,6 +26,7 @@ export function GanttTaskRow({
   pixelsPerDay,
   projectSlug,
   statusLabel,
+  isFinalColumn = false,
   onOpenTask,
   onShowDate,
 }: GanttTaskRowProps) {
@@ -32,7 +34,7 @@ export function GanttTaskRow({
 
   return (
     <div
-      className="gantt:grid gantt:items-stretch gantt:border-b gantt:border-border/70"
+      className="gantt:group/row gantt:grid gantt:items-stretch gantt:border-b gantt:border-border/60 gantt:transition-colors gantt:hover:bg-muted/20"
       style={{
         gridTemplateColumns: showTaskRail
           ? `${railWidthRem}rem max-content`
@@ -45,13 +47,14 @@ export function GanttTaskRow({
           timeline={timeline}
           projectSlug={projectSlug}
           statusLabel={statusLabel}
+          isFinalColumn={isFinalColumn}
           onOpenTask={openTask}
           onShowDate={onShowDate}
         />
       ) : null}
 
       <div
-        className="gantt:relative gantt:min-h-11 gantt:shrink-0 gantt:select-none"
+        className="gantt:relative gantt:min-h-13 gantt:shrink-0 gantt:select-none"
         style={{
           minWidth: `${timeline.timelineMinWidthRem}rem`,
         }}
@@ -61,6 +64,7 @@ export function GanttTaskRow({
           timeline={timeline}
           pixelsPerDay={pixelsPerDay}
           isMobile={isMobile}
+          isFinalColumn={isFinalColumn}
           onOpenTask={openTask}
         />
       </div>

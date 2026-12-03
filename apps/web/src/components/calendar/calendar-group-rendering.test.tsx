@@ -70,8 +70,13 @@ it.each(["grid", "agenda", "overflow"])(
       );
     }
     const parentButton = screen.getByText("Parent").closest("button");
-    expect(parentButton).toContainElement(screen.getByText("Child"));
-    fireEvent.click(screen.getByText("Child"));
+    if (view === "agenda") {
+      expect(parentButton).toHaveTextContent("tasks:calendar.subtasksBadge");
+      fireEvent.click(parentButton!);
+    } else {
+      expect(parentButton).toContainElement(screen.getByText("Child"));
+      fireEvent.click(screen.getByText("Child"));
+    }
     expect(onOpenTask).toHaveBeenCalledWith("parent");
   },
 );

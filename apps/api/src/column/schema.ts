@@ -4,6 +4,17 @@ export const projectIdParam = z.object({ projectId: z.string() });
 
 export const columnParam = z.object({ id: z.string() });
 
+export const deleteColumnQuery = z.object({
+  deleteTasks: z.enum(["true", "false"]).optional().openapi({
+    description:
+      "Set to true to permanently delete all tasks in the column along with the column.",
+  }),
+  moveToColumnId: z.string().min(1).optional().openapi({
+    description:
+      "Move all tasks in the column to another column of the same project before deleting it.",
+  }),
+});
+
 export const createColumnBody = z.object({
   name: z.string(),
   icon: z.string().optional(),

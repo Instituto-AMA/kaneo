@@ -29,4 +29,8 @@ export const esES = {
   datesRedone: "Redid the date change of {{title}}",
   undoError: "Couldn't undo the date change",
   redoError: "Couldn't redo the date change",
+  zoomLabel: "Zoom",
+  zoomCompact: "Compacto",
+  zoomNormal: "Estándar",
+  zoomWide: "Detallado",
 } satisfies Messages;

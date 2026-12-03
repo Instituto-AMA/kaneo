@@ -14,6 +14,7 @@ import { getColumnIcon } from "@/lib/column";
 
 type ColumnRowProps = {
   column: ProjectColumn;
+  taskCount?: number;
   canEdit: boolean;
   onRename: (name: string) => Promise<boolean>;
   onChangeIcon: (icon: string) => void;
@@ -32,6 +33,7 @@ function selectedIconName(column: ProjectColumn) {
 
 export function ColumnRow({
   column,
+  taskCount,
   canEdit,
   onRename,
   onChangeIcon,
@@ -83,6 +85,11 @@ export function ColumnRow({
         readOnly={!canEdit}
         onRename={onRename}
       />
+      {taskCount !== undefined && taskCount > 0 ? (
+        <span className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground tabular-nums">
+          {t("settings:columnEditor.taskCountBadge", { count: taskCount })}
+        </span>
+      ) : null}
       <div className="flex w-13 shrink-0 justify-center">
         <Switch
           checked={isFinal}

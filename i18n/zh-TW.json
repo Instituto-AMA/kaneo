@@ -153,7 +153,12 @@
 					"orchid": "蘭花紫",
 					"sky": "天空藍"
 				},
-				"statusLoadError": "無法載入專案狀態。"
+				"statusLoadError": "無法載入專案狀態。",
+				"chooseProjectFirst": "Select a project first",
+				"cycle": "Cycle",
+				"labelsSelected_other": "{{count}} labels",
+				"milestone": "Milestone",
+				"noOpenCycles": "No open cycles in this project"
 			}
 		},
 		"plugins": {
@@ -1251,7 +1256,16 @@
 			"deleteTitle": "要刪除「{{name}}」嗎？",
 			"doneHeader": "完成",
 			"dragAria": "重新排序 {{name}}",
-			"reorderError": "無法重新排序欄位"
+			"reorderError": "無法重新排序欄位",
+			"deleteEmptyDescription": "This column is empty and will be removed from the project workflow.",
+			"deleteTaskHandlingLabel": "What should happen to tasks in this column?",
+			"deleteTasksOption_other": "Delete column and {{count}} tasks together",
+			"deleteWithTasksConfirm_other": "Delete column & {{count}} tasks",
+			"deleteWithTasksWarning_other": "This column has {{count}} tasks. If you continue without moving them, the column and all {{count}} tasks in it will be permanently deleted together.",
+			"moveAndDeleteConfirm": "Move tasks & delete column",
+			"moveTasksToOption": "Move tasks to “{{name}}” and delete column",
+			"reviewOnBoard": "Review tasks on board",
+			"taskCountBadge_other": "{{count}} tasks"
 		},
 		"githubIntegration": {
 			"toast": {
@@ -3680,7 +3694,27 @@
 			"loadError": "載入任務失敗。",
 			"dayTasksAriaLabel": "查看 {{date}} 的所有任務",
 			"taskAriaLabel": "{{title}}，{{range}}：開啟任務",
-			"noTasksThisMonth": "本月沒有排程"
+			"noTasksThisMonth": "本月沒有排程",
+			"allDay": "Scheduled today",
+			"dayModalEmptyDescription": "Create a new task for this date or schedule existing tasks from the board.",
+			"dayModalEmptyTitle": "No tasks scheduled for this day",
+			"dayModalSubtitle_other": "{{count}} scheduled tasks on this day",
+			"dayTaskCount_other": "{{count}} tasks",
+			"dueToday": "Due today",
+			"filterAll": "All",
+			"filterDone": "Done",
+			"filterOpen": "Open",
+			"legendDone": "Done",
+			"legendInProgress": "In progress",
+			"legendOverdue": "Overdue",
+			"legendScheduled": "Scheduled",
+			"newTaskForDay": "New task",
+			"nextDay": "Next day",
+			"overdueBadge": "Overdue",
+			"previousDay": "Previous day",
+			"searchDayTasks": "Filter tasks on this day…",
+			"startsToday": "Starts today",
+			"subtasksBadge_other": "{{count}} subtasks"
 		},
 		"gantt": {
 			"searchPlaceholder": "搜尋已排程的任務…",
@@ -3882,12 +3916,17 @@
 			"noMatches": "沒有符合搜尋或篩選條件的任務。",
 			"customFieldsLoading": "Loading custom-field values. Results are shown without custom-field filters.",
 			"customFieldsRefreshError": "Custom-field values could not be refreshed. Results may be out of date.",
-			"customFieldsUnavailable": "Custom-field values could not be loaded. Results are shown without custom-field filters."
+			"customFieldsUnavailable": "Custom-field values could not be loaded. Results are shown without custom-field filters.",
+			"removeSearch": "Clear search",
+			"searchChip": "Search"
 		},
 		"filterMenu": {
 			"addFilter": "新增篩選…",
 			"searchSubject": "{{name}}…",
-			"noResults": "沒有結果"
+			"noResults": "沒有結果",
+			"clearSubject": "Clear filter",
+			"showAll": "Show all",
+			"showAllNoFilters": "Clear filters & show all"
 		},
 		"shortcuts": {
 			"assignedToMe": "已指派給你",

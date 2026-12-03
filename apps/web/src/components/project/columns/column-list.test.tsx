@@ -20,12 +20,26 @@ import { toast } from "@/lib/toast";
 
 const m = vi.hoisted(() => ({
   canUpdate: true,
+  board: undefined as
+    | {
+        workspaceId: string;
+        slug: string;
+        columns: {
+          slug: string;
+          tasks: { id: string; title: string; number: number | null }[];
+        }[];
+      }
+    | undefined,
+  navigate: vi.fn(),
   createColumn: vi.fn(),
   updateColumn: vi.fn(),
   deleteColumn: vi.fn(),
   reorderColumns: vi.fn(),
 }));
 
+vi.mock("@tanstack/react-router", () => ({
+  useNavigate: () => m.navigate,
+}));
 vi.mock("@/lib/i18n", () => ({ i18n: { t: (key: string) => key } }));
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
@@ -57,6 +71,12 @@ vi.mock("@/hooks/queries/column/use-get-columns", () => ({
     ],
   }),
 }));
+vi.mock("@/hooks/queries/task/use-get-tasks", () => ({
+  useGetTasks: () => ({
+    data: m.board,
+    refetch: vi.fn(),
+  }),
+}));
 vi.mock("@/hooks/mutations/column/use-create-column", () => ({
   useCreateColumn: () => ({ mutateAsync: m.createColumn }),
 }));
@@ -74,6 +94,7 @@ describe("ColumnList", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     m.canUpdate = true;
+    m.board = undefined;
     for (const fn of [m.createColumn, m.updateColumn, m.deleteColumn]) {
       fn.mockResolvedValue({});
     }
@@ -317,5 +338,50 @@ describe("ColumnList", () => {
     for (const toggle of screen.getAllByRole("switch")) {
       expect(toggle).toHaveAttribute("aria-disabled", "true");
     }
+  });
+
+  it("warns when a column contains tasks and deletes column and tasks together when confirmed", async () => {
+    m.board = {
+      workspaceId: "ws-1",
+      slug: "PRJ",
+      columns: [
+        {
+          slug: "to-do",
+          tasks: [
+            { id: "t1", title: "First task", number: 1 },
+            { id: "t2", title: "Second task", number: 2 },
+          ],
+        },
+        { slug: "done", tasks: [] },
+      ],
+    };
+
+    render(<ColumnList projectId="p1" />);
+    fireEvent.click(
+      screen.getAllByRole("button", {
+        name: "settings:columnEditor.deleteAria",
+      })[0],
+    );
+
+    const confirm = await screen.findByRole("alertdialog");
+    expect(
+      within(confirm).getByText("settings:columnEditor.deleteWithTasksWarning"),
+    ).toBeInTheDocument();
+    expect(within(confirm).getByText("First task")).toBeInTheDocument();
+    expect(within(confirm).getByText("Second task")).toBeInTheDocument();
+
+    fireEvent.click(
+      within(confirm).getByRole("button", {
+        name: "settings:columnEditor.deleteWithTasksConfirm",
+      }),
+    );
+
+    await waitFor(() =>
+      expect(m.deleteColumn).toHaveBeenCalledWith({
+        id: "c1",
+        projectId: "p1",
+        deleteTasks: true,
+      }),
+    );
   });
 });

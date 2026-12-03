@@ -153,7 +153,14 @@
 					"orchid": "Orquídea",
 					"sky": "Céu"
 				},
-				"statusLoadError": "Não foi possível carregar os status dos projetos."
+				"statusLoadError": "Não foi possível carregar os status dos projetos.",
+				"milestone": "Milestone",
+				"cycle": "Ciclo",
+				"noOpenCycles": "Nenhum ciclo aberto neste projeto",
+				"chooseProjectFirst": "Selecione um projeto primeiro",
+				"labelsSelected_one": "{{count}} etiqueta",
+				"labelsSelected_other": "{{count}} etiquetas",
+				"labelsSelected_many": "{{count}} etiquetas"
 			}
 		},
 		"plugins": {
@@ -1266,11 +1273,28 @@
 			"addColumn": "Adicionar coluna",
 			"columnHeader": "Coluna",
 			"deleteConfirm": "Excluir coluna",
-			"deleteDescription": "Colunas que ainda têm tarefas não podem ser excluídas. Mova essas tarefas primeiro.",
+			"deleteDescription": "Esta coluna será removida do fluxo de trabalho do projeto.",
 			"deleteTitle": "Excluir “{{name}}”?",
 			"doneHeader": "Concluído",
 			"dragAria": "Reordenar {{name}}",
-			"reorderError": "Falha ao reordenar as colunas"
+			"reorderError": "Falha ao reordenar as colunas",
+			"deleteEmptyDescription": "Esta coluna está vazia e será removida do fluxo de trabalho do projeto.",
+			"deleteWithTasksWarning_one": "Esta coluna possui {{count}} tarefa. Se continuar sem movê-la, a coluna e a tarefa nela serão excluídas permanentemente.",
+			"deleteWithTasksWarning_other": "Esta coluna possui {{count}} tarefas. Se continuar sem movê-las, a coluna e todas as {{count}} tarefas nela serão excluídas permanentemente.",
+			"deleteTaskHandlingLabel": "O que fazer com as tarefas desta coluna?",
+			"deleteTasksOption_one": "Excluir coluna e {{count}} tarefa junto",
+			"deleteTasksOption_other": "Excluir coluna e {{count}} tarefas junto",
+			"moveTasksToOption": "Mover tarefas para “{{name}}” e excluir coluna",
+			"reviewOnBoard": "Revisar tarefas no quadro",
+			"deleteWithTasksConfirm_one": "Excluir coluna e {{count}} tarefa",
+			"deleteWithTasksConfirm_other": "Excluir coluna e {{count}} tarefas",
+			"moveAndDeleteConfirm": "Mover tarefas e excluir coluna",
+			"taskCountBadge_one": "{{count}} tarefa",
+			"taskCountBadge_other": "{{count}} tarefas",
+			"deleteTasksOption_many": "Excluir coluna e {{count}} tarefas junto",
+			"deleteWithTasksConfirm_many": "Excluir coluna e {{count}} tarefas",
+			"deleteWithTasksWarning_many": "Esta coluna possui {{count}} tarefas. Se continuar sem movê-las, a coluna e todas as {{count}} tarefas nela serão excluídas permanentemente.",
+			"taskCountBadge_many": "{{count}} tarefas"
 		},
 		"githubIntegration": {
 			"toast": {
@@ -3798,11 +3822,11 @@
 			"resizeStart": "Redimensionar data de início",
 			"resizeDue": "Redimensionar data de vencimento",
 			"taskAriaLabel": "{{title}}: abrir ou arrastar para mover",
-			"jumpToToday": "Jump to today",
-			"previousPeriod": "Previous period",
-			"nextPeriod": "Next period",
-			"periodStart": "Timeline start date",
-			"showTaskDates": "Show task dates"
+			"jumpToToday": "Hoje",
+			"previousPeriod": "Período anterior",
+			"nextPeriod": "Próximo período",
+			"periodStart": "Início da linha do tempo",
+			"showTaskDates": "Ver na linha do tempo"
 		},
 		"delete": {
 			"title": "Excluir tarefa?",
@@ -3946,7 +3970,33 @@
 			"title": "Calendário",
 			"today": "Hoje",
 			"loadError": "Falha ao carregar as tarefas.",
-			"noTasksThisMonth": "Nada agendado neste mês"
+			"noTasksThisMonth": "Nada agendado neste mês",
+			"dayTaskCount_one": "{{count}} tarefa",
+			"dayTaskCount_other": "{{count}} tarefas",
+			"dayModalSubtitle_one": "{{count}} tarefa agendada neste dia",
+			"dayModalSubtitle_other": "{{count}} tarefas agendadas neste dia",
+			"dayModalEmptyTitle": "Nenhuma tarefa agendada para este dia",
+			"dayModalEmptyDescription": "Crie uma nova tarefa para esta data ou defina datas nas tarefas existentes.",
+			"newTaskForDay": "Nova tarefa",
+			"previousDay": "Dia anterior",
+			"nextDay": "Próximo dia",
+			"filterAll": "Todas",
+			"filterOpen": "Pendentes",
+			"filterDone": "Concluídas",
+			"searchDayTasks": "Filtrar tarefas deste dia…",
+			"startsToday": "Inicia hoje",
+			"dueToday": "Entrega neste dia",
+			"allDay": "Agendada neste dia",
+			"overdueBadge": "Atrasada",
+			"subtasksBadge_one": "{{count}} subtarefa",
+			"subtasksBadge_other": "{{count}} subtarefas",
+			"legendDone": "Concluída",
+			"legendInProgress": "Em andamento",
+			"legendOverdue": "Atrasada",
+			"legendScheduled": "Agendada",
+			"dayModalSubtitle_many": "{{count}} tarefas agendadas neste dia",
+			"dayTaskCount_many": "{{count}} tarefas",
+			"subtasksBadge_many": "{{count}} subtarefas"
 		},
 		"descriptionSearchLoading": "Searching full descriptions…",
 		"descriptionSearchError": "Description search failed. Results may be incomplete.",
@@ -4022,12 +4072,17 @@
 			"noMatches": "Nenhuma tarefa corresponde à sua busca ou aos seus filtros.",
 			"customFieldsLoading": "Loading custom-field values. Results are shown without custom-field filters.",
 			"customFieldsRefreshError": "Custom-field values could not be refreshed. Results may be out of date.",
-			"customFieldsUnavailable": "Custom-field values could not be loaded. Results are shown without custom-field filters."
+			"customFieldsUnavailable": "Custom-field values could not be loaded. Results are shown without custom-field filters.",
+			"searchChip": "Busca",
+			"removeSearch": "Limpar busca"
 		},
 		"filterMenu": {
 			"addFilter": "Adicionar filtro…",
 			"searchSubject": "{{name}}…",
-			"noResults": "Nenhum resultado"
+			"noResults": "Nenhum resultado",
+			"clearSubject": "Limpar filtro",
+			"showAll": "Mostrar todas",
+			"showAllNoFilters": "Limpar filtros e mostrar todas"
 		},
 		"shortcuts": {
 			"assignedToMe": "Atribuída a você",

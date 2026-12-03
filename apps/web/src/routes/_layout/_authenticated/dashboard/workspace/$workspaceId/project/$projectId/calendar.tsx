@@ -1,15 +1,26 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { addMonths, startOfMonth, subMonths } from "date-fns";
+import {
+  addMonths,
+  differenceInCalendarDays,
+  isSameDay,
+  startOfDay,
+  startOfMonth,
+  subMonths,
+} from "date-fns";
+import { FilterX } from "lucide-react";
 import { useCallback, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import CalendarToolbar from "@/components/calendar/calendar-toolbar";
+import {
+  type DayModalTask,
+  DayTasksModal,
+} from "@/components/calendar/day-tasks-modal";
 import MonthAgenda from "@/components/calendar/month-agenda";
 import MonthGrid from "@/components/calendar/month-grid";
 import { buildMonthWeeks } from "@/components/calendar/month-grid-model";
 import { moveCalendarTask } from "@/components/calendar/move-calendar-task";
 import ProjectLayout from "@/components/common/project-layout";
 import PageTitle from "@/components/page-title";
-import { CalendarDisplayOptions } from "@/components/project/display/calendar-display-options";
 import { DisplaySection } from "@/components/project/display/display-section";
 import { WeekStartControl } from "@/components/project/display/week-start-control";
 import { ActiveFiltersBar } from "@/components/project/task-filters/active-filters-bar";
@@ -17,7 +28,9 @@ import { ProjectToolbar } from "@/components/project/toolbar/project-toolbar";
 import { TaskCount } from "@/components/project/toolbar/task-count";
 import { useProjectTaskView } from "@/components/project/toolbar/use-project-task-view";
 import { LayoutSwitch } from "@/components/project/views/layout-switch";
+import CreateTaskModal from "@/components/shared/modals/create-task-modal";
 import TaskDetailsSheet from "@/components/task/task-details-sheet";
+import { Button } from "@/components/ui/button";
 import { useUpdateTask } from "@/hooks/mutations/task/use-update-task";
 import useGetProjectTaskRelations from "@/hooks/queries/task-relation/use-get-project-task-relations";
 import { useGetTasks } from "@/hooks/queries/task/use-get-tasks";
@@ -40,9 +53,6 @@ export const Route = createFileRoute(
   }),
 });
 
-// By default lanes are capped. The user can expand weeks to fit all tasks;
-// phones continue to use the agenda list instead of the grid.
-const MAX_LANES_DESKTOP = 3;
 const NO_RELATIONS = [] as const;
 
 function RouteComponent() {
@@ -65,21 +75,17 @@ function RouteComponent() {
     ? NO_RELATIONS
     : (relationData ?? NO_RELATIONS);
   const weekStartsOn = useUserPreferencesStore((state) => state.weekStartsOn);
-  const wrapTaskTitles = useUserPreferencesStore(
-    (state) => state.calendarWrapTaskTitles,
-  );
-  const showAllTasks = useUserPreferencesStore(
-    (state) => state.calendarShowAllTasks,
-  );
   const isMobile = useIsMobile();
   const { mutateAsync: updateTask, isPending } = useUpdateTask();
-  const { canUpdateTasks, workspace } = useWorkspacePermission();
+  const permissions = useWorkspacePermission();
+  const canCreateTask = permissions.canCreateTasks?.() ?? false;
   const canMoveTask =
-    workspace?.id === workspaceId &&
-    canUpdateTasks() &&
+    permissions.workspace?.id === workspaceId &&
+    permissions.canUpdateTasks() &&
     !relationsError &&
     !isPending &&
     fetchStatus === "idle";
+
   const view = useProjectTaskView({
     project,
     projectId,
@@ -89,6 +95,8 @@ function RouteComponent() {
   const [visibleMonth, setVisibleMonth] = useState(() =>
     startOfMonth(new Date()),
   );
+  const [selectedDay, setSelectedDay] = useState<Date | null>(null);
+  const [createForDay, setCreateForDay] = useState<Date | null>(null);
 
   const allScheduledTasks = useMemo(
     () => toCalendarTasks(project, relations),
@@ -99,16 +107,41 @@ function RouteComponent() {
     [project, view.filters.filteredProject, relations],
   );
 
+  const finalSlugs = useMemo(
+    () =>
+      new Set(
+        (project?.columns ?? [])
+          .filter((col) => col.isFinal)
+          .flatMap((col) => [col.slug, col.id]),
+      ),
+    [project?.columns],
+  );
+
+  const selectedDayTasks = useMemo<DayModalTask[]>(() => {
+    if (!selectedDay) return [];
+    const target = startOfDay(selectedDay);
+    return scheduledTasks.filter((task) => {
+      const start = startOfDay(task.scheduleStart);
+      const end = startOfDay(task.scheduleEnd);
+      return (
+        isSameDay(target, start) ||
+        isSameDay(target, end) ||
+        (differenceInCalendarDays(target, start) >= 0 &&
+          differenceInCalendarDays(end, target) >= 0)
+      );
+    });
+  }, [selectedDay, scheduledTasks]);
+
   const handleMoveTask = useCallback(
-    async (taskId: string, grabbedDay: Date, targetDay: Date) => {
+    async (movedTaskId: string, grabbedDay: Date, targetDay: Date) => {
       if (!canMoveTask) return;
-      const task = scheduledTasks.find((item) => item.id === taskId);
+      const task = scheduledTasks.find((item) => item.id === movedTaskId);
       if (!task || task.hasSubtasks) return;
       const changes = moveCalendarTask(task, grabbedDay, targetDay);
       if (!changes) return;
 
       try {
-        await updateTask({ taskId, changes });
+        await updateTask({ taskId: movedTaskId, changes });
       } catch (error) {
         toast.error(
           error instanceof Error
@@ -137,6 +170,16 @@ function RouteComponent() {
     setVisibleMonth(startOfMonth(new Date()));
   }, []);
 
+  const handleSelectDay = useCallback((day: Date) => {
+    setSelectedDay(day);
+    setVisibleMonth((current) =>
+      current.getFullYear() === day.getFullYear() &&
+      current.getMonth() === day.getMonth()
+        ? current
+        : startOfMonth(day),
+    );
+  }, []);
+
   const handleOpenTask = useCallback(
     (nextTaskId: string) => {
       navigate({ to: ".", search: { taskId: nextTaskId }, replace: true });
@@ -147,6 +190,11 @@ function RouteComponent() {
   const handleCloseTaskSheet = useCallback(() => {
     navigate({ to: ".", search: {}, replace: true });
   }, [navigate]);
+
+  const clearAllFilters = useCallback(() => {
+    view.filters.clearFilters();
+    if (view.search) view.setSearch("");
+  }, [view]);
 
   return (
     <ProjectLayout
@@ -169,9 +217,6 @@ function RouteComponent() {
               <DisplaySection>
                 <WeekStartControl />
               </DisplaySection>
-              <DisplaySection>
-                <CalendarDisplayOptions />
-              </DisplaySection>
             </>
           }
         />
@@ -185,7 +230,9 @@ function RouteComponent() {
       filterBar={
         <ActiveFiltersBar
           subjects={view.subjects}
-          onClear={view.filters.clearFilters}
+          searchQuery={view.search}
+          onClearSearch={() => view.setSearch("")}
+          onClear={clearAllFilters}
           customFieldValues={view.filters.customFieldValues}
         />
       }
@@ -227,10 +274,20 @@ function RouteComponent() {
             </p>
           </div>
         ) : scheduledTasks.length === 0 ? (
-          <div className="border-b border-border/80 px-4 py-3 text-center">
+          <div className="flex flex-wrap items-center justify-center gap-3 border-b border-border/80 px-4 py-2.5 text-center">
             <p className="text-sm text-muted-foreground">
               {t("tasks:filterBar.noMatches")}
             </p>
+            <Button
+              type="button"
+              variant="outline"
+              size="xs"
+              onClick={clearAllFilters}
+              className="gap-1.5"
+            >
+              <FilterX className="size-3.5" />
+              {t("tasks:filterMenu.showAllNoFilters")}
+            </Button>
           </div>
         ) : null}
 
@@ -242,7 +299,9 @@ function RouteComponent() {
               <MonthAgenda
                 tasks={scheduledTasks}
                 visibleMonth={visibleMonth}
+                finalSlugs={finalSlugs}
                 projectSlug={project?.slug}
+                onSelectDay={handleSelectDay}
                 onOpenTask={handleOpenTask}
               />
             )
@@ -251,14 +310,40 @@ function RouteComponent() {
               weeks={weeks}
               tasks={scheduledTasks}
               visibleMonth={visibleMonth}
-              maxLanes={MAX_LANES_DESKTOP}
-              wrapTaskTitles={wrapTaskTitles}
-              showAllTasks={showAllTasks}
+              selectedDay={selectedDay}
+              finalSlugs={finalSlugs}
               projectSlug={project?.slug}
+              onSelectDay={handleSelectDay}
               onOpenTask={handleOpenTask}
               onMoveTask={canMoveTask ? handleMoveTask : undefined}
             />
           ))}
+
+        <DayTasksModal
+          day={selectedDay}
+          tasks={selectedDayTasks}
+          projectId={projectId}
+          projectSlug={project?.slug}
+          columns={project?.columns}
+          canCreateTask={canCreateTask}
+          onClose={() => setSelectedDay(null)}
+          onSelectDay={handleSelectDay}
+          onOpenTask={handleOpenTask}
+          onCreateTask={(day) => {
+            setSelectedDay(null);
+            setCreateForDay(day);
+          }}
+        />
+
+        {createForDay !== null && (
+          <CreateTaskModal
+            open
+            projectId={projectId}
+            defaultStartDate={createForDay}
+            defaultDueDate={createForDay}
+            onClose={() => setCreateForDay(null)}
+          />
+        )}
 
         <TaskDetailsSheet
           taskId={taskId}

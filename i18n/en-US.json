@@ -153,7 +153,13 @@
 					"sky": "Sky",
 					"lagoon": "Lagoon",
 					"orchid": "Orchid"
-				}
+				},
+				"milestone": "Milestone",
+				"cycle": "Cycle",
+				"noOpenCycles": "No open cycles in this project",
+				"chooseProjectFirst": "Select a project first",
+				"labelsSelected_one": "{{count}} label",
+				"labelsSelected_other": "{{count}} labels"
 			}
 		},
 		"plugins": {
@@ -2027,9 +2033,22 @@
 			"addColumn": "Add column",
 			"dragAria": "Reorder {{name}}",
 			"deleteTitle": "Delete “{{name}}”?",
-			"deleteDescription": "Columns that still have tasks can't be deleted. Move those tasks first.",
+			"deleteDescription": "This column will be removed from the project workflow.",
 			"deleteConfirm": "Delete column",
-			"reorderError": "Failed to reorder columns"
+			"reorderError": "Failed to reorder columns",
+			"deleteEmptyDescription": "This column is empty and will be removed from the project workflow.",
+			"deleteWithTasksWarning_one": "This column has {{count}} task. If you continue without moving it, the column and its task will be permanently deleted together.",
+			"deleteWithTasksWarning_other": "This column has {{count}} tasks. If you continue without moving them, the column and all {{count}} tasks in it will be permanently deleted together.",
+			"deleteTaskHandlingLabel": "What should happen to tasks in this column?",
+			"deleteTasksOption_one": "Delete column and {{count}} task together",
+			"deleteTasksOption_other": "Delete column and {{count}} tasks together",
+			"moveTasksToOption": "Move tasks to “{{name}}” and delete column",
+			"reviewOnBoard": "Review tasks on board",
+			"deleteWithTasksConfirm_one": "Delete column & {{count}} task",
+			"deleteWithTasksConfirm_other": "Delete column & {{count}} tasks",
+			"moveAndDeleteConfirm": "Move tasks & delete column",
+			"taskCountBadge_one": "{{count}} task",
+			"taskCountBadge_other": "{{count}} tasks"
 		},
 		"customFields": {
 			"namePlaceholder": "Field name",
@@ -3726,7 +3745,30 @@
 			"loadError": "Failed to load tasks.",
 			"dayTasksAriaLabel": "Show all tasks for {{date}}",
 			"taskAriaLabel": "{{title}}, {{range}}: open task",
-			"noTasksThisMonth": "Nothing scheduled this month"
+			"noTasksThisMonth": "Nothing scheduled this month",
+			"dayTaskCount_one": "{{count}} task",
+			"dayTaskCount_other": "{{count}} tasks",
+			"dayModalSubtitle_one": "{{count}} scheduled task on this day",
+			"dayModalSubtitle_other": "{{count}} scheduled tasks on this day",
+			"dayModalEmptyTitle": "No tasks scheduled for this day",
+			"dayModalEmptyDescription": "Create a new task for this date or schedule existing tasks from the board.",
+			"newTaskForDay": "New task",
+			"previousDay": "Previous day",
+			"nextDay": "Next day",
+			"filterAll": "All",
+			"filterOpen": "Open",
+			"filterDone": "Done",
+			"searchDayTasks": "Filter tasks on this day…",
+			"startsToday": "Starts today",
+			"dueToday": "Due today",
+			"allDay": "Scheduled today",
+			"overdueBadge": "Overdue",
+			"subtasksBadge_one": "{{count}} subtask",
+			"subtasksBadge_other": "{{count}} subtasks",
+			"legendDone": "Done",
+			"legendInProgress": "In progress",
+			"legendOverdue": "Overdue",
+			"legendScheduled": "Scheduled"
 		},
 		"gantt": {
 			"searchPlaceholder": "Search scheduled tickets...",
@@ -3938,12 +3980,17 @@
 			"customFieldsUnavailable": "Custom-field values could not be loaded. Results are shown without custom-field filters.",
 			"customFieldsRefreshError": "Custom-field values could not be refreshed. Results may be out of date.",
 			"removeFilter": "Remove {{name}} filter",
-			"noMatches": "No tasks match your search or filters."
+			"noMatches": "No tasks match your search or filters.",
+			"searchChip": "Search",
+			"removeSearch": "Clear search"
 		},
 		"filterMenu": {
 			"addFilter": "Add filter…",
 			"searchSubject": "{{name}}…",
-			"noResults": "No results"
+			"noResults": "No results",
+			"clearSubject": "Clear filter",
+			"showAll": "Show all",
+			"showAllNoFilters": "Clear filters & show all"
 		},
 		"shortcuts": {
 			"assignedToMe": "Assigned to you",
