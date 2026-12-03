@@ -1,11 +1,12 @@
-import { type ReactNode, useId } from "react";
+import { FilterX } from "lucide-react";
+import { type ReactNode, useCallback, useId } from "react";
 import { useTranslation } from "react-i18next";
-import { Button } from "@/components/ui/button";
-import { Switch } from "@/components/ui/switch";
-import { DisplaySection } from "@/components/project/display/display-section";
 import { DisplayMenu } from "@/components/project/display/display-menu";
+import { DisplaySection } from "@/components/project/display/display-section";
 import { FilterMenu } from "@/components/project/task-filters/filter-menu";
 import { useFilterShortcuts } from "@/components/project/task-filters/use-filter-shortcuts";
+import { Button } from "@/components/ui/button";
+import { Switch } from "@/components/ui/switch";
 import { ProjectSearch } from "./project-search";
 import type { ProjectTaskView } from "./use-project-task-view";
 
@@ -22,7 +23,17 @@ export function ProjectToolbar({
 }: ProjectToolbarProps) {
   const { t } = useTranslation();
   const includeSubtasksId = useId();
-  useFilterShortcuts(view.subjects, view.filters.clearFilters);
+  const hasSearch = view.search.trim() !== "";
+  const hasAnyFilter = view.filters.activeFilterCount > 0 || hasSearch;
+
+  const clearAllFilters = useCallback(() => {
+    view.filters.clearFilters();
+    if (view.search) {
+      view.setSearch("");
+    }
+  }, [view]);
+
+  useFilterShortcuts(view.subjects, clearAllFilters);
 
   return (
     <>
@@ -33,9 +44,27 @@ export function ProjectToolbar({
         </>
       )}
       <ProjectSearch value={view.search} onChange={view.setSearch} />
+      {hasAnyFilter && (
+        <Button
+          type="button"
+          variant="ghost"
+          size="xs"
+          onClick={clearAllFilters}
+          title={t("tasks:filterMenu.showAllNoFilters")}
+          aria-label={t("tasks:filterMenu.showAllNoFilters")}
+          className="h-7 gap-1 px-2 text-xs text-muted-foreground hover:text-foreground"
+        >
+          <FilterX className="size-3.5" />
+          <span className="hidden md:inline">
+            {t("tasks:filterMenu.showAll")}
+          </span>
+        </Button>
+      )}
       <FilterMenu
         subjects={view.subjects}
         activeCount={view.filters.activeFilterCount}
+        hasSearch={hasSearch}
+        onClearAll={clearAllFilters}
       />
       <DisplayMenu>
         <DisplaySection>

@@ -17,11 +17,17 @@ import {
 } from "react";
 import { GanttChart } from "./gantt-chart.js";
 import { GanttMessage } from "./gantt-message.js";
-import { GanttToolbar } from "./gantt-toolbar.js";
+import { GanttToolbar, type GanttZoom } from "./gantt-toolbar.js";
 import { scheduleTasks } from "./schedule-tasks.js";
 import { buildGanttTimeline } from "./timeline.js";
 import { useIsMobile } from "./use-is-mobile.js";
 import { useUndoShortcut } from "./use-undo-shortcut.js";
+
+const ZOOM_DAY_WIDTH_REM: Record<GanttZoom, number> = {
+  compact: 1.5,
+  normal: 2.5,
+  wide: 3.75,
+};
 
 export function GanttView({ projectId }: ProjectViewProps) {
   const t = useT();
@@ -34,6 +40,7 @@ export function GanttView({ projectId }: ProjectViewProps) {
     projectId: string;
     date: Date;
   } | null>(null);
+  const [zoom, setZoom] = useState<GanttZoom>("normal");
   const requestedStart =
     windowStart && windowStart.projectId === projectId
       ? windowStart.date
@@ -42,7 +49,7 @@ export function GanttView({ projectId }: ProjectViewProps) {
   const isMobile = useIsMobile();
   const [isTaskRailOpen, setIsTaskRailOpen] = useState(false);
 
-  const dayColumnWidthRem = isMobile ? 3.125 : 2.75;
+  const dayColumnWidthRem = isMobile ? 3.125 : ZOOM_DAY_WIDTH_REM[zoom];
   const railWidthRem = isMobile ? 12 : 20;
   const showTaskRail = !isMobile || isTaskRailOpen;
   const todayCellRef = useRef<HTMLDivElement>(null);
@@ -116,6 +123,8 @@ export function GanttView({ projectId }: ProjectViewProps) {
         onJumpToToday={() => scrollToToday()}
         showTaskRail={showTaskRail}
         onToggleTaskRail={() => setIsTaskRailOpen((current) => !current)}
+        zoom={zoom}
+        onZoomChange={setZoom}
       />
 
       {!timeline || parsedTasks.length === 0 ? (
@@ -130,6 +139,7 @@ export function GanttView({ projectId }: ProjectViewProps) {
           projectSlug={project?.slug}
           showTaskRail={showTaskRail}
           isMobile={isMobile}
+          compact={zoom === "compact"}
           railWidthRem={railWidthRem}
           todayCellRef={todayCellRef}
           onOpenTask={openTask}

@@ -153,7 +153,12 @@
 					"orchid": "Ungu Anggrek",
 					"sky": "Biru Langit"
 				},
-				"statusLoadError": "Project statuses couldn’t be loaded."
+				"statusLoadError": "Project statuses couldn’t be loaded.",
+				"chooseProjectFirst": "Select a project first",
+				"cycle": "Cycle",
+				"labelsSelected_other": "{{count}} labels",
+				"milestone": "Milestone",
+				"noOpenCycles": "No open cycles in this project"
 			}
 		},
 		"plugins": {
@@ -1006,7 +1011,16 @@
 			"deleteTitle": "Hapus “{{name}}”?",
 			"doneHeader": "Selesai",
 			"dragAria": "Ubah urutan {{name}}",
-			"reorderError": "Gagal mengubah urutan kolom"
+			"reorderError": "Gagal mengubah urutan kolom",
+			"deleteEmptyDescription": "This column is empty and will be removed from the project workflow.",
+			"deleteTaskHandlingLabel": "What should happen to tasks in this column?",
+			"deleteTasksOption_other": "Delete column and {{count}} tasks together",
+			"deleteWithTasksConfirm_other": "Delete column & {{count}} tasks",
+			"deleteWithTasksWarning_other": "This column has {{count}} tasks. If you continue without moving them, the column and all {{count}} tasks in it will be permanently deleted together.",
+			"moveAndDeleteConfirm": "Move tasks & delete column",
+			"moveTasksToOption": "Move tasks to “{{name}}” and delete column",
+			"reviewOnBoard": "Review tasks on board",
+			"taskCountBadge_other": "{{count}} tasks"
 		},
 		"githubIntegration": {
 			"toast": {
@@ -3822,7 +3836,27 @@
 			"title": "Kalender",
 			"today": "Hari ini",
 			"loadError": "Gagal memuat tugas.",
-			"noTasksThisMonth": "Tidak ada yang terjadwal bulan ini"
+			"noTasksThisMonth": "Tidak ada yang terjadwal bulan ini",
+			"allDay": "Scheduled today",
+			"dayModalEmptyDescription": "Create a new task for this date or schedule existing tasks from the board.",
+			"dayModalEmptyTitle": "No tasks scheduled for this day",
+			"dayModalSubtitle_other": "{{count}} scheduled tasks on this day",
+			"dayTaskCount_other": "{{count}} tasks",
+			"dueToday": "Due today",
+			"filterAll": "All",
+			"filterDone": "Done",
+			"filterOpen": "Open",
+			"legendDone": "Done",
+			"legendInProgress": "In progress",
+			"legendOverdue": "Overdue",
+			"legendScheduled": "Scheduled",
+			"newTaskForDay": "New task",
+			"nextDay": "Next day",
+			"overdueBadge": "Overdue",
+			"previousDay": "Previous day",
+			"searchDayTasks": "Filter tasks on this day…",
+			"startsToday": "Starts today",
+			"subtasksBadge_other": "{{count}} subtasks"
 		},
 		"descriptionSearchLoading": "Searching full descriptions…",
 		"descriptionSearchError": "Description search failed. Results may be incomplete.",
@@ -3882,12 +3916,17 @@
 			"noMatches": "Tidak ada tugas yang cocok dengan pencarian atau filter Anda.",
 			"customFieldsLoading": "Loading custom-field values. Results are shown without custom-field filters.",
 			"customFieldsRefreshError": "Custom-field values could not be refreshed. Results may be out of date.",
-			"customFieldsUnavailable": "Custom-field values could not be loaded. Results are shown without custom-field filters."
+			"customFieldsUnavailable": "Custom-field values could not be loaded. Results are shown without custom-field filters.",
+			"removeSearch": "Clear search",
+			"searchChip": "Search"
 		},
 		"filterMenu": {
 			"addFilter": "Tambah filter…",
 			"searchSubject": "{{name}}…",
-			"noResults": "Tidak ada hasil"
+			"noResults": "Tidak ada hasil",
+			"clearSubject": "Clear filter",
+			"showAll": "Show all",
+			"showAllNoFilters": "Clear filters & show all"
 		},
 		"shortcuts": {
 			"assignedToMe": "Ditugaskan kepada Anda",

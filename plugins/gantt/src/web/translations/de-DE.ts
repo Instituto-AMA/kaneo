@@ -29,4 +29,8 @@ export const deDE = {
   datesRedone: "Redid the date change of {{title}}",
   undoError: "Couldn't undo the date change",
   redoError: "Couldn't redo the date change",
+  zoomLabel: "Zoom",
+  zoomCompact: "Kompakt",
+  zoomNormal: "Standard",
+  zoomWide: "Detailliert",
 } satisfies Messages;

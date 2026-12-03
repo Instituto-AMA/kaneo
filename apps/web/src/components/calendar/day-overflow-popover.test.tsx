@@ -119,45 +119,25 @@ describe("DayOverflowPopover", () => {
   });
 });
 
-describe("MonthGrid overflow wiring", () => {
+describe("MonthGrid day selection wiring", () => {
   const weeks = buildMonthWeeks(AUGUST_10, 1);
 
-  it("surfaces hidden tasks through the overflow popover", async () => {
-    const onOpenTask = vi.fn();
+  it("renders dots on covered days and opens the day modal on click", () => {
+    const onSelectDay = vi.fn();
 
     render(
       <MonthGrid
         weeks={weeks}
         tasks={dayTasks}
         visibleMonth={AUGUST_10}
-        maxLanes={1}
         projectSlug="KAN"
-        onOpenTask={onOpenTask}
+        onSelectDay={onSelectDay}
       />,
     );
 
-    // Only one lane fits, so the other two tasks on Aug 10 have to overflow.
-    const trigger = screen.getAllByRole("button", { name: TRIGGER_NAME })[0];
-    expect(trigger).toBeVisible();
-
-    fireEvent.click(trigger);
-    fireEvent.click(await screen.findByText("Ship release"));
-
-    expect(onOpenTask).toHaveBeenCalledWith("t2");
-  });
-
-  it("renders no overflow trigger when every task fits", () => {
-    render(
-      <MonthGrid
-        weeks={weeks}
-        tasks={dayTasks}
-        visibleMonth={AUGUST_10}
-        maxLanes={5}
-        projectSlug="KAN"
-        onOpenTask={vi.fn()}
-      />,
-    );
-
-    expect(screen.queryByRole("button", { name: TRIGGER_NAME })).toBeNull();
+    const aug10Cell = screen.getByTestId("calendar-day-2026-08-10");
+    expect(aug10Cell.querySelectorAll("[data-calendar-dot]")).toHaveLength(3);
+    fireEvent.click(aug10Cell);
+    expect(onSelectDay).toHaveBeenCalledWith(expect.any(Date));
   });
 });

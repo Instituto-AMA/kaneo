@@ -1,10 +1,15 @@
+import { HTTPException } from "hono/http-exception";
 import {
   apiRouter,
+  type BaseVariables,
   createRoute,
   errorResponse,
   jsonResponse,
 } from "../openapi";
-import { requireWorkspacePermission } from "../utils/require-workspace-permission";
+import {
+  hasWorkspacePermission,
+  requireWorkspacePermission,
+} from "../utils/require-workspace-permission";
 import { workspaceAccess } from "../utils/workspace-access-middleware";
 import createColumn from "./controllers/create-column";
 import deleteColumn from "./controllers/delete-column";
@@ -15,6 +20,7 @@ import { columnListSchema, columnSchema } from "./response";
 import {
   columnParam,
   createColumnBody,
+  deleteColumnQuery,
   projectIdParam,
   reorderColumnsBody,
   updateColumnBody,
@@ -134,23 +140,24 @@ const deleteColumnRoute = createRoute({
   tags: ["Columns"],
   summary: "Delete column",
   description:
-    "Delete an empty column. A column holding tasks is refused until they are moved or deleted.",
+    "Delete a column. When the column still contains tasks, pass `deleteTasks=true` (requires `task:delete`) to delete the column and its tasks together, or `moveToColumnId` (requires `task:update`) to move them to another column in the same project first; otherwise HTTP 409 is returned.",
   middleware: [
     workspaceAccess.fromColumn("id"),
     requireWorkspacePermission({ project: ["update"] }),
   ] as const,
-  request: { params: columnParam },
+  request: { params: columnParam, query: deleteColumnQuery },
   responses: {
     200: jsonResponse("The deleted column", columnSchema),
+    400: errorResponse("Invalid query parameters or destination column"),
     403: errorResponse(
-      "No access to the project, or missing project:update permission",
+      "No access to the project, or missing project:update, task:delete, or task:update permission",
     ),
     409: errorResponse("The column still contains tasks"),
     404: errorResponse("Column not found"),
   },
 });
 
-const column = apiRouter()
+const column = apiRouter<BaseVariables>()
   .openapi(getColumnsRoute, async (c) =>
     c.json(await getColumns(c.req.valid("param").projectId), 200),
   )
@@ -173,8 +180,40 @@ const column = apiRouter()
       200,
     ),
   )
-  .openapi(deleteColumnRoute, async (c) =>
-    c.json(await deleteColumn(c.req.valid("param").id), 200),
-  );
+  .openapi(deleteColumnRoute, async (c) => {
+    const query = c.req.valid("query");
+    const shouldDeleteTasks = query.deleteTasks === "true";
+
+    if (shouldDeleteTasks && query.moveToColumnId) {
+      throw new HTTPException(400, {
+        message: "Specify either deleteTasks or moveToColumnId, not both",
+      });
+    }
+    if (
+      shouldDeleteTasks &&
+      !(await hasWorkspacePermission(c, { task: ["delete"] }))
+    ) {
+      throw new HTTPException(403, {
+        message: "Missing task:delete permission",
+      });
+    }
+    if (
+      query.moveToColumnId &&
+      !(await hasWorkspacePermission(c, { task: ["update"] }))
+    ) {
+      throw new HTTPException(403, {
+        message: "Missing task:update permission",
+      });
+    }
+
+    return c.json(
+      await deleteColumn(c.req.valid("param").id, {
+        deleteTasks: shouldDeleteTasks,
+        moveToColumnId: query.moveToColumnId,
+        userId: c.get("userId"),
+      }),
+      200,
+    );
+  });
 
 export default column;

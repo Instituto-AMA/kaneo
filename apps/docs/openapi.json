@@ -17060,7 +17060,7 @@
           "Columns"
         ],
         "summary": "Delete column",
-        "description": "Delete an empty column. A column holding tasks is refused until they are moved or deleted.",
+        "description": "Delete a column. When the column still contains tasks, pass `deleteTasks=true` (requires `task:delete`) to delete the column and its tasks together, or `moveToColumnId` (requires `task:update`) to move them to another column in the same project first; otherwise HTTP 409 is returned.",
         "parameters": [
           {
             "schema": {
@@ -17069,6 +17069,31 @@
             "required": true,
             "name": "id",
             "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ],
+              "description": "Set to true to permanently delete all tasks in the column along with the column."
+            },
+            "required": false,
+            "description": "Set to true to permanently delete all tasks in the column along with the column.",
+            "name": "deleteTasks",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Move all tasks in the column to another column of the same project before deleting it."
+            },
+            "required": false,
+            "description": "Move all tasks in the column to another column of the same project before deleting it.",
+            "name": "moveToColumnId",
+            "in": "query"
           }
         ],
         "responses": {
@@ -17078,6 +17103,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Column"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query parameters or destination column",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
                 }
               }
             }
@@ -17093,7 +17128,7 @@
             }
           },
           "403": {
-            "description": "No access to the project, or missing project:update permission",
+            "description": "No access to the project, or missing project:update, task:delete, or task:update permission",
             "content": {
               "application/json": {
                 "schema": {

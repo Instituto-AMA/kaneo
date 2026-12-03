@@ -1,3 +1,4 @@
+import { FilterX } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Popover, PopoverContent } from "@/components/ui/popover";
@@ -11,9 +12,13 @@ const HOVER_DELAY_MS = 120;
 export function FilterRootPanel({
   subjects,
   onApplied,
+  onClearAll,
+  hasActiveFilters,
 }: {
   subjects: FilterSubject[];
   onApplied?: () => void;
+  onClearAll?: () => void;
+  hasActiveFilters?: boolean;
 }) {
   const { t } = useTranslation();
   const [query, setQuery] = useState("");
@@ -26,6 +31,10 @@ export function FilterRootPanel({
   const nestedSubject = subjects.find(
     (subject) => subject.id === nested?.subjectId,
   );
+  const showClearAll =
+    Boolean(onClearAll) &&
+    (hasActiveFilters ??
+      subjects.some((subject) => subject.selected.length > 0));
 
   useEffect(() => () => window.clearTimeout(hoverTimer.current), []);
 
@@ -79,6 +88,25 @@ export function FilterRootPanel({
           }
         }}
       />
+      {showClearAll && (
+        <div className="border-t border-border/80 p-1">
+          <button
+            type="button"
+            onClick={() => {
+              window.clearTimeout(hoverTimer.current);
+              setNested(null);
+              onClearAll?.();
+              onApplied?.();
+            }}
+            className="flex h-7.5 w-full items-center gap-2 rounded-sm px-2 text-left text-xs font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:bg-accent focus-visible:text-foreground outline-none"
+          >
+            <FilterX className="size-3.5 shrink-0" />
+            <span className="truncate">
+              {t("tasks:filterMenu.showAllNoFilters")}
+            </span>
+          </button>
+        </div>
+      )}
       <Popover
         open={!!nestedSubject}
         onOpenChange={(open) => {

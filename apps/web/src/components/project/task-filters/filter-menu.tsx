@@ -1,13 +1,13 @@
 import { ListFilter } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { ShortcutTooltipLabel } from "@/components/shortcuts/shortcut-tooltip-label";
 import { Button } from "@/components/ui/button";
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { ShortcutTooltipLabel } from "@/components/shortcuts/shortcut-tooltip-label";
 import {
   Tooltip,
   TooltipContent,
@@ -21,9 +21,16 @@ import type { FilterSubject } from "./filter-subject";
 type FilterMenuProps = {
   subjects: FilterSubject[];
   activeCount: number;
+  hasSearch?: boolean;
+  onClearAll?: () => void;
 };
 
-export function FilterMenu({ subjects, activeCount }: FilterMenuProps) {
+export function FilterMenu({
+  subjects,
+  activeCount,
+  hasSearch = false,
+  onClearAll,
+}: FilterMenuProps) {
   const { t } = useTranslation();
   const label = t("common:actions.filter");
   const [open, setOpen] = useState(false);
@@ -61,7 +68,12 @@ export function FilterMenu({ subjects, activeCount }: FilterMenuProps) {
         </TooltipContent>
       </Tooltip>
       <PopoverContent align="end" className="w-60">
-        <FilterRootPanel subjects={subjects} onApplied={() => setOpen(false)} />
+        <FilterRootPanel
+          subjects={subjects}
+          hasActiveFilters={activeCount > 0 || hasSearch}
+          onClearAll={onClearAll}
+          onApplied={() => setOpen(false)}
+        />
       </PopoverContent>
     </Popover>
   );

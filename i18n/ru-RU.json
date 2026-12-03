@@ -153,7 +153,15 @@
 					"orchid": "Орхидея",
 					"sky": "Небо"
 				},
-				"statusLoadError": "Не удалось загрузить статусы проекта."
+				"statusLoadError": "Не удалось загрузить статусы проекта.",
+				"chooseProjectFirst": "Select a project first",
+				"cycle": "Cycle",
+				"labelsSelected_few": "{{count}} labels",
+				"labelsSelected_many": "{{count}} labels",
+				"labelsSelected_one": "{{count}} label",
+				"labelsSelected_other": "{{count}} labels",
+				"milestone": "Milestone",
+				"noOpenCycles": "No open cycles in this project"
 			}
 		},
 		"plugins": {
@@ -1030,7 +1038,28 @@
 			"deleteTitle": "Удалить «{{name}}»?",
 			"doneHeader": "Готово",
 			"dragAria": "Изменить порядок: {{name}}",
-			"reorderError": "Не удалось изменить порядок колонок"
+			"reorderError": "Не удалось изменить порядок колонок",
+			"deleteEmptyDescription": "This column is empty and will be removed from the project workflow.",
+			"deleteTaskHandlingLabel": "What should happen to tasks in this column?",
+			"deleteTasksOption_few": "Delete column and {{count}} tasks together",
+			"deleteTasksOption_many": "Delete column and {{count}} tasks together",
+			"deleteTasksOption_one": "Delete column and {{count}} task together",
+			"deleteTasksOption_other": "Delete column and {{count}} tasks together",
+			"deleteWithTasksConfirm_few": "Delete column & {{count}} tasks",
+			"deleteWithTasksConfirm_many": "Delete column & {{count}} tasks",
+			"deleteWithTasksConfirm_one": "Delete column & {{count}} task",
+			"deleteWithTasksConfirm_other": "Delete column & {{count}} tasks",
+			"deleteWithTasksWarning_few": "This column has {{count}} tasks. If you continue without moving them, the column and all {{count}} tasks in it will be permanently deleted together.",
+			"deleteWithTasksWarning_many": "This column has {{count}} tasks. If you continue without moving them, the column and all {{count}} tasks in it will be permanently deleted together.",
+			"deleteWithTasksWarning_one": "This column has {{count}} task. If you continue without moving it, the column and its task will be permanently deleted together.",
+			"deleteWithTasksWarning_other": "This column has {{count}} tasks. If you continue without moving them, the column and all {{count}} tasks in it will be permanently deleted together.",
+			"moveAndDeleteConfirm": "Move tasks & delete column",
+			"moveTasksToOption": "Move tasks to “{{name}}” and delete column",
+			"reviewOnBoard": "Review tasks on board",
+			"taskCountBadge_few": "{{count}} tasks",
+			"taskCountBadge_many": "{{count}} tasks",
+			"taskCountBadge_one": "{{count}} task",
+			"taskCountBadge_other": "{{count}} tasks"
 		},
 		"githubIntegration": {
 			"toast": {
@@ -4060,7 +4089,36 @@
 			"title": "Календарь",
 			"today": "Сегодня",
 			"loadError": "Не удалось загрузить задачи.",
-			"noTasksThisMonth": "В этом месяце ничего не запланировано"
+			"noTasksThisMonth": "В этом месяце ничего не запланировано",
+			"allDay": "Scheduled today",
+			"dayModalEmptyDescription": "Create a new task for this date or schedule existing tasks from the board.",
+			"dayModalEmptyTitle": "No tasks scheduled for this day",
+			"dayModalSubtitle_few": "{{count}} scheduled tasks on this day",
+			"dayModalSubtitle_many": "{{count}} scheduled tasks on this day",
+			"dayModalSubtitle_one": "{{count}} scheduled task on this day",
+			"dayModalSubtitle_other": "{{count}} scheduled tasks on this day",
+			"dayTaskCount_few": "{{count}} tasks",
+			"dayTaskCount_many": "{{count}} tasks",
+			"dayTaskCount_one": "{{count}} task",
+			"dayTaskCount_other": "{{count}} tasks",
+			"dueToday": "Due today",
+			"filterAll": "All",
+			"filterDone": "Done",
+			"filterOpen": "Open",
+			"legendDone": "Done",
+			"legendInProgress": "In progress",
+			"legendOverdue": "Overdue",
+			"legendScheduled": "Scheduled",
+			"newTaskForDay": "New task",
+			"nextDay": "Next day",
+			"overdueBadge": "Overdue",
+			"previousDay": "Previous day",
+			"searchDayTasks": "Filter tasks on this day…",
+			"startsToday": "Starts today",
+			"subtasksBadge_few": "{{count}} subtasks",
+			"subtasksBadge_many": "{{count}} subtasks",
+			"subtasksBadge_one": "{{count}} subtask",
+			"subtasksBadge_other": "{{count}} subtasks"
 		},
 		"descriptionSearchLoading": "Поиск по полным описаниям…",
 		"descriptionSearchError": "Не удалось выполнить поиск по описаниям. Результаты могут быть неполными.",
@@ -4144,12 +4202,17 @@
 			"noMatches": "Нет задач, подходящих под поиск или фильтры.",
 			"customFieldsLoading": "Загружаются значения пользовательских полей. Результаты показаны без фильтров по этим полям.",
 			"customFieldsRefreshError": "Не удалось обновить значения пользовательских полей. Результаты могут быть устаревшими.",
-			"customFieldsUnavailable": "Не удалось загрузить значения пользовательских полей. Результаты показаны без фильтров по этим полям."
+			"customFieldsUnavailable": "Не удалось загрузить значения пользовательских полей. Результаты показаны без фильтров по этим полям.",
+			"removeSearch": "Clear search",
+			"searchChip": "Search"
 		},
 		"filterMenu": {
 			"addFilter": "Добавить фильтр…",
 			"searchSubject": "{{name}}…",
-			"noResults": "Ничего не найдено"
+			"noResults": "Ничего не найдено",
+			"clearSubject": "Clear filter",
+			"showAll": "Show all",
+			"showAllNoFilters": "Clear filters & show all"
 		},
 		"shortcuts": {
 			"assignedToMe": "Назначено на вас",

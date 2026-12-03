@@ -1,5 +1,5 @@
 import { useT, useToast, useUpdateTask } from "@kaneo/plugin-sdk/web";
-import { differenceInCalendarDays, startOfDay } from "date-fns";
+import { differenceInCalendarDays, format, startOfDay } from "date-fns";
 import {
   type PointerEvent as ReactPointerEvent,
   useCallback,
@@ -8,6 +8,7 @@ import {
 } from "react";
 import { getBarGridColumns } from "./bar-grid-columns.js";
 import { getBarLayout } from "./bar-layout.js";
+import { GANTT_BAR_STYLES, resolveGanttBarTone } from "./bar-tone.js";
 import { cn } from "./cn.js";
 import { type DateRange, type DragKind, dragRange } from "./drag-range.js";
 import { ganttHistory } from "./gantt-history.js";
@@ -22,6 +23,7 @@ type GanttTaskBarProps = {
   timeline: Pick<GanttTimeline, "days" | "rangeStart" | "gridTemplateColumns">;
   pixelsPerDay: number;
   isMobile?: boolean;
+  isFinalColumn?: boolean;
   onOpenTask: () => void;
 };
 
@@ -30,6 +32,7 @@ export function GanttTaskBar({
   timeline,
   pixelsPerDay,
   isMobile = false,
+  isFinalColumn = false,
   onOpenTask,
 }: GanttTaskBarProps) {
   const t = useT();
@@ -174,6 +177,11 @@ export function GanttTaskBar({
     trackCount,
   });
 
+  const tone = resolveGanttBarTone(task.status, displayEnd, isFinalColumn);
+  const styleSet = GANTT_BAR_STYLES[tone];
+  const durationDays =
+    Math.max(0, differenceInCalendarDays(displayEnd, displayStart)) + 1;
+
   return (
     <div
       className="gantt:pointer-events-none gantt:absolute gantt:inset-0 gantt:z-[1] gantt:grid gantt:items-center"
@@ -183,8 +191,27 @@ export function GanttTaskBar({
     >
       <div
         style={{ gridColumn: `${lineStart} / ${lineEnd}` }}
-        className="gantt:group gantt:pointer-events-auto gantt:relative gantt:mx-1 gantt:flex gantt:min-h-[44px] gantt:min-w-0 gantt:items-stretch gantt:overflow-hidden gantt:rounded-md gantt:border gantt:border-primary/25 gantt:bg-background gantt:text-left gantt:text-sm gantt:font-medium gantt:leading-none gantt:text-foreground gantt:shadow-sm gantt:transition-colors gantt:hover:border-primary/40 gantt:sm:h-11 gantt:sm:min-h-0"
+        className={cn(
+          "gantt:group gantt:pointer-events-auto gantt:relative gantt:mx-1 gantt:flex gantt:h-8 gantt:min-w-0 gantt:items-stretch gantt:rounded-lg gantt:border gantt:bg-background gantt:text-left gantt:text-xs gantt:font-medium gantt:leading-none gantt:text-foreground gantt:shadow-2xs gantt:transition-[border-color,background-color,box-shadow] gantt:duration-150 gantt:sm:h-7",
+          styleSet.bar,
+          dragDisplay &&
+            "gantt:z-30 gantt:shadow-md gantt:ring-2 gantt:ring-primary/35",
+        )}
       >
+        {dragDisplay && (
+          <div className="gantt:pointer-events-none gantt:absolute gantt:-top-7 gantt:left-0 gantt:z-40 gantt:whitespace-nowrap gantt:rounded-md gantt:border gantt:border-border gantt:bg-popover gantt:px-2 gantt:py-0.5 gantt:text-[11px] gantt:font-medium gantt:text-popover-foreground gantt:shadow-md gantt:tabular-nums">
+            {format(displayStart, "MMM d")} – {format(displayEnd, "MMM d")} ·{" "}
+            {durationDays}d
+          </div>
+        )}
+
+        <div
+          className={cn(
+            "gantt:my-1 gantt:ml-1 gantt:w-0.5 gantt:shrink-0 gantt:rounded-full",
+            styleSet.accent,
+          )}
+        />
+
         {showResizeHandles && (
           <button
             type="button"
@@ -192,16 +219,19 @@ export function GanttTaskBar({
             disabled={!startIsVisible}
             onPointerDown={handleResizePointerDown("start")}
             className={cn(
-              "gantt:relative gantt:z-20 gantt:shrink-0 gantt:cursor-ew-resize gantt:touch-none gantt:border-r gantt:border-primary/15 gantt:bg-primary/8 gantt:hover:bg-primary/18",
-              "gantt:min-h-[44px] gantt:w-6 gantt:sm:min-h-0 gantt:sm:w-2",
-              "gantt:focus-visible:outline-none gantt:focus-visible:ring-2 gantt:focus-visible:ring-ring gantt:focus-visible:ring-offset-1",
+              "gantt:relative gantt:z-20 gantt:flex gantt:shrink-0 gantt:cursor-ew-resize gantt:touch-none gantt:items-center gantt:justify-center gantt:opacity-0 gantt:transition-opacity gantt:duration-150 gantt:group-hover:opacity-100 gantt:focus-visible:opacity-100 gantt:disabled:pointer-events-none gantt:disabled:opacity-0",
+              "gantt:w-4 gantt:sm:w-2.5",
+              "gantt:focus-visible:outline-none gantt:focus-visible:ring-2 gantt:focus-visible:ring-ring",
             )}
-          />
+          >
+            <span className="gantt:h-3 gantt:w-0.5 gantt:rounded-full gantt:bg-foreground/45" />
+          </button>
         )}
+
         <button
           type="button"
           aria-label={t("taskAriaLabel", { title: task.title })}
-          className="gantt:relative gantt:z-10 gantt:min-h-[44px] gantt:min-w-0 gantt:flex-1 gantt:cursor-grab gantt:touch-manipulation gantt:overflow-hidden gantt:px-2 gantt:text-left gantt:active:cursor-grabbing gantt:sm:min-h-0 gantt:sm:px-2.5"
+          className="gantt:relative gantt:z-10 gantt:flex gantt:min-w-0 gantt:flex-1 gantt:cursor-grab gantt:touch-manipulation gantt:items-center gantt:overflow-hidden gantt:px-1.5 gantt:text-left gantt:active:cursor-grabbing gantt:focus-visible:outline-none"
           onPointerDown={handleMovePointerDown}
           onKeyDown={(event) => {
             if (event.key === "Enter" || event.key === " ") {
@@ -210,16 +240,18 @@ export function GanttTaskBar({
             }
           }}
         >
-          <div className="gantt:absolute gantt:inset-0 gantt:z-0 gantt:bg-primary/12 gantt:transition-colors gantt:group-hover:bg-primary/18" />
           <span
             className={cn(
               "gantt:relative gantt:z-10 gantt:block gantt:truncate",
+              tone === "done" &&
+                "gantt:text-muted-foreground gantt:line-through",
               labelOutside && "gantt:sr-only",
             )}
           >
             {task.title}
           </span>
         </button>
+
         {showResizeHandles && (
           <button
             type="button"
@@ -227,18 +259,20 @@ export function GanttTaskBar({
             disabled={!endIsVisible}
             onPointerDown={handleResizePointerDown("end")}
             className={cn(
-              "gantt:relative gantt:z-20 gantt:shrink-0 gantt:cursor-ew-resize gantt:touch-none gantt:border-l gantt:border-primary/15 gantt:bg-primary/8 gantt:hover:bg-primary/18",
-              "gantt:min-h-[44px] gantt:w-6 gantt:sm:min-h-0 gantt:sm:w-2",
-              "gantt:focus-visible:outline-none gantt:focus-visible:ring-2 gantt:focus-visible:ring-ring gantt:focus-visible:ring-offset-1",
+              "gantt:relative gantt:z-20 gantt:flex gantt:shrink-0 gantt:cursor-ew-resize gantt:touch-none gantt:items-center gantt:justify-center gantt:opacity-0 gantt:transition-opacity gantt:duration-150 gantt:group-hover:opacity-100 gantt:focus-visible:opacity-100 gantt:disabled:pointer-events-none gantt:disabled:opacity-0",
+              "gantt:w-4 gantt:sm:w-2.5",
+              "gantt:focus-visible:outline-none gantt:focus-visible:ring-2 gantt:focus-visible:ring-ring",
             )}
-          />
+          >
+            <span className="gantt:h-3 gantt:w-0.5 gantt:rounded-full gantt:bg-foreground/45" />
+          </button>
         )}
       </div>
       {labelOutside && (
         <span
           aria-hidden="true"
           style={{ gridColumn: `${lineEnd} / ${trackCount + 1}` }}
-          className="gantt:min-w-0 gantt:truncate gantt:pl-1 gantt:text-xs gantt:font-medium gantt:text-foreground/80"
+          className="gantt:min-w-0 gantt:truncate gantt:pl-1.5 gantt:text-xs gantt:font-medium gantt:text-foreground/85"
         >
           {task.title}
         </span>

@@ -59,6 +59,7 @@ import {
 import { useGetColumns } from "@/hooks/queries/column/use-get-columns";
 import { getColumnIcon } from "@/lib/column";
 import { getStatusDisplayLabel } from "@/lib/i18n/domain";
+import useAttachLabelToTask from "@/hooks/mutations/label/use-attach-label-to-task";
 import useCreateLabel from "@/hooks/mutations/label/use-create-label";
 import useCreateTask from "@/hooks/mutations/task/use-create-task";
 import useGetCustomFieldsByProject from "@/hooks/queries/custom-field/use-get-custom-fields-by-project";
@@ -81,6 +82,8 @@ import { useQueryClient } from "@tanstack/react-query";
 import type { ProjectWithTasks } from "@/types/project";
 import type Task from "@/types/task";
 import type { TaskRecurrence } from "@/types/task/recurrence";
+import { CreateTaskCyclePicker } from "./create-task-pickers/create-task-cycle-picker";
+import { CreateTaskMilestonePicker } from "./create-task-pickers/create-task-milestone-picker";
 import { getInitialTaskColumn } from "./initial-task-column";
 
 type CreateTaskModalProps = {
@@ -89,6 +92,10 @@ type CreateTaskModalProps = {
   status?: string;
   projectId?: string;
   instant?: boolean;
+  defaultMilestoneId?: string;
+  defaultCycleId?: string;
+  defaultStartDate?: Date;
+  defaultDueDate?: Date;
 };
 
 type Priority = "no-priority" | "low" | "medium" | "high" | "urgent";
@@ -146,6 +153,10 @@ function CreateTaskModalContent({
   status,
   projectId,
   instant = false,
+  defaultMilestoneId,
+  defaultCycleId,
+  defaultStartDate,
+  defaultDueDate,
 }: CreateTaskModalProps) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
@@ -229,21 +240,29 @@ function CreateTaskModalContent({
   const { data: workspaceUsers } = useGetActiveWorkspaceUsers(
     workspace?.id || "",
   );
+  const { mutateAsync: attachLabel } = useAttachLabelToTask();
   const { mutateAsync: createLabel } = useCreateLabel();
   const { data: workspaceLabels = [] } = useGetLabelsByWorkspace(
     workspace?.id || "",
   );
-  const { canCreateTasks, canCreateLabels } = useWorkspacePermission();
-  const canCreateTaskCapability = canCreateTasks();
-  const canCreateLabelCapability = canCreateLabels();
+  const permissions = useWorkspacePermission();
+  const canCreateTaskCapability = permissions.canCreateTasks();
+  const canCreateLabelCapability = permissions.canCreateLabels();
+  const canUpdateLabelCapability = permissions.canUpdateLabels?.() ?? true;
+  const canUpdateProjectsCapability =
+    permissions.canUpdateProjects?.() ?? false;
 
   const [title, setTitle] = useState("");
   const titleRef = useAutoGrowTextarea(title);
   const [description, setDescription] = useState("");
   const [priority, setPriority] = useState<Priority>("no-priority");
   const [assigneeId, setAssigneeId] = useState("");
-  const [startDate, setStartDate] = useState<Date | undefined>(undefined);
-  const [dueDate, setDueDate] = useState<Date | undefined>(undefined);
+  const [milestoneId, setMilestoneId] = useState(defaultMilestoneId ?? "");
+  const [cycleId, setCycleId] = useState(defaultCycleId ?? "");
+  const [startDate, setStartDate] = useState<Date | undefined>(
+    defaultStartDate,
+  );
+  const [dueDate, setDueDate] = useState<Date | undefined>(defaultDueDate);
   const [recurrence, setRecurrence] = useState<TaskRecurrence | null>(null);
   const [startDateOpen, setStartDateOpen] = useState(false);
   const [dueDateOpen, setDueDateOpen] = useState(false);
@@ -409,8 +428,10 @@ function CreateTaskModalContent({
     description.trim() ||
     priority !== "no-priority" ||
     assigneeId ||
-    startDate ||
-    dueDate ||
+    milestoneId !== (defaultMilestoneId ?? "") ||
+    cycleId !== (defaultCycleId ?? "") ||
+    startDate !== defaultStartDate ||
+    dueDate !== defaultDueDate ||
     recurrence ||
     selectedProjectId ||
     labels.length > 0 ||
@@ -573,6 +594,8 @@ function CreateTaskModalContent({
           projectId: resolvedProjectId,
           startDate: startDate ? startDate.toISOString() : undefined,
           dueDate: dueDate ? dueDate.toISOString() : undefined,
+          milestoneId: milestoneId || undefined,
+          cycleId: cycleId || undefined,
           recurrence: canSetRecurrence ? (recurrence ?? undefined) : undefined,
           status: submitStatus,
           draftAssetIds: stagedAssetsRef.current.filter((id) =>
@@ -593,22 +616,62 @@ function CreateTaskModalContent({
         }),
       );
 
+      const attachedLabels: Label[] = [];
       for (const label of labels) {
         try {
-          await createLabel({
-            name: label.name,
-            color: label.color,
-            taskId: savedTask.id,
-            workspaceId: workspace.id,
-          });
+          if (label.id && label.taskId === null && canUpdateLabelCapability) {
+            const attached = await attachLabel({
+              labelId: label.id,
+              taskId: savedTask.id,
+            });
+            attachedLabels.push({
+              id: attached?.id ?? label.id,
+              name: attached?.name ?? label.name,
+              color: attached?.color ?? label.color,
+              taskId: savedTask.id,
+              workspaceId: attached?.workspaceId ?? workspace.id,
+              createdAt: attached?.createdAt ?? label.createdAt,
+            });
+          } else {
+            const created = await createLabel({
+              name: label.name,
+              color: label.color,
+              taskId: savedTask.id,
+              workspaceId: workspace.id,
+            });
+            attachedLabels.push({
+              id: created?.id ?? label.id,
+              name: created?.name ?? label.name,
+              color: created?.color ?? label.color,
+              taskId: savedTask.id,
+              workspaceId: created?.workspaceId ?? workspace.id,
+              createdAt: created?.createdAt ?? label.createdAt,
+            });
+          }
         } catch (error) {
-          console.error("Failed to create label:", error);
+          console.error("Failed to attach label:", error);
         }
       }
 
+      const taskWithRelations: Task = {
+        ...savedTask,
+        milestoneId: savedTask.milestoneId ?? (milestoneId || null),
+        cycleId: savedTask.cycleId ?? (cycleId || null),
+        labels:
+          attachedLabels.length > 0 ? attachedLabels : (savedTask.labels ?? []),
+      };
+
       stagedAssetsRef.current = [];
       if (!activeRef.current) return;
-      syncTaskIntoProject(savedTask);
+      syncTaskIntoProject(taskWithRelations);
+      if (attachedLabels.length > 0) {
+        void queryClient.invalidateQueries({
+          queryKey: ["tasks", resolvedProjectId],
+        });
+        void queryClient.invalidateQueries({
+          queryKey: ["labels", savedTask.id],
+        });
+      }
       toast.success(t("common:modals.createTask.successCreated"), {
         icon: SquarePlusIcon,
       });
@@ -618,8 +681,10 @@ function CreateTaskModalContent({
         setDescription("");
         setPriority("no-priority");
         setAssigneeId("");
-        setStartDate(undefined);
-        setDueDate(undefined);
+        setMilestoneId(defaultMilestoneId ?? "");
+        setCycleId(defaultCycleId ?? "");
+        setStartDate(defaultStartDate);
+        setDueDate(defaultDueDate);
         setRecurrence(null);
         setLabels([]);
         setLabelsStep("select");
@@ -843,22 +908,23 @@ function CreateTaskModalContent({
             </div>
 
             {labels.length > 0 && (
-              <div className="flex flex-wrap mb-2">
+              <div className="mb-2 flex flex-wrap gap-1.5">
                 {labels.map((label) => (
                   <Badge
                     key={label.name}
                     color={label.color}
                     variant="outline"
-                    className="flex items-center gap-1 pl-3 cursor-pointer hover:bg-accent/50 transition-colors"
+                    className="flex cursor-pointer items-center gap-1.5 px-2.5 py-0.5 transition-colors hover:bg-accent/50"
                     onClick={() => removeLabel(label.name)}
                   >
                     <span
-                      className="inline-block w-2 h-2 mr-1.5 rounded-full"
+                      className="inline-block h-2 w-2 shrink-0 rounded-full"
                       style={{
                         backgroundColor: resolveLabelColor(label.color),
                       }}
                     />
-                    <span className="max-w-20 truncate">{label.name}</span>
+                    <span className="max-w-40 truncate">{label.name}</span>
+                    <X className="size-3 text-muted-foreground" />
                   </Badge>
                 ))}
               </div>
@@ -903,6 +969,8 @@ function CreateTaskModalContent({
                               !submittingRef.current
                             ) {
                               setSelectedProjectId(workspaceProject.id);
+                              setMilestoneId("");
+                              setCycleId("");
                               setProjectOpen(false);
                             }
                           }}
@@ -1129,6 +1197,19 @@ function CreateTaskModalContent({
                 </PopoverContent>
               </Popover>
 
+              <CreateTaskMilestonePicker
+                projectId={resolvedProjectId}
+                value={milestoneId}
+                onChange={setMilestoneId}
+                canManageMilestones={canUpdateProjectsCapability}
+              />
+
+              <CreateTaskCyclePicker
+                projectId={resolvedProjectId}
+                value={cycleId}
+                onChange={setCycleId}
+              />
+
               <Popover open={labelsOpen} onOpenChange={setLabelsOpen}>
                 <PopoverTrigger asChild>
                   <button
@@ -1141,14 +1222,20 @@ function CreateTaskModalContent({
                     )}
                   >
                     <Tag className="w-3.5 h-3.5" />
-                    <span>{t("common:modals.createTask.labels")}</span>
+                    <span>
+                      {labels.length > 0
+                        ? t("common:modals.createTask.labelsSelected", {
+                            count: labels.length,
+                          })
+                        : t("common:modals.createTask.labels")}
+                    </span>
                   </button>
                 </PopoverTrigger>
-                <PopoverContent className="p-0" align="start">
+                <PopoverContent className="w-64 p-0" align="start">
                   {labelsStep === "select" && (
-                    <div className="w-auto">
+                    <div className="w-full">
                       <div className="flex items-center gap-2 p-2 border-b border-border">
-                        <Search className="w-3 h-3 text-muted-foreground" />
+                        <Search className="w-3.5 h-3.5 shrink-0 text-muted-foreground" />
                         <input
                           ref={searchInputRef}
                           value={searchValue}
@@ -1160,10 +1247,10 @@ function CreateTaskModalContent({
                         />
                       </div>
 
-                      <div className="py-1">
+                      <div className="max-h-60 overflow-y-auto py-1">
                         {filteredLabels.length === 0 &&
                           searchValue.length === 0 && (
-                            <span className="text-xs text-muted-foreground px-2">
+                            <span className="block px-3 py-2 text-xs text-muted-foreground">
                               {t("common:modals.createTask.noLabelsFound")}
                             </span>
                           )}
@@ -1171,21 +1258,21 @@ function CreateTaskModalContent({
                           <button
                             key={label.id}
                             type="button"
-                            className="w-full flex items-center gap-2 px-2 py-1.5 text-xs hover:bg-accent/50 text-left"
+                            className="w-full flex items-center gap-2 px-2.5 py-1.5 text-xs hover:bg-accent/50 text-left transition-colors"
                             onClick={() => toggleLabel(label.name)}
                           >
-                            <div className="flex-shrink-0 w-3 flex justify-center">
+                            <div className="flex-shrink-0 w-3.5 flex justify-center">
                               {labels.some((l) => l.name === label.name) && (
-                                <Check className="w-3 h-3" />
+                                <Check className="w-3.5 h-3.5" />
                               )}
                             </div>
                             <span
-                              className="w-2 h-2 rounded-full flex-shrink-0"
+                              className="w-2.5 h-2.5 rounded-full flex-shrink-0"
                               style={{
                                 backgroundColor: resolveLabelColor(label.color),
                               }}
                             />
-                            <span className="max-w-20 truncate">
+                            <span className="min-w-0 flex-1 truncate">
                               {label.name}
                             </span>
                           </button>

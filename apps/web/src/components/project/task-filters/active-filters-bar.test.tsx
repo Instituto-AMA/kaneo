@@ -150,3 +150,33 @@ it("closes the date filter popup after applying from an active chip", async () =
     expect(screen.queryByRole("grid")).not.toBeInTheDocument(),
   );
 });
+
+it("offers an explicit clear-filter option inside a subject panel and renders search chips", async () => {
+  const onClearSubject = vi.fn();
+  const onClearSearch = vi.fn();
+  render(
+    <ActiveFiltersBar
+      subjects={[
+        subject({
+          id: "labels",
+          label: "Labels",
+          selected: ["high", "low"],
+          onClear: onClearSubject,
+        }),
+      ]}
+      searchQuery="urgent"
+      onClearSearch={onClearSearch}
+      onClear={vi.fn()}
+    />,
+  );
+
+  expect(screen.getByText("“urgent”")).toBeVisible();
+  fireEvent.click(
+    screen.getByRole("button", { name: "tasks:filterBar.removeSearch" }),
+  );
+  expect(onClearSearch).toHaveBeenCalledOnce();
+
+  fireEvent.click(screen.getByRole("button", { name: "High, Low" }));
+  fireEvent.click(await screen.findByText("tasks:filterMenu.clearSubject"));
+  expect(onClearSubject).toHaveBeenCalledOnce();
+});

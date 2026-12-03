@@ -176,7 +176,12 @@ function RouteComponent() {
       filterBar={
         <ActiveFiltersBar
           subjects={view.subjects}
-          onClear={filters.clearFilters}
+          searchQuery={view.search}
+          onClearSearch={() => view.setSearch("")}
+          onClear={() => {
+            filters.clearFilters();
+            if (view.search) view.setSearch("");
+          }}
           customFieldValues={filters.customFieldValues}
         />
       }

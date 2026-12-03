@@ -1,5 +1,5 @@
-import { useState } from "react";
 import { Plus } from "lucide-react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import {
@@ -10,7 +10,13 @@ import {
 import { FilterRootPanel } from "./filter-root-panel";
 import type { FilterSubject } from "./filter-subject";
 
-export function AddFilterButton({ subjects }: { subjects: FilterSubject[] }) {
+export function AddFilterButton({
+  subjects,
+  onClearAll,
+}: {
+  subjects: FilterSubject[];
+  onClearAll?: () => void;
+}) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
 
@@ -29,7 +35,11 @@ export function AddFilterButton({ subjects }: { subjects: FilterSubject[] }) {
         <Plus />
       </PopoverTrigger>
       <PopoverContent align="start" className="w-60">
-        <FilterRootPanel subjects={subjects} onApplied={() => setOpen(false)} />
+        <FilterRootPanel
+          subjects={subjects}
+          onClearAll={onClearAll}
+          onApplied={() => setOpen(false)}
+        />
       </PopoverContent>
     </Popover>
   );

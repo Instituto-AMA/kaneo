@@ -68,6 +68,9 @@ beforeEach(() => {
   ];
   customFieldDefs = undefined;
   projectMembers = undefined;
+  workspaceLabelsMock = [];
+  milestonesMock = [];
+  cyclesMock = { settings: { enabled: false }, cycles: [] };
   columnsError = false;
   columnsFetching = false;
   refetchColumns.mockImplementation(async () => ({
@@ -122,8 +125,56 @@ vi.mock("@/components/task/task-description-editor", () => ({
   },
 }));
 
+const attachLabel = vi.fn(
+  async ({ labelId, taskId }: { labelId: string; taskId: string }) => ({
+    id: labelId,
+    name: "Urgent",
+    color: "red",
+    taskId,
+    workspaceId: "workspace-1",
+    createdAt: "2026-08-05T00:00:00.000Z",
+  }),
+);
+let workspaceLabelsMock: {
+  id: string;
+  name: string;
+  color: string;
+  taskId: string | null;
+  workspaceId: string;
+  createdAt: string;
+}[] = [];
+let milestonesMock: { id: string; name: string }[] = [];
+let cyclesMock: {
+  settings: { enabled: boolean };
+  cycles: {
+    id: string;
+    number: number;
+    name: string | null;
+    startsOn: string;
+    endsOn: string;
+    status: "current" | "upcoming" | "closed";
+    isOff: boolean;
+  }[];
+} = { settings: { enabled: false }, cycles: [] };
+
+vi.mock("@/hooks/mutations/label/use-attach-label-to-task", () => ({
+  default: () => ({ mutateAsync: attachLabel }),
+}));
+
 vi.mock("@/hooks/mutations/label/use-create-label", () => ({
   default: () => ({ mutateAsync: vi.fn() }),
+}));
+
+vi.mock("@/hooks/queries/milestone/use-get-milestones", () => ({
+  default: () => ({ data: milestonesMock }),
+}));
+
+vi.mock("@/hooks/mutations/milestone/use-create-milestone", () => ({
+  default: () => ({ mutateAsync: vi.fn() }),
+}));
+
+vi.mock("@/hooks/queries/cycle/use-get-project-cycles", () => ({
+  default: () => ({ data: cyclesMock }),
 }));
 
 vi.mock("@/hooks/mutations/task/use-create-task", () => ({
@@ -139,7 +190,7 @@ vi.mock("@/hooks/mutations/task/use-update-task", () => ({
 }));
 
 vi.mock("@/hooks/queries/label/use-get-labels-by-workspace", () => ({
-  default: () => ({ data: [] }),
+  default: () => ({ data: workspaceLabelsMock }),
 }));
 
 vi.mock("@/hooks/queries/workspace/use-active-workspace", () => ({
@@ -862,6 +913,70 @@ describe("CreateTaskModal custom fields", () => {
           ],
         }),
       ),
+    );
+  });
+
+  it("attaches selected milestone, cycle, and existing label when creating a task", async () => {
+    milestonesMock = [{ id: "ms-1", name: "Q4 Release" }];
+    cyclesMock = {
+      settings: { enabled: true },
+      cycles: [
+        {
+          id: "cyc-1",
+          number: 4,
+          name: "Sprint 4",
+          startsOn: "2026-12-01",
+          endsOn: "2026-12-14",
+          status: "current",
+          isOff: false,
+        },
+      ],
+    };
+    workspaceLabelsMock = [
+      {
+        id: "lbl-1",
+        name: "Frontend",
+        color: "blue",
+        taskId: null,
+        workspaceId: "workspace-1",
+        createdAt: "2026-08-05T00:00:00.000Z",
+      },
+    ];
+
+    render(<CreateTaskModal open onClose={vi.fn()} projectId="project-2" />, {
+      wrapper: createWrapper(),
+    });
+
+    fireEvent.click(screen.getByText("common:modals.createTask.milestone"));
+    fireEvent.click(await screen.findByText("Q4 Release"));
+
+    fireEvent.click(screen.getByText("common:modals.createTask.cycle"));
+    fireEvent.click(await screen.findByText(/Sprint 4/));
+
+    fireEvent.click(screen.getByText("common:modals.createTask.labels"));
+    fireEvent.click(await screen.findByText("Frontend"));
+
+    const titleInput = screen.getByPlaceholderText(
+      "common:modals.createTask.taskTitlePlaceholder",
+    );
+    fireEvent.change(titleInput, { target: { value: "Ship new calendar" } });
+    fireEvent.submit(titleInput.closest("form")!);
+
+    await vi.waitFor(() =>
+      expect(createTask).toHaveBeenCalledWith(
+        expect.objectContaining({
+          title: "Ship new calendar",
+          projectId: "project-2",
+          milestoneId: "ms-1",
+          cycleId: "cyc-1",
+        }),
+      ),
+    );
+    await vi.waitFor(() =>
+      expect(attachLabel).toHaveBeenCalledWith({
+        labelId: "lbl-1",
+        taskId: "task-1",
+      }),
     );
   });
 });
