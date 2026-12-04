@@ -26,6 +26,14 @@ export function useDeleteTask() {
       void queryClient.invalidateQueries({
         queryKey: ["tasks", deletedTask.projectId],
       });
+      void queryClient.invalidateQueries({
+        queryKey: ["milestones", deletedTask.projectId],
+      });
+      void queryClient.invalidateQueries({ queryKey: ["roadmap"] });
+      void queryClient.invalidateQueries({
+        queryKey: ["cycles", deletedTask.projectId],
+      });
+      void queryClient.invalidateQueries({ queryKey: ["cycle-report"] });
     },
   });
 }

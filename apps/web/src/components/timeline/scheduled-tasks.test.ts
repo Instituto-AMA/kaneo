@@ -27,6 +27,9 @@ const board: Board = {
       task("t1", { dueDate: "2026-12-10T12:00:00Z", milestoneId: "m1" }),
       task("t2", {}),
     ]),
+    column("in-progress", false, [
+      task("t6", { dueDate: "2026-12-12T12:00:00Z", milestoneId: "m1" }),
+    ]),
     column("done", true, [
       task("t3", { startDate: "2026-11-01T12:00:00Z", milestoneId: "m1" }),
     ]),
@@ -49,9 +52,10 @@ describe("scheduledTasks", () => {
       scheduledTasks(board).map(({ task, state }) => [task.id, state]),
     ).toEqual([
       ["t3", "done"],
-      ["t5", "open"],
+      ["t5", "planned"],
       ["t4", "canceled"],
       ["t1", "open"],
+      ["t6", "inProgress"],
     ]);
   });
 
@@ -60,6 +64,7 @@ describe("scheduledTasks", () => {
       "t3",
       "t5",
       "t1",
+      "t6",
     ]);
   });
 });

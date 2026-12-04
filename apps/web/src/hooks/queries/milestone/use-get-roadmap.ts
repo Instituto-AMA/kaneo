@@ -6,6 +6,7 @@ function useGetRoadmap(workspaceId: string) {
     queryKey: ["roadmap", workspaceId],
     queryFn: () => getRoadmap({ workspaceId }),
     enabled: !!workspaceId,
+    refetchOnMount: true,
     // The roadmap spans every project, and realtime events are per project,
     // so it refreshes on a timer while the page is visible instead.
     refetchInterval: 30_000,

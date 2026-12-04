@@ -6,6 +6,7 @@ function useGetProjectCycles(projectId: string, enabled = true) {
     queryKey: ["cycles", projectId],
     queryFn: () => getProjectCycles({ projectId }),
     enabled: Boolean(projectId) && enabled,
+    refetchOnMount: true,
   });
 }
 

@@ -6,8 +6,10 @@ import { tasksQueryOptions } from "./tasks-query-options";
 
 export function useCachedProject<T = ProjectWithTasks>(
   select?: (project: ProjectWithTasks) => T,
+  projectIdOverride?: string,
 ) {
-  const { projectId = "" } = useParams({ strict: false });
+  const { projectId: routeProjectId = "" } = useParams({ strict: false });
+  const projectId = projectIdOverride ?? routeProjectId;
   const queryClient = useQueryClient();
   const progress = useBoardProgress(projectId);
   return useQuery({

@@ -18,6 +18,14 @@ export function useDuplicateTask() {
       queryClient.invalidateQueries({
         queryKey: ["tasks", task.projectId],
       });
+      queryClient.invalidateQueries({
+        queryKey: ["milestones", task.projectId],
+      });
+      queryClient.invalidateQueries({ queryKey: ["roadmap"] });
+      queryClient.invalidateQueries({
+        queryKey: ["cycles", task.projectId],
+      });
+      queryClient.invalidateQueries({ queryKey: ["cycle-report"] });
       // Duplicating a subtask attaches the copy to the same parents, so any open
       // relation list is stale even though the copy is not the task we know about.
       queryClient.invalidateQueries({

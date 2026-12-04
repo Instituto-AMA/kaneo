@@ -1,8 +1,9 @@
 import type { TaskChanges } from "@kaneo/plugin-sdk/web";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { invalidateMyWork } from "@/lib/invalidate-my-work";
 import { patchTask } from "@/fetchers/task/patch-task";
 import updateTask from "@/fetchers/task/update-task";
+import { invalidateMyWork } from "@/lib/invalidate-my-work";
+import { isPerTaskRelationQuery } from "@/lib/relation-query-keys";
 import type Task from "@/types/task";
 
 export function useUpdateTask() {
@@ -13,7 +14,7 @@ export function useUpdateTask() {
       "changes" in input
         ? patchTask(input.taskId, input.changes)
         : updateTask(input.id, input),
-    onSuccess: (task) => {
+    onSuccess: (task, variables) => {
       invalidateMyWork(queryClient);
       queryClient.invalidateQueries({
         queryKey: ["task", task.id],
@@ -28,8 +29,19 @@ export function useUpdateTask() {
         queryKey: ["projects"],
       });
       queryClient.invalidateQueries({
+        queryKey: ["milestones", task.projectId],
+      });
+      queryClient.invalidateQueries({ queryKey: ["roadmap"] });
+      queryClient.invalidateQueries({
+        queryKey: ["cycles", task.projectId],
+      });
+      queryClient.invalidateQueries({ queryKey: ["cycle-report"] });
+      queryClient.invalidateQueries({
         queryKey: ["activities", task.id],
       });
+      if (!("changes" in variables) || variables.changes.status !== undefined) {
+        queryClient.invalidateQueries({ predicate: isPerTaskRelationQuery });
+      }
     },
   });
 }

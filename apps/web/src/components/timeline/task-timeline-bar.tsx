@@ -7,6 +7,7 @@ import {
 import { useUpdateTask } from "@/hooks/mutations/task/use-update-task";
 import { cn } from "@/lib/cn";
 import { formatDateShort } from "@/lib/format";
+import { getStatusDisplayLabel } from "@/lib/i18n/domain";
 import { toast } from "@/lib/toast";
 import { timelineHistory } from "./timeline-history";
 import { barGeometry } from "./bar-geometry";
@@ -24,7 +25,9 @@ const LABEL_INSIDE_MIN_WIDTH = 88;
 const CLICK_SLOP = 3;
 
 const STATE_CLASSES: Record<TaskTimelineState, string> = {
+  planned: "border-slate-500/35 bg-slate-500/12 hover:bg-slate-500/22",
   open: "border-primary/35 bg-primary/15 hover:bg-primary/25",
+  inProgress: "border-blue-500/45 bg-blue-500/20 hover:bg-blue-500/30",
   done: "border-emerald-500/40 bg-emerald-500/20 hover:bg-emerald-500/30",
   canceled:
     "border-dashed border-muted-foreground/40 bg-transparent hover:bg-muted/60",
@@ -116,7 +119,10 @@ export function TaskTimelineBar({
           end: formatDateShort(due),
         })
       : formatDateShort((start ?? due) as Date);
-  const title = [key, task.title, dates].filter(Boolean).join(" · ");
+  const statusText = getStatusDisplayLabel(task.status, item.column?.name);
+  const title = [key, task.title, statusText, dates]
+    .filter(Boolean)
+    .join(" · ");
 
   const press = (
     kind: "start" | "end" | "move",

@@ -28,6 +28,17 @@ export function useMoveTask() {
       queryClient.invalidateQueries({
         queryKey: ["tasks", result.destinationProjectId],
       });
+      queryClient.invalidateQueries({
+        queryKey: ["milestones", result.sourceProjectId],
+      });
+      queryClient.invalidateQueries({
+        queryKey: ["milestones", result.destinationProjectId],
+      });
+      queryClient.invalidateQueries({ queryKey: ["roadmap"] });
+      queryClient.invalidateQueries({
+        queryKey: ["cycles", result.sourceProjectId],
+      });
+      queryClient.invalidateQueries({ queryKey: ["cycle-report"] });
       // The list view reads relations per project, and moving a task changes
       // which edges are internal to each side. The websocket broadcast skips
       // the window that started the move, so this is the only path that

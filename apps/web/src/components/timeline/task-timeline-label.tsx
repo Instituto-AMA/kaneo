@@ -1,6 +1,7 @@
 import { AssigneeAvatar } from "@/components/task/properties/assignee-avatar";
 import { getColumnIcon } from "@/lib/column";
 import { cn } from "@/lib/cn";
+import { getStatusDisplayLabel } from "@/lib/i18n/domain";
 import type { ScheduledTask } from "./scheduled-tasks";
 
 type TaskTimelineLabelProps = {
@@ -27,6 +28,7 @@ export function TaskTimelineLabel({
       ? `${projectSlug}-${task.number}`
       : null;
   const assigned = Boolean(task.assigneeId || task.userId);
+  const statusTitle = getStatusDisplayLabel(task.status, column?.name);
 
   return (
     <div className="relative flex h-8 items-center gap-2 pr-2 pl-9">
@@ -44,7 +46,7 @@ export function TaskTimelineLabel({
       />
       <span
         aria-hidden="true"
-        title={column?.name}
+        title={statusTitle}
         className="flex size-4 shrink-0 items-center justify-center [&>svg]:size-3.5"
       >
         {getColumnIcon(
