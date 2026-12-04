@@ -1,0 +1,37 @@
+# Production Docker Swarm service for autonomous zero-downtime Kaneo updates.
+# Deploy on the Swarm manager node (where /var/run/docker.sock manages Swarm):
+#   docker stack deploy -c deploy/swarm/compose.updater.yml kaneo-ops
+# Then configure KANEO_UPDATER_URL=http://kaneo-updater:8787 and matching
+# KANEO_UPDATER_TOKEN on the `kaneo` service.
+
+services:
+  kaneo-updater:
+    image: node:24.22.2-alpine
+    command: ["node", "/opt/kaneo-updater/server.mjs"]
+    networks:
+      - dokploy-network
+    volumes:
+      - /opt/kaneo-updater:/opt/kaneo-updater:ro
+      - /var/run/docker.sock:/var/run/docker.sock
+    environment:
+      UPDATER_MODE: swarm
+      UPDATER_SERVICE_NAME: kaneo
+      UPDATER_IMAGE_REPOSITORY: ghcr.io/instituto-ama/kaneo
+      KANEO_UPDATER_TOKEN: ${KANEO_UPDATER_TOKEN:?Set KANEO_UPDATER_TOKEN}
+      KANEO_UPDATER_PORT: "8787"
+    deploy:
+      replicas: 1
+      placement:
+        constraints:
+          - node.role == manager
+      restart_policy:
+        condition: any
+    healthcheck:
+      test: ["CMD", "wget", "-Y", "off", "--no-verbose", "--tries=1", "--spider", "http://127.0.0.1:8787/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+networks:
+  dokploy-network:
+    external: true

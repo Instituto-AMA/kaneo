@@ -1,9 +1,11 @@
 name: Release
 
-# Images are built and pushed under the computed version before the release
-# exists, so a broken image build stops the release instead of leaving a tag, a
-# GitHub Release, a Discord announcement and a Helm chart pointing at nothing.
+# Automatically resolves the next semantic version on push to main (or manual
+# dispatch), builds and pushes the unified container image to GHCR, then creates
+# the git tag, GitHub Release, and floating :vX.Y.Z / :X.Y / :latest tags.
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
     inputs:
       release_type:
@@ -31,12 +33,17 @@ permissions: {}
 jobs:
   plan:
     name: Plan
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (!contains(github.event.head_commit.message, '[skip ci]') &&
+      !startsWith(github.event.head_commit.message, 'chore(release):'))
     timeout-minutes: 15
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    runs-on: ubuntu-24.04
     permissions:
-      contents: write # semantic-release verifies push permission even on a dry run
+      contents: write
     outputs:
       version: ${{ steps.plan.outputs.version }}
+      bootstrap: ${{ steps.plan.outputs.bootstrap }}
     steps:
       - name: Enforce dispatch from main
         run: |
@@ -46,7 +53,7 @@ jobs:
           fi
 
       - name: Checkout repository
-        uses: useblacksmith/checkout@2b9fe87d796feea153b455ec2f3125b471a7b0e7 # v1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
 
@@ -67,11 +74,11 @@ jobs:
       - name: Resolve next version
         id: plan
         env:
-          GITHUB_TOKEN: ${{ secrets.RELEASE_TOKEN || secrets.GITHUB_TOKEN }}
-          RELEASE_TYPE: ${{ inputs.release_type }}
+          GITHUB_TOKEN: ${{ secrets.RELEASE_TOKEN || github.token }}
+          RELEASE_TYPE: ${{ inputs.release_type || 'auto' }}
         run: |
           set -o pipefail
-          pnpm exec semantic-release --dry-run 2>&1 | tee /tmp/release-plan.log
+          node scripts/release/plan-release.mjs 2>&1 | tee /tmp/release-plan.log
 
       - name: Summarise the plan
         env:
@@ -86,7 +93,7 @@ jobs:
               echo "No releasable commits since the last tag."
             fi
             echo
-            echo "<details><summary>semantic-release dry run</summary>"
+            echo "<details><summary>Release planner log</summary>"
             echo
             echo '```'
             cat /tmp/release-plan.log
@@ -95,32 +102,10 @@ jobs:
             echo "</details>"
           } >> "$GITHUB_STEP_SUMMARY"
 
-  verify-ci:
-    name: Verify CI for release source
-    needs: plan
-    if: ${{ !inputs.dry_run && needs.plan.outputs.version != '' }}
-    runs-on: blacksmith-4vcpu-ubuntu-2404
-    timeout-minutes: 35
-    permissions:
-      contents: read
-      actions: read
-    steps:
-      - uses: useblacksmith/checkout@2b9fe87d796feea153b455ec2f3125b471a7b0e7 # v1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
-        with:
-          node-version: 24.22.2
-          package-manager-cache: false
-      - name: Wait for successful main CI on this exact commit
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: node scripts/ci/require-ci.mjs
-
   images:
-    name: Images
-    needs: [plan, verify-ci]
-    if: ${{ !inputs.dry_run && needs.plan.outputs.version != '' }}
+    name: Build GHCR image
+    needs: plan
+    if: ${{ inputs.dry_run != true && needs.plan.outputs.version != '' }}
     permissions:
       contents: read
       packages: write
@@ -132,23 +117,16 @@ jobs:
     with:
       source_mode: planned
       version: ${{ needs.plan.outputs.version }}
-      tags: type=raw,value=${{ needs.plan.outputs.version }}
-
-  chart:
-    name: Chart
-    needs: plan
-    if: ${{ !inputs.dry_run && needs.plan.outputs.version != '' }}
-    permissions:
-      contents: read
-
-    uses: ./.github/workflows/helm-validate.yml # zizmor: ignore[self-repository] $/-syntax not parsed by pinned actionlint v1.7.12; revisit when supported
+      tags: |
+        type=raw,value=${{ needs.plan.outputs.version }}
+        type=raw,value=v${{ needs.plan.outputs.version }}
 
   release:
-    name: Release
-    needs: [plan, images, chart, npm]
-    if: ${{ !inputs.dry_run && needs.plan.outputs.version != '' }}
+    name: Create tag & release
+    needs: [plan, images]
+    if: ${{ inputs.dry_run != true && needs.plan.outputs.version != '' }}
     timeout-minutes: 15
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    runs-on: ubuntu-24.04
     permissions:
       contents: write
       issues: write
@@ -156,13 +134,11 @@ jobs:
     outputs:
       version: ${{ steps.release.outputs.version }}
     steps:
-      # The same token the API calls use, so the release commit and tag are not
-      # pushed under a different identity than the one that was verified.
       - name: Checkout repository
-        uses: useblacksmith/checkout@2b9fe87d796feea153b455ec2f3125b471a7b0e7 # v1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-          token: ${{ secrets.RELEASE_TOKEN || secrets.GITHUB_TOKEN }}
+          token: ${{ secrets.RELEASE_TOKEN || github.token }}
 
       - name: Setup pnpm
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
@@ -178,37 +154,42 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      # A release created with GITHUB_TOKEN does not trigger other workflows,
-      # which would silence release-notify.yml.
       - name: Release
         id: release
         env:
-          GITHUB_TOKEN: ${{ secrets.RELEASE_TOKEN || secrets.GITHUB_TOKEN }}
-          RELEASE_TYPE: ${{ inputs.release_type }}
+          GITHUB_TOKEN: ${{ secrets.RELEASE_TOKEN || github.token }}
+          RELEASE_TYPE: ${{ inputs.release_type || 'auto' }}
           PLANNED_VERSION: ${{ needs.plan.outputs.version }}
+          BOOTSTRAP_RELEASE: ${{ needs.plan.outputs.bootstrap }}
           GIT_AUTHOR_NAME: github-actions[bot]
           GIT_AUTHOR_EMAIL: github-actions[bot]@users.noreply.github.com
           GIT_COMMITTER_NAME: github-actions[bot]
           GIT_COMMITTER_EMAIL: github-actions[bot]@users.noreply.github.com
         run: |
           node scripts/security/verify-release-source.mjs planned "$PLANNED_VERSION"
-          pnpm exec semantic-release
+          git config user.name "$GIT_AUTHOR_NAME"
+          git config user.email "$GIT_AUTHOR_EMAIL"
+          if [ "$BOOTSTRAP_RELEASE" = "true" ]; then
+            node scripts/release/bootstrap-release.mjs "$PLANNED_VERSION"
+          else
+            pnpm exec semantic-release
+          fi
 
-      - name: Verify the released version matches the built images
+      - name: Verify released version matches image
         env:
           PLANNED: ${{ needs.plan.outputs.version }}
           RELEASED: ${{ steps.release.outputs.version }}
         run: |
           if [ "$PLANNED" != "$RELEASED" ]; then
-            echo "::error::Planned v$PLANNED but released v$RELEASED; the images published for this run are tagged v$PLANNED."
+            echo "::error::Planned v$PLANNED but released v$RELEASED; image build is tagged v$PLANNED."
             exit 1
           fi
 
   promote:
-    name: Promote
+    name: Promote floating tags
     needs: [plan, release]
     timeout-minutes: 15
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    runs-on: ubuntu-24.04
     permissions:
       contents: read
       packages: write
@@ -218,12 +199,9 @@ jobs:
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
-          password: ${{ secrets.GH_PACKAGE_TOKEN }}
+          password: ${{ secrets.GH_PACKAGE_TOKEN || github.token }}
 
-      # Copies the published manifest, so the floating tags are the exact bytes
-      # released. Releases only come from main, so the newest version always
-      # owns its :major and :major.minor tags.
-      - name: Tag images as latest, major and major.minor
+      - name: Tag image as latest, major and major.minor
         env:
           OWNER: ${{ github.repository_owner }}
           VERSION: ${{ needs.plan.outputs.version }}
@@ -234,92 +212,9 @@ jobs:
           fi
           major="${BASH_REMATCH[1]}"
           minor="${major}.${BASH_REMATCH[2]}"
-          for image in kaneo web api; do
-            ref="ghcr.io/${OWNER,,}/${image}"
-            docker buildx imagetools create \
-              --tag "${ref}:latest" \
-              --tag "${ref}:${major}" \
-              --tag "${ref}:${minor}" \
-              "${ref}:${VERSION}"
-          done
-
-  chart-publish:
-    name: Publish chart
-    needs: [plan, promote]
-    permissions:
-      contents: read
-      packages: write
-
-    uses: ./.github/workflows/helm-chart.yml # zizmor: ignore[self-repository] $/-syntax not parsed by pinned actionlint v1.7.12; revisit when supported
-    with:
-      version: ${{ needs.plan.outputs.version }}
-
-  npm:
-    name: Publish npm packages
-    needs: [plan, images, chart]
-    timeout-minutes: 15
-    runs-on: ubuntu-24.04
-    permissions:
-      contents: read
-      id-token: write
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-
-      - name: Setup pnpm
-        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-        with:
-          version: 12.18.0
-
-      - name: Setup Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
-        with:
-          node-version: 24.22.2
-          package-manager-cache: false
-
-      - name: Verify npm publication source
-        env:
-          VERSION: ${{ needs.plan.outputs.version }}
-        run: node scripts/security/verify-release-source.mjs planned "$VERSION"
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
-      - name: Stamp release version
-        env:
-          RELEASE_VERSION: ${{ needs.plan.outputs.version }}
-        run: node scripts/release/apply-version.mjs "$RELEASE_VERSION"
-
-      - name: Build @kaneo/plugin-sdk and @kaneo/config
-        run: pnpm --filter @kaneo/plugin-sdk --filter @kaneo/config build
-
-      # Bootstrap both package names and allow direct trusted publishing
-      # from usekaneo/kaneo release.yml in npm before the first release.
-      - name: Publish @kaneo/plugin-sdk and @kaneo/config
-        env:
-          VERSION: ${{ needs.plan.outputs.version }}
-        run: |
-          set -euo pipefail
-          pending_packages=()
-          for package in plugin-sdk config; do
-            name="@kaneo/$package"
-            if published_source="$(npm view "$name@$VERSION" kaneoReleaseCommit --json 2>/dev/null)"; then
-              if [[ "$published_source" != "\"$GITHUB_SHA\"" ]]; then
-                echo "::error::$name@$VERSION was published for a different or unknown source. Plan a new version."
-                exit 1
-              fi
-              echo "$name@$VERSION is already published for $GITHUB_SHA."
-            else
-              pending_packages+=("$package")
-            fi
-          done
-
-          [[ -n "${pending_packages[0]:-}" ]] || exit 0
-          for package in "${pending_packages[@]}"; do
-            npm pkg set "kaneoReleaseCommit=$GITHUB_SHA" --prefix "packages/$package"
-            pnpm --dir "packages/$package" pack --pack-destination "$RUNNER_TEMP/npm"
-            npm publish "$RUNNER_TEMP/npm/kaneo-$package-$VERSION.tgz" --access public --provenance --ignore-scripts
-          done
+          ref="ghcr.io/${OWNER,,}/kaneo"
+          docker buildx imagetools create \
+            --tag "${ref}:latest" \
+            --tag "${ref}:${major}" \
+            --tag "${ref}:${minor}" \
+            "${ref}:${VERSION}"

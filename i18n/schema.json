@@ -11274,6 +11274,183 @@
 								},
 								"storageDown": {
 									"type": "string"
+								},
+								"updates": {
+									"type": "object",
+									"additionalProperties": false,
+									"properties": {
+										"upToDate": {
+											"type": "string"
+										},
+										"availableBadge": {
+											"type": "string"
+										},
+										"sidebarHeading": {
+											"type": "string"
+										},
+										"sidebarUpdating": {
+											"type": "string"
+										},
+										"updateNow": {
+											"type": "string"
+										},
+										"updateShort": {
+											"type": "string"
+										},
+										"notesShort": {
+											"type": "string"
+										},
+										"checkUpdates": {
+											"type": "string"
+										},
+										"checking": {
+											"type": "string"
+										},
+										"dismiss": {
+											"type": "string"
+										},
+										"openDialog": {
+											"type": "string"
+										},
+										"viewRelease": {
+											"type": "string"
+										},
+										"publishedAt": {
+											"type": "string"
+										},
+										"zeroDowntimeTitle": {
+											"type": "string"
+										},
+										"zeroDowntimeDescription": {
+											"type": "string"
+										},
+										"manualFallbackTitle": {
+											"type": "string"
+										},
+										"manualFallbackDescription": {
+											"type": "string"
+										},
+										"copyCommand": {
+											"type": "string"
+										},
+										"commandCopied": {
+											"type": "string"
+										},
+										"later": {
+											"type": "string"
+										},
+										"close": {
+											"type": "string"
+										},
+										"applyAction": {
+											"type": "string"
+										},
+										"reloadNow": {
+											"type": "string"
+										},
+										"reloadingIn": {
+											"type": "string"
+										},
+										"cancelAutoReload": {
+											"type": "string"
+										},
+										"retry": {
+											"type": "string"
+										},
+										"noNotes": {
+											"type": "string"
+										},
+										"steps": {
+											"type": "object",
+											"additionalProperties": false,
+											"properties": {
+												"pull": {
+													"type": "string"
+												},
+												"start": {
+													"type": "string"
+												},
+												"verify": {
+													"type": "string"
+												},
+												"complete": {
+													"type": "string"
+												}
+											},
+											"required": ["pull", "start", "verify", "complete"]
+										},
+										"status": {
+											"type": "object",
+											"additionalProperties": false,
+											"properties": {
+												"pulling": {
+													"type": "string"
+												},
+												"starting": {
+													"type": "string"
+												},
+												"verifying": {
+													"type": "string"
+												},
+												"completed": {
+													"type": "string"
+												},
+												"rolled_back": {
+													"type": "string"
+												},
+												"failed": {
+													"type": "string"
+												}
+											},
+											"required": [
+												"pulling",
+												"starting",
+												"verifying",
+												"completed",
+												"rolled_back",
+												"failed"
+											]
+										},
+										"toastStarted": {
+											"type": "string"
+										},
+										"toastError": {
+											"type": "string"
+										}
+									},
+									"required": [
+										"upToDate",
+										"availableBadge",
+										"sidebarHeading",
+										"sidebarUpdating",
+										"updateNow",
+										"updateShort",
+										"notesShort",
+										"checkUpdates",
+										"checking",
+										"dismiss",
+										"openDialog",
+										"viewRelease",
+										"publishedAt",
+										"zeroDowntimeTitle",
+										"zeroDowntimeDescription",
+										"manualFallbackTitle",
+										"manualFallbackDescription",
+										"copyCommand",
+										"commandCopied",
+										"later",
+										"close",
+										"applyAction",
+										"reloadNow",
+										"reloadingIn",
+										"cancelAutoReload",
+										"retry",
+										"noNotes",
+										"steps",
+										"status",
+										"toastStarted",
+										"toastError"
+									]
 								}
 							},
 							"required": [
@@ -11301,7 +11478,8 @@
 								"storageOk",
 								"storageIncomplete",
 								"storageWarning",
-								"storageDown"
+								"storageDown",
+								"updates"
 							]
 						},
 						"email": {

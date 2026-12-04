@@ -2,6 +2,7 @@ import { useLocation } from "@tanstack/react-router";
 import type * as React from "react";
 import { useEffect } from "react";
 
+import { UpdateAvailableCard } from "@/components/admin/system/update-available-card";
 import { NavMain } from "@/components/nav-main";
 import { NavProjects } from "@/components/nav-projects";
 import { NavSecondary } from "@/components/nav-secondary";
@@ -44,6 +45,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       <SidebarFooter>
         <NavSecondary />
         <TrialCard />
+        <UpdateAvailableCard />
         <div className="flex items-center justify-between">
           <VersionDisplay />
           <ThemeToggleDropdown />
