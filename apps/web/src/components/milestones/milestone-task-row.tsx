@@ -1,13 +1,15 @@
 import { ExternalLinkIcon, ListMinusIcon, XIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { RowActionsMenu } from "@/components/settings/row-actions-menu";
+import TaskStatusPopover from "@/components/task/task-status-popover";
 import { EstimateChip } from "@/components/task-chips/estimate-chip";
 import useUpdateTaskCycle from "@/hooks/mutations/task/use-update-task-cycle";
 import useUpdateTaskMilestone from "@/hooks/mutations/task/use-update-task-milestone";
-import { useCachedProject } from "@/hooks/queries/task/use-cached-project";
 import { useUpdateTaskStatus } from "@/hooks/mutations/task/use-update-task-status";
+import { useCachedProject } from "@/hooks/queries/task/use-cached-project";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
-import { getStatusLabel } from "@/lib/i18n/domain";
+import { getColumnIcon } from "@/lib/column";
+import { getStatusDisplayLabel } from "@/lib/i18n/domain";
 import { toast } from "@/lib/toast";
 import type Task from "@/types/task";
 
@@ -24,13 +26,27 @@ export function MilestoneTaskRow({
 }: MilestoneTaskRowProps) {
   const { t } = useTranslation();
   const { canUpdateTasks } = useWorkspacePermission();
-  const projectSlug = useCachedProject((project) => project.slug);
+  const canEdit = canUpdateTasks();
+  const projectSlug = useCachedProject((project) => project.slug, projectId);
+  const statusColumn = useCachedProject(
+    (project) =>
+      project.columns.find(
+        (col) => col.slug === task.status || col.id === task.status,
+      ),
+    projectId,
+  );
   const { mutateAsync: updateStatus } = useUpdateTaskStatus();
   const { mutateAsync: updateMilestone } = useUpdateTaskMilestone();
   const { mutateAsync: updateCycle } = useUpdateTaskCycle();
   const isPlanned = task.status === "planned";
   const hasMilestone = Boolean(task.milestoneId);
   const hasCycle = Boolean(task.cycleId);
+  const statusLabel = getStatusDisplayLabel(task.status, statusColumn?.name);
+  const statusIcon = getColumnIcon(
+    task.status,
+    statusColumn?.isFinal,
+    statusColumn?.icon,
+  );
 
   const moveToBacklog = async () => {
     try {
@@ -78,10 +94,23 @@ export function MilestoneTaskRow({
         {task.title}
       </button>
       <EstimateChip task={task} />
-      <span className="shrink-0 text-xs text-muted-foreground">
-        {getStatusLabel(task.status)}
-      </span>
-      {canUpdateTasks() ? (
+      {canEdit ? (
+        <TaskStatusPopover task={task}>
+          <button
+            type="button"
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-md px-1.5 py-0.5 text-xs text-muted-foreground outline-none transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-3.5 [&_svg]:shrink-0"
+          >
+            {statusIcon}
+            <span>{statusLabel}</span>
+          </button>
+        </TaskStatusPopover>
+      ) : (
+        <span className="inline-flex shrink-0 items-center gap-1.5 text-xs text-muted-foreground [&_svg]:size-3.5 [&_svg]:shrink-0">
+          {statusIcon}
+          <span>{statusLabel}</span>
+        </span>
+      )}
+      {canEdit ? (
         <RowActionsMenu
           label={t("tasks:milestones.actions")}
           actions={[

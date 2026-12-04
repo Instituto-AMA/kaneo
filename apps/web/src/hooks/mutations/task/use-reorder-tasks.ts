@@ -19,6 +19,14 @@ export function useReorderTasks() {
       if (variables.tasks.some((task) => task.status !== undefined)) {
         invalidateMyWork(queryClient);
         void queryClient.invalidateQueries({ queryKey: ["projects"] });
+        void queryClient.invalidateQueries({
+          queryKey: ["milestones", variables.projectId],
+        });
+        void queryClient.invalidateQueries({ queryKey: ["roadmap"] });
+        void queryClient.invalidateQueries({
+          queryKey: ["cycles", variables.projectId],
+        });
+        void queryClient.invalidateQueries({ queryKey: ["cycle-report"] });
       }
       for (const task of variables.tasks)
         void queryClient.invalidateQueries({ queryKey: ["task", task.id] });

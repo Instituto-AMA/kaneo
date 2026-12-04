@@ -12,6 +12,10 @@ export function invalidateBulkTaskStatus(
     });
   }
   void queryClient.invalidateQueries({ queryKey: ["tasks"] });
+  void queryClient.invalidateQueries({ queryKey: ["milestones"] });
+  void queryClient.invalidateQueries({ queryKey: ["roadmap"] });
+  void queryClient.invalidateQueries({ queryKey: ["cycles"] });
+  void queryClient.invalidateQueries({ queryKey: ["cycle-report"] });
   void queryClient.invalidateQueries({ queryKey: ["projects"] });
   void queryClient.invalidateQueries({ queryKey: ["notifications"] });
   invalidateMyWork(queryClient);

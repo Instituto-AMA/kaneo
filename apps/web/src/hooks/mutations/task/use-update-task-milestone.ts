@@ -1,5 +1,10 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import updateTaskMilestone from "@/fetchers/task/update-task-milestone";
+import {
+  getBoardCacheVersion,
+  markBoardCacheChanged,
+} from "@/lib/board-cache-version";
+import { updateBoardTaskCache } from "@/lib/update-board-task-cache";
 
 export type UpdateTaskMilestoneVariables = {
   taskId: string;
@@ -16,7 +21,26 @@ function useUpdateTaskMilestone() {
         taskId: variables.taskId,
         milestoneId: variables.milestoneId,
       }),
-    onSuccess: (_updated, variables) => {
+    onMutate: (variables: UpdateTaskMilestoneVariables) => {
+      markBoardCacheChanged(queryClient, variables.projectId, variables.taskId);
+      return {
+        version: getBoardCacheVersion(
+          queryClient,
+          variables.projectId,
+          variables.taskId,
+        ),
+      };
+    },
+    onSuccess: (updated, variables, context) => {
+      updateBoardTaskCache(
+        queryClient,
+        variables.projectId,
+        variables.taskId,
+        {
+          milestoneId: updated.milestoneId ?? null,
+        },
+        context?.version,
+      );
       void queryClient.invalidateQueries({
         queryKey: ["task", variables.taskId],
       });

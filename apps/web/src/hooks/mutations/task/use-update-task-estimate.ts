@@ -1,5 +1,10 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import updateTaskEstimate from "@/fetchers/task/update-task-estimate";
+import {
+  getBoardCacheVersion,
+  markBoardCacheChanged,
+} from "@/lib/board-cache-version";
+import { updateBoardTaskCache } from "@/lib/update-board-task-cache";
 
 export type UpdateTaskEstimateVariables = {
   taskId: string;
@@ -16,7 +21,26 @@ function useUpdateTaskEstimate() {
         taskId: variables.taskId,
         estimate: variables.estimate,
       }),
-    onSuccess: (_updated, variables) => {
+    onMutate: (variables: UpdateTaskEstimateVariables) => {
+      markBoardCacheChanged(queryClient, variables.projectId, variables.taskId);
+      return {
+        version: getBoardCacheVersion(
+          queryClient,
+          variables.projectId,
+          variables.taskId,
+        ),
+      };
+    },
+    onSuccess: (updated, variables, context) => {
+      updateBoardTaskCache(
+        queryClient,
+        variables.projectId,
+        variables.taskId,
+        {
+          estimate: updated.estimate ?? null,
+        },
+        context?.version,
+      );
       void queryClient.invalidateQueries({
         queryKey: ["task", variables.taskId],
       });

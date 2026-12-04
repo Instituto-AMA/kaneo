@@ -5,7 +5,12 @@ import { parseDate } from "./parse-date";
 
 type BoardSlice = Pick<ProjectWithTasks, "columns" | "plannedTasks">;
 
-export type TaskTimelineState = "open" | "done" | "canceled";
+export type TaskTimelineState =
+  | "planned"
+  | "open"
+  | "inProgress"
+  | "done"
+  | "canceled";
 
 /** The column a task sits in, for its status icon; null in the backlog. */
 export type TaskColumn = {
@@ -50,7 +55,11 @@ export function scheduledTasks(
       ? "canceled"
       : column.isFinal || column.slug === "done"
         ? "done"
-        : "open";
+        : column.slug === "in-progress" ||
+            column.slug === "in-review" ||
+            column.slug === "active"
+          ? "inProgress"
+          : "open";
     const info: TaskColumn = {
       slug: column.slug,
       name: column.name,
@@ -59,7 +68,7 @@ export function scheduledTasks(
     };
     for (const task of column.tasks ?? []) add(task, state, info);
   }
-  for (const task of board.plannedTasks) add(task, "open", null);
+  for (const task of board.plannedTasks) add(task, "planned", null);
 
   const firstDate = (item: ScheduledTask) =>
     (item.start ?? item.due)?.getTime() ?? 0;

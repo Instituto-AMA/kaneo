@@ -22,6 +22,14 @@ export function useBulkOperations(projectId?: string) {
     onSuccess: (_, taskIds) => {
       removeTasksFromRelations(queryClientRef, taskIds);
       invalidateCommon();
+      queryClientRef.invalidateQueries({
+        queryKey: projectId ? ["milestones", projectId] : ["milestones"],
+      });
+      queryClientRef.invalidateQueries({ queryKey: ["roadmap"] });
+      queryClientRef.invalidateQueries({
+        queryKey: projectId ? ["cycles", projectId] : ["cycles"],
+      });
+      queryClientRef.invalidateQueries({ queryKey: ["cycle-report"] });
     },
   });
 
@@ -60,7 +68,9 @@ export function useBulkOperations(projectId?: string) {
         value: "planned",
       });
     },
-    onSuccess: invalidateCommon,
+    onSuccess: (_, taskIds) => {
+      invalidateBulkTaskStatus(queryClientRef, taskIds);
+    },
   });
 
   const bulkMoveToBoard = useMutation({
@@ -77,7 +87,9 @@ export function useBulkOperations(projectId?: string) {
         value: status,
       });
     },
-    onSuccess: invalidateCommon,
+    onSuccess: (_, { taskIds }) => {
+      invalidateBulkTaskStatus(queryClientRef, taskIds);
+    },
   });
 
   const bulkPriority = useMutation({

@@ -73,6 +73,8 @@ export function createProjectMessageHandler({
         "TASK_LABEL_UPDATED",
       ].includes(message.type)
     ) {
+      queryClient.invalidateQueries({ queryKey: ["milestones", projectId] });
+      queryClient.invalidateQueries({ queryKey: ["roadmap"] });
       queryClient.invalidateQueries({ queryKey: ["cycles", projectId] });
       queryClient.invalidateQueries({ queryKey: ["cycle-report"] });
     }
@@ -335,6 +337,8 @@ export function createProjectMessageHandler({
           (change: { status?: string }) => change.status !== undefined,
         )
       ) {
+        queryClient.invalidateQueries({ queryKey: ["milestones", projectId] });
+        queryClient.invalidateQueries({ queryKey: ["roadmap"] });
         queryClient.invalidateQueries({ queryKey: ["cycles", projectId] });
         queryClient.invalidateQueries({ queryKey: ["cycle-report"] });
       }
