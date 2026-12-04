@@ -1,3 +1,34 @@
+## v0.1.0
+
+Initial automated semantic release for Instituto AMA.
+
+### Recent Changes
+- feat(release): add automated GHCR SemVer releases and zero-downtime self-updater (#6) (c1e4788b)
+- fix(web): sync milestone list, timeline and gantt caches on task edits (#5) (8ef26960)
+- feat(web): redesign calendar and gantt views, add task pickers and column task deletion (#4) (c1d4617d)
+- fix(web): fix bulk bar sizing and add bulk label removal (#3) (fd47086e)
+- feat(cycles): add project cycles, task estimates and workspace insights (#2) (dc02dcc4)
+- feat(roadmap): project and milestone details panels (f1afe8b2)
+- feat(milestones): open a milestone's details from the timeline (f2abc655)
+- feat(timeline): undo and redo changes made on the timelines (4b754cdc)
+- feat(milestones): order the timeline by dependency and redraw its arrows (3d6b2516)
+- feat(milestones): dependencies, draggable task bars and a cleaner expanded view (79856f2a)
+- feat(milestones): checkpoints, canceled tasks, panning and task expansion (93ed157b)
+- fix(milestones): close the remaining milestone gaps (8921c98e)
+- docs(agents): add the local model-one decision oracle section (#1) (674a1874)
+- fix: address final review findings for milestones (2df6bb27)
+- fix(web): keep backlog returnTo shape and mock milestones in task view test; format (9d26c52b)
+- feat(web): filter project tasks by milestone (e3c598a2)
+- chore: regenerate OpenAPI spec and sync locale keys for milestones (07b374c0)
+- feat(web): add milestones list with dialogs and task actions (578bc647)
+- chore(web): regenerate route tree for the roadmap page (2c5494aa)
+- feat(web): add milestone fetchers, query hooks and realtime invalidation (c9ed2344)
+- fix(api): narrow the bulk milestone project id (3d6c769c)
+- feat(api): set a task's milestone and return milestoneId on tasks (823620ab)
+- feat(api): carry milestones through task create, bulk update, move and duplicate (398da9d2)
+- feat(web): add milestones timeline with draggable bars (9888089b)
+- feat(api): add milestone routes and CRUD controllers (ed07fb23)
+
 ### Features
 
 - **web:** track time from task details: #2218
