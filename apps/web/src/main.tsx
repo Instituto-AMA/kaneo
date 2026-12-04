@@ -27,6 +27,21 @@ import { routeTree } from "./routeTree.gen";
 captureCheckoutIntent();
 installPluginHost();
 
+// After a zero-downtime rollout swaps Nginx assets, an active tab holding old
+// chunk hashes may fail to lazy-load a route; reload once cleanly to pick up
+// the new asset manifest without getting stuck.
+window.addEventListener("vite:preloadError", (event) => {
+  event.preventDefault();
+  const guardKey = "kaneo:preload-reloaded";
+  try {
+    if (window.sessionStorage.getItem(guardKey)) return;
+    window.sessionStorage.setItem(guardKey, "1");
+  } catch {
+    // Proceed cleanly even when sessionStorage is unavailable.
+  }
+  window.location.reload();
+});
+
 console.log(`
                      ////////  
               /////  ////////  

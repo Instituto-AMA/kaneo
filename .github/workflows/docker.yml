@@ -29,4 +29,5 @@ jobs:
       version: ${{ inputs.version }}
       tags: |
         type=raw,value=${{ inputs.version }}
+        type=raw,value=v${{ inputs.version }}
         type=raw,value=latest,enable=${{ inputs.latest }}

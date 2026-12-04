@@ -16,11 +16,15 @@ services:
       retries: 5
 
   kaneo:
-    image: ghcr.io/usekaneo/kaneo:latest
+    image: ghcr.io/instituto-ama/kaneo:${KANEO_IMAGE_TAG:-latest}
     ports:
       - "5173:5173"
     env_file:
       - .env
+    environment:
+      KANEO_GITHUB_REPO: ${KANEO_GITHUB_REPO:-Instituto-AMA/kaneo}
+      KANEO_UPDATER_URL: ${KANEO_UPDATER_URL:-}
+      KANEO_UPDATER_TOKEN: ${KANEO_UPDATER_TOKEN:-}
     # Plugins: mount a project with kaneo.config.ts and its node_modules.
     # See https://kaneo.app/docs/core/plugins
     # volumes:
@@ -34,6 +38,29 @@ services:
       interval: 30s
       timeout: 5s
       start_period: 60s
+      retries: 3
+
+  # Optional sidecar for one-click in-app self-updates (`docker compose --profile self-update up -d`).
+  # Set KANEO_UPDATER_URL=http://updater:8787 and a strong KANEO_UPDATER_TOKEN in .env.
+  updater:
+    profiles:
+      - self-update
+    image: node:24.22.2-alpine
+    command: ["node", "/opt/kaneo-updater/server.mjs"]
+    volumes:
+      - ./deploy/updater:/opt/kaneo-updater:ro
+      - /var/run/docker.sock:/var/run/docker.sock
+    environment:
+      UPDATER_MODE: ${UPDATER_MODE:-compose}
+      UPDATER_CONTAINER_NAME: ${UPDATER_CONTAINER_NAME:-kaneo}
+      UPDATER_IMAGE_REPOSITORY: ${UPDATER_IMAGE_REPOSITORY:-ghcr.io/instituto-ama/kaneo}
+      KANEO_UPDATER_TOKEN: ${KANEO_UPDATER_TOKEN:-}
+      KANEO_UPDATER_PORT: "8787"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-Y", "off", "--no-verbose", "--tries=1", "--spider", "http://127.0.0.1:8787/health"]
+      interval: 30s
+      timeout: 5s
       retries: 3
 
 #  Optional for HA Setup

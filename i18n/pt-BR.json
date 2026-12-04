@@ -2766,7 +2766,52 @@
 				"storageWarning": "Não foi possível verificar o bucket com estas credenciais ({{code}}).",
 				"title": "Instance",
 				"version": "Versão do Kaneo",
-				"versionUnknown": "Desconhecida"
+				"versionUnknown": "Desconhecida",
+				"updates": {
+					"applyAction": "Atualizar para v{{version}}",
+					"availableBadge": "v{{version}} disponível",
+					"cancelAutoReload": "Permanecer aqui",
+					"checkUpdates": "Verificar atualizações",
+					"checking": "Verificando…",
+					"close": "Fechar",
+					"commandCopied": "Copiado",
+					"copyCommand": "Copiar comando",
+					"dismiss": "Dispensar aviso de atualização",
+					"later": "Depois",
+					"manualFallbackDescription": "O serviço sidecar de auto-atualização não está conectado. Rode no servidor:",
+					"manualFallbackTitle": "Atualização manual via Docker Compose",
+					"noNotes": "Nenhuma nota de lançamento informada para esta tag.",
+					"notesShort": "Notas",
+					"openDialog": "Revisar e aplicar atualização v{{version}}",
+					"publishedAt": "Publicada {{time}}",
+					"reloadNow": "Recarregar interface",
+					"reloadingIn": "Recarregando automaticamente em {{seconds}}s…",
+					"retry": "Tentar novamente",
+					"sidebarHeading": "Atualização disponível",
+					"sidebarUpdating": "Atualizando para v{{version}}…",
+					"status": {
+						"completed": "Atualizado para v{{version}}",
+						"failed": "A atualização não pôde ser concluída",
+						"pulling": "Baixando imagem da release…",
+						"rolled_back": "Rollback automático realizado — servidor permaneceu no ar",
+						"starting": "Subindo novo container…",
+						"verifying": "Validando healthcheck…"
+					},
+					"steps": {
+						"complete": "Tráfego migrado e container anterior encerrado",
+						"pull": "Baixando imagem ghcr.io/instituto-ama/kaneo:{{version}}",
+						"start": "Iniciando novo container e migrações do banco",
+						"verify": "Aguardando checagem /api/health"
+					},
+					"toastError": "Não foi possível iniciar a atualização do servidor",
+					"toastStarted": "Atualização rolling para v{{version}} iniciada",
+					"upToDate": "Atualizado",
+					"updateNow": "Atualizar servidor",
+					"updateShort": "Atualizar",
+					"viewRelease": "Ver no GitHub",
+					"zeroDowntimeDescription": "O container atual continua atendendo todos os usuários e WebSockets até a nova versão migrar o banco e passar no healthcheck. Em caso de falha, o Swarm faz rollback automático.",
+					"zeroDowntimeTitle": "Deploy rolling sem derrubar o servidor"
+				}
 			},
 			"integrations": {
 				"available": "Disponível",

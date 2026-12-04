@@ -7763,6 +7763,161 @@
           "integrationProviders"
         ]
       },
+      "AdminSystemUpdates": {
+        "type": "object",
+        "properties": {
+          "currentVersion": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "repository": {
+            "type": "string"
+          },
+          "checkedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "releaseErrorCode": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "latestRelease": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "version": {
+                "type": "string"
+              },
+              "tagName": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "notes": {
+                "type": "string"
+              },
+              "publishedAt": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "htmlUrl": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "version",
+              "tagName",
+              "name",
+              "notes",
+              "publishedAt",
+              "htmlUrl"
+            ]
+          },
+          "updateAvailable": {
+            "type": "boolean"
+          },
+          "selfUpdate": {
+            "type": "object",
+            "properties": {
+              "configured": {
+                "type": "boolean"
+              },
+              "reachable": {
+                "type": "boolean"
+              },
+              "mode": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  "swarm",
+                  "compose",
+                  null
+                ]
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "idle",
+                  "pulling",
+                  "starting",
+                  "verifying",
+                  "completed",
+                  "rolled_back",
+                  "failed"
+                ]
+              },
+              "targetVersion": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "startedAt": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "completedAt": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "phaseDetail": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "error": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "errorCode": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "configured",
+              "reachable",
+              "mode",
+              "status",
+              "targetVersion",
+              "startedAt",
+              "completedAt",
+              "phaseDetail",
+              "error",
+              "errorCode"
+            ]
+          }
+        },
+        "required": [
+          "currentVersion",
+          "repository",
+          "checkedAt",
+          "releaseErrorCode",
+          "latestRelease",
+          "updateAvailable",
+          "selfUpdate"
+        ]
+      },
       "InstanceWebhookList": {
         "type": "object",
         "properties": {
@@ -32285,6 +32440,240 @@
           },
           "429": {
             "$ref": "#/components/responses/ApiKeyRateLimited"
+          }
+        }
+      }
+    },
+    "/admin/system/updates": {
+      "get": {
+        "operationId": "getAdminSystemUpdates",
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Check for new Kaneo releases and self-update status",
+        "description": "Compares this API instance's version against the latest GitHub Release and queries the local zero-downtime updater sidecar if configured. Requires the `system:read` instance permission; API keys are rejected.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "0",
+                "1",
+                "true",
+                "false"
+              ]
+            },
+            "required": false,
+            "name": "refresh",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Release check and updater status",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminSystemUpdates"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller lacks the instance permission or used an API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiKeyRateLimited"
+          }
+        }
+      }
+    },
+    "/admin/system/updates/apply": {
+      "post": {
+        "operationId": "applyAdminSystemUpdate",
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Start a zero-downtime server update",
+        "description": "Triggers the configured Swarm or Compose updater service to pull the requested release image and perform a rolling zero-downtime replacement. Requires the `instance:settings` instance permission; API keys are rejected.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "version": {
+                    "type": "string",
+                    "pattern": "^v?(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)$"
+                  }
+                },
+                "required": [
+                  "version"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Server update started",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "configured": {
+                      "type": "boolean"
+                    },
+                    "reachable": {
+                      "type": "boolean"
+                    },
+                    "mode": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "enum": [
+                        "swarm",
+                        "compose",
+                        null
+                      ]
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "idle",
+                        "pulling",
+                        "starting",
+                        "verifying",
+                        "completed",
+                        "rolled_back",
+                        "failed"
+                      ]
+                    },
+                    "targetVersion": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "startedAt": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "completedAt": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "phaseDetail": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "error": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "errorCode": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "configured",
+                    "reachable",
+                    "mode",
+                    "status",
+                    "targetVersion",
+                    "startedAt",
+                    "completedAt",
+                    "phaseDetail",
+                    "error",
+                    "errorCode"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid release version",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller lacks the instance permission or used an API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Self-updater is not configured, an update is already running, or the target version is unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiKeyRateLimited"
+          },
+          "502": {
+            "description": "The updater sidecar rejected or could not be reached",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
           }
         }
       }

@@ -2666,7 +2666,52 @@
 				"storageWarning": "Can't check the bucket with these credentials ({{code}}).",
 				"title": "Instance",
 				"version": "Kaneo version",
-				"versionUnknown": "Unknown"
+				"versionUnknown": "Unknown",
+				"updates": {
+					"applyAction": "Update to v{{version}}",
+					"availableBadge": "v{{version}} available",
+					"cancelAutoReload": "Stay here",
+					"checking": "Checking…",
+					"checkUpdates": "Check for updates",
+					"close": "Close",
+					"commandCopied": "Copied",
+					"copyCommand": "Copy command",
+					"dismiss": "Dismiss update notice",
+					"later": "Later",
+					"manualFallbackDescription": "Self-updater sidecar is not attached. Pull and restart cleanly on the host:",
+					"manualFallbackTitle": "Manual Docker Compose upgrade",
+					"noNotes": "No release notes provided for this tag.",
+					"notesShort": "Notes",
+					"openDialog": "Review and deploy update v{{version}}",
+					"publishedAt": "Published {{time}}",
+					"reloadingIn": "Reloading automatically in {{seconds}}s…",
+					"reloadNow": "Reload interface",
+					"retry": "Try again",
+					"sidebarHeading": "Update available",
+					"sidebarUpdating": "Updating to v{{version}}…",
+					"status": {
+						"completed": "Updated to v{{version}}",
+						"failed": "Update could not complete",
+						"pulling": "Downloading release image…",
+						"rolled_back": "Rolled back automatically — server stayed online",
+						"starting": "Booting new container…",
+						"verifying": "Verifying healthcheck…"
+					},
+					"steps": {
+						"complete": "Traffic switched & previous container drained",
+						"pull": "Pulling image ghcr.io/instituto-ama/kaneo:{{version}}",
+						"start": "Starting replacement container & database migrations",
+						"verify": "Waiting for /api/health readiness check"
+					},
+					"toastError": "Could not start the server update",
+					"toastStarted": "Rolling update to v{{version}} started",
+					"updateNow": "Update server",
+					"updateShort": "Update",
+					"upToDate": "Up to date",
+					"viewRelease": "View on GitHub",
+					"zeroDowntimeDescription": "The active container keeps serving all users and WebSockets until the new version migrates the database and passes health checks. Automatic rollback if startup fails.",
+					"zeroDowntimeTitle": "Zero-downtime rolling deploy"
+				}
 			},
 			"integrations": {
 				"available": "Available",

@@ -1,8 +1,12 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import type { AdminSystemStatus } from "@/fetchers/admin/system-types";
 import useSendAdminTestEmail from "@/hooks/mutations/admin/use-send-admin-test-email";
+import { useApplyAdminSystemUpdate } from "@/hooks/mutations/admin/use-apply-admin-system-update";
+import useAdminAccess from "@/hooks/queries/admin/use-admin-access";
 import useAdminSystemStatus from "@/hooks/queries/admin/use-admin-system-status";
+import { useAdminSystemUpdates } from "@/hooks/queries/admin/use-admin-system-updates";
 import SystemStatusPanel from "./system-status-panel";
 
 vi.mock("react-i18next", () => ({
@@ -15,6 +19,22 @@ vi.mock("react-i18next", () => ({
 }));
 vi.mock("@/hooks/queries/admin/use-admin-system-status", () => ({
   default: vi.fn(),
+}));
+vi.mock("@/hooks/queries/admin/use-admin-access", () => ({
+  default: vi.fn(() => ({ can: () => false })),
+}));
+vi.mock("@/hooks/queries/admin/use-admin-system-updates", () => ({
+  useAdminSystemUpdates: vi.fn(() => ({
+    data: undefined,
+    isFetching: false,
+    checkForUpdates: vi.fn(),
+  })),
+}));
+vi.mock("@/hooks/mutations/admin/use-apply-admin-system-update", () => ({
+  useApplyAdminSystemUpdate: vi.fn(() => ({
+    mutate: vi.fn(),
+    isPending: false,
+  })),
 }));
 vi.mock("@/hooks/mutations/admin/use-send-admin-test-email", () => ({
   default: vi.fn(),
@@ -120,7 +140,12 @@ describe("SystemStatusPanel", () => {
     mockStatus({ data: system });
     mockSend();
 
-    render(<SystemStatusPanel />);
+    const client = new QueryClient();
+    render(
+      <QueryClientProvider client={client}>
+        <SystemStatusPanel />
+      </QueryClientProvider>,
+    );
 
     expect(screen.getByText("v2.47.1")).toBeTruthy();
     expect(
@@ -159,5 +184,60 @@ describe("SystemStatusPanel", () => {
     expect(
       screen.getByRole("button", { name: /adminSystem.email.send$/ }),
     ).toBeDisabled();
+  });
+
+  it("shows update badge and trigger button when a newer release is available", () => {
+    vi.mocked(useAdminAccess).mockReturnValue({
+      can: () => true,
+    } as unknown as ReturnType<typeof useAdminAccess>);
+    vi.mocked(useAdminSystemUpdates).mockReturnValue({
+      data: {
+        currentVersion: "0.1.0",
+        repository: "Instituto-AMA/kaneo",
+        checkedAt: "2026-12-04T15:00:00Z",
+        releaseErrorCode: null,
+        latestRelease: {
+          version: "0.2.0",
+          tagName: "v0.2.0",
+          name: "v0.2.0",
+          notes: "### Features\n\n- Self update",
+          publishedAt: "2026-12-04T15:00:00Z",
+          htmlUrl: "https://github.com/Instituto-AMA/kaneo/releases/tag/v0.2.0",
+        },
+        updateAvailable: true,
+        selfUpdate: {
+          configured: true,
+          reachable: true,
+          mode: "swarm",
+          status: "idle",
+          targetVersion: null,
+          startedAt: null,
+          completedAt: null,
+          message: null,
+          error: null,
+          errorCode: null,
+        },
+      },
+      isFetching: false,
+      checkForUpdates: vi.fn(),
+    } as unknown as ReturnType<typeof useAdminSystemUpdates>);
+    vi.mocked(useApplyAdminSystemUpdate).mockReturnValue({
+      mutate: vi.fn(),
+      isPending: false,
+    } as unknown as ReturnType<typeof useApplyAdminSystemUpdate>);
+    mockStatus({ data: system });
+    mockSend();
+
+    const client = new QueryClient();
+    render(
+      <QueryClientProvider client={client}>
+        <SystemStatusPanel />
+      </QueryClientProvider>,
+    );
+    expect(
+      screen.getByRole("button", {
+        name: /adminSystem\.instance\.updates\.updateNow/,
+      }),
+    ).toBeTruthy();
   });
 });

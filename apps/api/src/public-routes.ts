@@ -1,4 +1,5 @@
 import type { OpenAPIHono } from "@hono/zod-openapi";
+import { readAppVersion } from "./app-version";
 import type { ApiEnvironment } from "./api-environment";
 import {
   handleBackchannelLogoutRoute,
@@ -26,7 +27,7 @@ import { getInvitationDetails } from "./utils/check-registration-allowed";
 
 export function registerPublicRoutes(api: OpenAPIHono<ApiEnvironment>) {
   api.get("/health", (c) => {
-    return c.json({ status: "ok" });
+    return c.json({ status: "ok", version: readAppVersion() });
   });
 
   api.openapi(
