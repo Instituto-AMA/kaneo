@@ -14,7 +14,10 @@ import {
   it,
   vi,
 } from "vite-plus/test";
-import type { AdminSystemUpdates } from "@/fetchers/admin/get-admin-system-updates";
+import {
+  type AdminSystemUpdates,
+  getAdminSystemUpdates,
+} from "@/fetchers/admin/get-admin-system-updates";
 import { getHealth } from "@/fetchers/get-health";
 import { useApplyAdminSystemUpdate } from "@/hooks/mutations/admin/use-apply-admin-system-update";
 import { UpdateServerDialog } from "./update-server-dialog";
@@ -29,6 +32,10 @@ vi.mock("react-i18next", () => ({
     i18n: { language: "en-US" },
   }),
   initReactI18next: { type: "3rdParty", init: () => {} },
+}));
+
+vi.mock("@/fetchers/admin/get-admin-system-updates", () => ({
+  getAdminSystemUpdates: vi.fn(),
 }));
 
 vi.mock("@/fetchers/get-health", () => ({
@@ -81,6 +88,9 @@ function renderWithQuery(ui: React.ReactElement) {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  vi.mocked(getAdminSystemUpdates).mockRejectedValue(
+    new Error("transient network error"),
+  );
   vi.mocked(useApplyAdminSystemUpdate).mockReturnValue({
     isPending: false,
     mutate: vi.fn(),
@@ -236,5 +246,175 @@ describe("UpdateServerDialog", () => {
     expect(
       screen.queryByText(/settings:adminSystem.instance.updates.reloadingIn/),
     ).toBeNull();
+  });
+
+  it("soft-reloads only inside the modal across transient idle/network errors and reloads the page once fully finished", async () => {
+    vi.useFakeTimers();
+    const reloadSpy = vi.fn();
+    const originalLocation = window.location;
+    Object.defineProperty(window, "location", {
+      configurable: true,
+      value: { ...originalLocation, reload: reloadSpy },
+    });
+
+    try {
+      const pullingUpdates = makeUpdates({
+        selfUpdate: {
+          configured: true,
+          reachable: true,
+          mode: "swarm",
+          status: "pulling",
+          targetVersion: "0.2.0",
+          startedAt: new Date().toISOString(),
+          completedAt: null,
+          phaseDetail: "Pulling layers",
+          error: null,
+          errorCode: null,
+        },
+      });
+      const transientIdleUpdates = makeUpdates({
+        selfUpdate: {
+          configured: true,
+          reachable: false,
+          mode: null,
+          status: "idle",
+          targetVersion: null,
+          startedAt: null,
+          completedAt: null,
+          phaseDetail: null,
+          error: null,
+          errorCode: "TIMEOUT",
+        },
+      });
+      const startingUpdates = makeUpdates({
+        selfUpdate: {
+          configured: true,
+          reachable: true,
+          mode: "swarm",
+          status: "starting",
+          targetVersion: "0.2.0",
+          startedAt: pullingUpdates.selfUpdate.startedAt,
+          completedAt: null,
+          phaseDetail: "Starting container",
+          error: null,
+          errorCode: null,
+        },
+      });
+      const completedUpdates = makeUpdates({
+        currentVersion: "0.2.0",
+        updateAvailable: false,
+        selfUpdate: {
+          configured: true,
+          reachable: true,
+          mode: "swarm",
+          status: "completed",
+          targetVersion: "0.2.0",
+          startedAt: pullingUpdates.selfUpdate.startedAt,
+          completedAt: new Date().toISOString(),
+          phaseDetail: "Traffic switched",
+          error: null,
+          errorCode: null,
+        },
+      });
+
+      vi.mocked(getAdminSystemUpdates)
+        .mockResolvedValueOnce(transientIdleUpdates)
+        .mockRejectedValueOnce(new Error("502 Bad Gateway"))
+        .mockResolvedValueOnce(startingUpdates)
+        .mockResolvedValueOnce(completedUpdates);
+      vi.mocked(getHealth)
+        .mockResolvedValueOnce({ status: "ok", version: "0.1.0" })
+        .mockRejectedValueOnce(new Error("ECONNRESET"))
+        .mockResolvedValueOnce({ status: "ok", version: "0.1.0" })
+        .mockResolvedValue({ status: "ok", version: "0.2.0" });
+
+      const client = new QueryClient();
+      const view = render(
+        <QueryClientProvider client={client}>
+          <UpdateServerDialog
+            open
+            onOpenChange={vi.fn()}
+            updates={pullingUpdates}
+            canApply
+          />
+        </QueryClientProvider>,
+      );
+
+      // Tick 0: transient unreachable idle response must NOT flash back to release notes.
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(100);
+      });
+      expect(
+        screen.getByText(
+          "settings:adminSystem.instance.updates.status.pulling:0.2.0",
+        ),
+      ).toBeDefined();
+      expect(
+        screen.queryByRole("button", {
+          name: /settings:adminSystem.instance.updates.applyAction/,
+        }),
+      ).toBeNull();
+
+      // Even if the parent prop momentarily flips to idle, the modal stays locked on the stepper.
+      view.rerender(
+        <QueryClientProvider client={client}>
+          <UpdateServerDialog
+            open
+            onOpenChange={vi.fn()}
+            updates={transientIdleUpdates}
+            canApply
+          />
+        </QueryClientProvider>,
+      );
+      expect(
+        screen.getByText(
+          "settings:adminSystem.instance.updates.status.pulling:0.2.0",
+        ),
+      ).toBeDefined();
+
+      // Tick 1 (502 / ECONNRESET): still smoothly in pulling, no reload yet.
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(1500);
+      });
+      expect(
+        screen.getByText(
+          "settings:adminSystem.instance.updates.status.pulling:0.2.0",
+        ),
+      ).toBeDefined();
+      expect(reloadSpy).not.toHaveBeenCalled();
+
+      // Tick 2: soft-reloads smoothly into starting.
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(1500);
+      });
+      expect(
+        screen.getByText(
+          "settings:adminSystem.instance.updates.status.starting:0.2.0",
+        ),
+      ).toBeDefined();
+      expect(reloadSpy).not.toHaveBeenCalled();
+
+      // Tick 3: updater reports completed + /api/health returns 0.2.0 -> completed + countdown.
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(1500);
+      });
+      expect(
+        screen.getByText(
+          "settings:adminSystem.instance.updates.status.completed:0.2.0",
+        ),
+      ).toBeDefined();
+      expect(reloadSpy).not.toHaveBeenCalled();
+
+      // Countdown completes -> triggers full page hot reload to load the new version.
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(3100);
+      });
+      expect(reloadSpy).toHaveBeenCalledTimes(1);
+    } finally {
+      Object.defineProperty(window, "location", {
+        configurable: true,
+        value: originalLocation,
+      });
+    }
   });
 });

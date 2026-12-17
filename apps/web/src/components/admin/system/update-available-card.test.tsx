@@ -145,4 +145,74 @@ describe("UpdateAvailableCard", () => {
     );
     expect(screen.queryByTestId("sidebar-update-card")).toBeNull();
   });
+
+  it("keeps the update dialog mounted when updateAvailable flips false mid-rollout", () => {
+    const mutate = vi.fn();
+    vi.mocked(useAdminAccess).mockReturnValue({
+      can: () => true,
+    } as unknown as ReturnType<typeof useAdminAccess>);
+    vi.mocked(useApplyAdminSystemUpdate).mockReturnValue({
+      mutate,
+      isPending: false,
+    } as unknown as ReturnType<typeof useApplyAdminSystemUpdate>);
+
+    let currentUpdates: AdminSystemUpdates = {
+      ...sampleUpdates,
+      selfUpdate: {
+        ...sampleUpdates.selfUpdate,
+        status: "verifying",
+        targetVersion: "0.2.0",
+        startedAt: "2026-12-04T15:00:00.000Z",
+      },
+    };
+    vi.mocked(useAdminSystemUpdates).mockImplementation(
+      () =>
+        ({
+          data: currentUpdates,
+        }) as unknown as ReturnType<typeof useAdminSystemUpdates>,
+    );
+
+    const client = new QueryClient();
+    const view = render(
+      <QueryClientProvider client={client}>
+        <UpdateAvailableCard />
+      </QueryClientProvider>,
+    );
+
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: /settings:adminSystem\.instance\.updates\.sidebarUpdating:0\.2\.0/,
+      }),
+    );
+    expect(
+      screen.getByText(
+        "settings:adminSystem.instance.updates.status.verifying:0.2.0",
+      ),
+    ).toBeTruthy();
+
+    // New replica responds with updateAvailable: false before the browser reloads.
+    currentUpdates = {
+      ...sampleUpdates,
+      currentVersion: "0.2.0",
+      updateAvailable: false,
+      selfUpdate: {
+        ...sampleUpdates.selfUpdate,
+        status: "completed",
+        targetVersion: "0.2.0",
+      },
+    };
+    view.rerender(
+      <QueryClientProvider client={client}>
+        <UpdateAvailableCard />
+      </QueryClientProvider>,
+    );
+
+    // Sidebar notice hides cleanly, but the modal stays mounted without blinking out!
+    expect(screen.queryByTestId("sidebar-update-card")).toBeNull();
+    expect(
+      screen.getByText(
+        "settings:adminSystem.instance.updates.status.verifying:0.2.0",
+      ),
+    ).toBeTruthy();
+  });
 });

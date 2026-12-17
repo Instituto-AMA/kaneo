@@ -21,23 +21,28 @@ export function VersionUpdatePill() {
     dismissedVersion === latest.version,
   );
 
-  if (!showInlinePill || !latest) {
+  if (!showInlinePill && !dialogOpen) {
     return null;
   }
 
   return (
     <>
-      <button
-        type="button"
-        onClick={() => setDialogOpen(true)}
-        aria-label={t("settings:adminSystem.instance.updates.openDialog", {
-          version: latest.version,
-        })}
-        className="inline-flex cursor-pointer items-center gap-1 rounded-full bg-success/12 px-1.5 py-0.5 font-mono text-[10px] font-medium text-success-foreground tabular-nums transition-[background-color,scale] duration-150 ease-out hover:bg-success/20 active:scale-[0.97]"
-      >
-        <span aria-hidden="true" className="size-1.5 rounded-full bg-success" />
-        <span>v{latest.version}</span>
-      </button>
+      {showInlinePill && latest ? (
+        <button
+          type="button"
+          onClick={() => setDialogOpen(true)}
+          aria-label={t("settings:adminSystem.instance.updates.openDialog", {
+            version: latest.version,
+          })}
+          className="inline-flex cursor-pointer items-center gap-1 rounded-full bg-success/12 px-1.5 py-0.5 font-mono text-[10px] font-medium text-success-foreground tabular-nums transition-[background-color,scale] duration-150 ease-out hover:bg-success/20 active:scale-[0.97]"
+        >
+          <span
+            aria-hidden="true"
+            className="size-1.5 rounded-full bg-success"
+          />
+          <span>v{latest.version}</span>
+        </button>
+      ) : null}
 
       {dialogOpen ? (
         <UpdateServerDialog

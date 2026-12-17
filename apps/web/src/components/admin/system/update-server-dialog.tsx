@@ -8,7 +8,7 @@ import {
   ShieldCheckIcon,
   TerminalIcon,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import {
@@ -23,11 +23,7 @@ import {
 } from "@/components/ui/dialog";
 import type { AdminSystemUpdates } from "@/fetchers/admin/get-admin-system-updates";
 import { useApplyAdminSystemUpdate } from "@/hooks/mutations/admin/use-apply-admin-system-update";
-import {
-  DEFAULT_KANEO_GITHUB_REPO,
-  isRolloutPendingReload,
-  isSelfUpdateActive,
-} from "@/hooks/queries/admin/self-update-state";
+import { DEFAULT_KANEO_GITHUB_REPO } from "@/hooks/queries/admin/self-update-state";
 import { useServerUpdateWatcher } from "@/hooks/use-server-update-watcher";
 import { formatDateTime } from "@/lib/format";
 import { ReleaseNotesPreview } from "./release-notes-preview";
@@ -52,24 +48,55 @@ export function UpdateServerDialog({
   const [sessionTargetVersion, setSessionTargetVersion] = useState<
     string | null
   >(null);
+  // Freeze the starting version while the dialog stays open so the header pill
+  // never flickers between old and new replicas during a rolling handoff.
+  const [openedFromVersion, setOpenedFromVersion] = useState<string | null>(
+    () => updates?.currentVersion ?? null,
+  );
   const watcher = useServerUpdateWatcher(updates, { enabled: open });
+
+  useEffect(() => {
+    if (!open) {
+      setOpenedFromVersion(null);
+      setSessionTargetVersion(null);
+      return;
+    }
+    setOpenedFromVersion((prev) => prev ?? updates?.currentVersion ?? null);
+  }, [open, updates?.currentVersion]);
 
   const release = updates?.latestRelease;
   const selfUpdate = updates?.selfUpdate;
-  const isActive = isSelfUpdateActive(updates);
-  const isPendingReload = isRolloutPendingReload(updates);
-  const isFinished = watcher.isCompleted || isPendingReload;
-  const isFailure =
+  const isRollingOut = watcher.isRollingOut;
+  const isFinished = watcher.isCompleted;
+  const isPriorFailure =
+    !isRollingOut &&
+    !isFinished &&
     (selfUpdate?.status === "failed" || selfUpdate?.status === "rolled_back") &&
     Boolean(
       selfUpdate.targetVersion &&
       (selfUpdate.targetVersion === sessionTargetVersion ||
         selfUpdate.targetVersion === release?.version),
     );
-  const showStepper = isActive || isFinished || isFailure;
+  const isFailure = watcher.isFailure || isPriorFailure;
+  const showStepper = isRollingOut || isFinished || isFailure;
+
+  const displayCurrentVersion =
+    openedFromVersion ?? updates?.currentVersion ?? null;
   const targetVersion = showStepper
-    ? (selfUpdate?.targetVersion ?? release?.version ?? updates?.currentVersion)
-    : (release?.version ?? updates?.currentVersion);
+    ? (watcher.targetVersion ??
+      selfUpdate?.targetVersion ??
+      release?.version ??
+      displayCurrentVersion)
+    : (release?.version ?? displayCurrentVersion);
+  const stepperStatus = isFinished
+    ? "completed"
+    : (watcher.phase ?? selfUpdate?.status ?? "pulling");
+  const stepperPhaseDetail =
+    watcher.phase !== null
+      ? watcher.phaseDetail
+      : (selfUpdate?.phaseDetail ?? null);
+  const stepperError =
+    watcher.phase !== null ? watcher.error : (selfUpdate?.error ?? null);
 
   const manualCommand = release
     ? `KANEO_IMAGE_TAG=${release.version} docker compose pull && KANEO_IMAGE_TAG=${release.version} docker compose up -d`
@@ -97,8 +124,8 @@ export function UpdateServerDialog({
         <DialogHeader>
           <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-border/80 bg-muted/60 px-2.5 py-0.5 font-mono text-xs tabular-nums text-muted-foreground">
-              <span>v{updates?.currentVersion ?? "—"}</span>
-              {targetVersion && targetVersion !== updates?.currentVersion ? (
+              <span>v{displayCurrentVersion ?? "—"}</span>
+              {targetVersion && targetVersion !== displayCurrentVersion ? (
                 <>
                   <ArrowRightIcon className="size-3" aria-hidden="true" />
                   <span className="font-medium text-foreground">
@@ -143,12 +170,12 @@ export function UpdateServerDialog({
         </DialogHeader>
 
         <DialogPanel className="space-y-4">
-          {showStepper && selfUpdate && targetVersion ? (
+          {showStepper && targetVersion ? (
             <UpdateProgressStepper
-              status={isFinished ? "completed" : selfUpdate.status}
+              status={stepperStatus}
               targetVersion={targetVersion}
-              phaseDetail={selfUpdate.phaseDetail}
-              error={selfUpdate.error}
+              phaseDetail={stepperPhaseDetail}
+              error={stepperError}
               elapsedSeconds={watcher.elapsedSeconds}
             />
           ) : (
@@ -258,7 +285,7 @@ export function UpdateServerDialog({
           ) : (
             <>
               <DialogClose render={<Button variant="ghost" size="sm" />}>
-                {isActive
+                {isRollingOut
                   ? t("settings:adminSystem.instance.updates.close")
                   : t("settings:adminSystem.instance.updates.later")}
               </DialogClose>
@@ -266,7 +293,7 @@ export function UpdateServerDialog({
               updates?.updateAvailable &&
               release &&
               selfUpdate?.configured &&
-              !isActive ? (
+              !isRollingOut ? (
                 <Button
                   type="button"
                   size="sm"

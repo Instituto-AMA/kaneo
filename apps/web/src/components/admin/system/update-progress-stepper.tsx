@@ -110,7 +110,7 @@ export function UpdateProgressStepper({
               aria-hidden="true"
             />
           )}
-          <div className="min-w-0">
+          <div className="flex min-h-[34px] min-w-0 flex-col justify-center">
             <p
               aria-live="polite"
               className="truncate text-xs font-medium text-foreground"
