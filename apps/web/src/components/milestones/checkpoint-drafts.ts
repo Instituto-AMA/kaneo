@@ -1,4 +1,5 @@
 import { parseDate } from "@/components/timeline/parse-date";
+import { calendarDayKey, toCalendarIso } from "@/lib/calendar-date";
 import type {
   MilestoneCheckpoint,
   MilestoneCheckpointInput,
@@ -48,7 +49,7 @@ export function checkpointInputs(
     .map((draft) => ({
       ...(draft.id ? { id: draft.id } : {}),
       name: draft.name.trim(),
-      date: (draft.date as Date).toISOString(),
+      date: toCalendarIso(draft.date as Date),
     }));
 }
 
@@ -57,8 +58,10 @@ export function checkpointsChanged(
   saved: MilestoneCheckpoint[] | undefined,
   next: MilestoneCheckpointInput[],
 ): boolean {
-  const key = (checkpoint: { id?: string; name: string; date: string }) =>
-    `${checkpoint.id ?? ""}|${checkpoint.name}|${new Date(checkpoint.date).toISOString()}`;
+  const key = (checkpoint: { id?: string; name: string; date: string }) => {
+    const parsed = parseDate(checkpoint.date);
+    return `${checkpoint.id ?? ""}|${checkpoint.name}|${parsed ? calendarDayKey(parsed) : checkpoint.date}`;
+  };
   const before = (saved ?? []).map(key).sort();
   const after = next.map(key).sort();
   return (

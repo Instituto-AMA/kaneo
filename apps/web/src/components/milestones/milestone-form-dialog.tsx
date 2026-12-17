@@ -1,4 +1,3 @@
-import { format } from "date-fns";
 import {
   type FormEvent,
   useEffect,
@@ -9,16 +8,16 @@ import {
 } from "react";
 import { useTranslation } from "react-i18next";
 import {
+  type BlockedByOption,
+  blockedByOptions,
+} from "@/components/milestones/blocked-by-options";
+import {
   type CheckpointDraft,
   checkpointDrafts,
   checkpointInputs,
   checkpointsChanged,
   isIncompleteDraft,
 } from "@/components/milestones/checkpoint-drafts";
-import {
-  type BlockedByOption,
-  blockedByOptions,
-} from "@/components/milestones/blocked-by-options";
 import { MilestoneBlockedByField } from "@/components/milestones/milestone-blocked-by-field";
 import { MilestoneCheckpointsField } from "@/components/milestones/milestone-checkpoints-field";
 import { MilestoneDateField } from "@/components/milestones/milestone-date-field";
@@ -27,6 +26,7 @@ import { parseDate } from "@/components/timeline/parse-date";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
+  DialogClose,
   DialogDescription,
   DialogFooter,
   DialogHeader,
@@ -40,8 +40,12 @@ import { Textarea } from "@/components/ui/textarea";
 import useCreateMilestone from "@/hooks/mutations/milestone/use-create-milestone";
 import useUpdateMilestone from "@/hooks/mutations/milestone/use-update-milestone";
 import useGetMilestones from "@/hooks/queries/milestone/use-get-milestones";
+import { calendarDayKey, toCalendarIso } from "@/lib/calendar-date";
 import { toast } from "@/lib/toast";
 import type { Milestone } from "@/types/milestone";
+
+const MAX_MILESTONE_NAME_LENGTH = 200;
+const MAX_MILESTONE_DESCRIPTION_LENGTH = 10_000;
 
 type MilestoneFormDialogProps = {
   projectId: string;
@@ -70,6 +74,7 @@ export function MilestoneFormDialog({
   const [startDate, setStartDate] = useState<Date | null>(null);
   const [targetDate, setTargetDate] = useState<Date | null>(null);
   const [invalidDates, setInvalidDates] = useState(false);
+  const [showNameError, setShowNameError] = useState(false);
   const [checkpoints, setCheckpoints] = useState<CheckpointDraft[]>([]);
   const [showCheckpointErrors, setShowCheckpointErrors] = useState(false);
   const [blockedBy, setBlockedBy] = useState<BlockedByOption[]>([]);
@@ -90,7 +95,7 @@ export function MilestoneFormDialog({
   // wipe what the user is typing.
   const filledFor = useRef<string | null>(null);
   const blockersFilledFor = useRef<string | null>(null);
-  const formKey = open ? (milestone?.id ?? "new") : null;
+  const formKey = open ? `${projectId}:${milestone?.id ?? "new"}` : null;
 
   useEffect(() => {
     if (formKey === null) {
@@ -105,8 +110,10 @@ export function MilestoneFormDialog({
     setStartDate(parseDate(milestone?.startDate));
     setTargetDate(parseDate(milestone?.targetDate));
     setInvalidDates(false);
+    setShowNameError(false);
     setCheckpoints(checkpointDrafts(milestone?.checkpoints));
     setShowCheckpointErrors(false);
+    setBlockedBy([]);
   }, [formKey, milestone]);
 
   // The blockers are shown by name, from the project list, which may arrive
@@ -128,9 +135,16 @@ export function MilestoneFormDialog({
     if (pending) return;
 
     const trimmedName = name.trim();
-    if (!trimmedName) return;
+    if (!trimmedName) {
+      setShowNameError(true);
+      return;
+    }
 
-    if (startDate && targetDate && startDate > targetDate) {
+    if (
+      startDate &&
+      targetDate &&
+      calendarDayKey(startDate) > calendarDayKey(targetDate)
+    ) {
       setInvalidDates(true);
       return;
     }
@@ -142,8 +156,8 @@ export function MilestoneFormDialog({
     }
     const nextCheckpoints = checkpointInputs(checkpoints);
 
-    const startDateIso = startDate ? startDate.toISOString() : null;
-    const targetDateIso = targetDate ? targetDate.toISOString() : null;
+    const startDateIso = startDate ? toCalendarIso(startDate) : null;
+    const targetDateIso = targetDate ? toCalendarIso(targetDate) : null;
 
     try {
       if (milestone) {
@@ -169,8 +183,7 @@ export function MilestoneFormDialog({
           (startDate === null) !== (currentStart === null) ||
           (startDate !== null &&
             currentStart !== null &&
-            format(startDate, "yyyy-MM-dd") !==
-              format(currentStart, "yyyy-MM-dd"));
+            calendarDayKey(startDate) !== calendarDayKey(currentStart));
         if (startChanged) patch.startDate = startDateIso;
 
         const currentTarget = parseDate(milestone.targetDate);
@@ -178,8 +191,7 @@ export function MilestoneFormDialog({
           (targetDate === null) !== (currentTarget === null) ||
           (targetDate !== null &&
             currentTarget !== null &&
-            format(targetDate, "yyyy-MM-dd") !==
-              format(currentTarget, "yyyy-MM-dd"));
+            calendarDayKey(targetDate) !== calendarDayKey(currentTarget));
         if (targetChanged) patch.targetDate = targetDateIso;
 
         if (checkpointsChanged(milestone.checkpoints, nextCheckpoints)) {
@@ -195,12 +207,14 @@ export function MilestoneFormDialog({
           patch.blockedBy = nextBlockedBy;
         }
 
-        await updateMilestone({
-          id: milestone.id,
-          projectId,
-          ...patch,
-        });
-        toast.success(t("tasks:milestones.updated"));
+        if (Object.keys(patch).length > 0) {
+          await updateMilestone({
+            id: milestone.id,
+            projectId,
+            ...patch,
+          });
+          toast.success(t("tasks:milestones.updated"));
+        }
       } else {
         await createMilestone({
           projectId,
@@ -220,7 +234,7 @@ export function MilestoneFormDialog({
   };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={(next) => !pending && onOpenChange(next)}>
       <DialogPopup className="sm:max-w-140">
         <form className="contents" noValidate onSubmit={submit}>
           <DialogHeader>
@@ -230,7 +244,9 @@ export function MilestoneFormDialog({
                 : t("tasks:milestones.create")}
             </DialogTitle>
             <DialogDescription>
-              {t("tasks:milestones.emptyDescription")}
+              {editing
+                ? t("tasks:milestones.editDescription")
+                : t("tasks:milestones.emptyDescription")}
             </DialogDescription>
           </DialogHeader>
           <DialogPanel className="space-y-5">
@@ -239,10 +255,20 @@ export function MilestoneFormDialog({
               <Input
                 id={nameId}
                 value={name}
+                maxLength={MAX_MILESTONE_NAME_LENGTH}
                 autoComplete="off"
+                aria-invalid={showNameError && !name.trim() ? true : undefined}
                 placeholder={t("tasks:milestones.namePlaceholder")}
-                onChange={(event) => setName(event.target.value)}
+                onChange={(event) => {
+                  setName(event.target.value);
+                  if (showNameError) setShowNameError(false);
+                }}
               />
+              {showNameError && !name.trim() ? (
+                <p role="alert" className="text-xs text-destructive-foreground">
+                  {t("tasks:milestones.nameRequired")}
+                </p>
+              ) : null}
             </div>
             <div className="space-y-2">
               <Label htmlFor={descriptionId}>
@@ -251,6 +277,7 @@ export function MilestoneFormDialog({
               <Textarea
                 id={descriptionId}
                 value={description}
+                maxLength={MAX_MILESTONE_DESCRIPTION_LENGTH}
                 placeholder={t("tasks:milestones.descriptionPlaceholder")}
                 onChange={(event) => setDescription(event.target.value)}
               />
@@ -264,7 +291,13 @@ export function MilestoneFormDialog({
                   id={startDateId}
                   label={t("tasks:milestones.startDate")}
                   value={startDate}
-                  onChange={setStartDate}
+                  bounds={targetDate ? { after: targetDate } : undefined}
+                  formatLimit={(date) => t("tasks:milestones.due", { date })}
+                  invalid={invalidDates}
+                  onChange={(date) => {
+                    setStartDate(date);
+                    setInvalidDates(false);
+                  }}
                 />
               </div>
               <div className="flex flex-col gap-2">
@@ -275,12 +308,20 @@ export function MilestoneFormDialog({
                   id={targetDateId}
                   label={t("tasks:milestones.targetDate")}
                   value={targetDate}
-                  onChange={setTargetDate}
+                  bounds={startDate ? { before: startDate } : undefined}
+                  formatLimit={(date) =>
+                    t("tasks:datePicker.startsOn", { date })
+                  }
+                  invalid={invalidDates}
+                  onChange={(date) => {
+                    setTargetDate(date);
+                    setInvalidDates(false);
+                  }}
                 />
               </div>
             </div>
             {invalidDates ? (
-              <p className="text-xs text-destructive">
+              <p role="alert" className="text-xs text-destructive-foreground">
                 {t("tasks:milestones.invalidDates")}
               </p>
             ) : null}
@@ -311,17 +352,23 @@ export function MilestoneFormDialog({
             />
           </DialogPanel>
           <DialogFooter>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => onOpenChange(false)}
+            <DialogClose
+              render={
+                <Button type="button" variant="outline" disabled={pending} />
+              }
             >
               {t("tasks:milestones.cancel")}
-            </Button>
-            <Button type="submit" disabled={!name.trim() || pending}>
-              {editing
-                ? t("tasks:milestones.save")
-                : t("tasks:milestones.create")}
+            </DialogClose>
+            <Button
+              type="submit"
+              disabled={!name.trim() || pending}
+              aria-busy={pending}
+            >
+              {pending
+                ? t("common:actions.saving")
+                : editing
+                  ? t("tasks:milestones.save")
+                  : t("tasks:milestones.create")}
             </Button>
           </DialogFooter>
         </form>

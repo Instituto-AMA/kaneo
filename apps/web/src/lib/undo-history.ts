@@ -51,6 +51,10 @@ export function createHistory(limit = 50) {
       past = [...past, entry].slice(-limit);
       future = [];
     },
+    clear() {
+      past = [];
+      future = [];
+    },
     undo: () =>
       step(
         () => past,

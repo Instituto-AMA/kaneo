@@ -72,6 +72,12 @@ describe("TaskStatusPopover", () => {
     fireEvent.click(screen.getByRole("button", { name: "Status" }));
 
     expect(await screen.findByRole("option", { name: /Ready/ })).toBeVisible();
+    expect(
+      screen.getByRole("option", { name: /tasks:status\.planned/ }),
+    ).toBeVisible();
+    expect(
+      screen.getByRole("option", { name: /tasks:status\.archived/ }),
+    ).toBeVisible();
   });
 
   it("shows loading feedback while status options are loading", async () => {

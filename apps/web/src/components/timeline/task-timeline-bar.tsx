@@ -80,7 +80,7 @@ export function TaskTimelineBar({
       try {
         await updateTask({ taskId: task.id, changes });
       } catch {
-        toast.error(t("tasks:milestones.taskUpdateError"));
+        toast.error(t("tasks:popover.dueDate.updateError"));
         return;
       }
       const name =

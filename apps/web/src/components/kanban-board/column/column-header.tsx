@@ -86,6 +86,7 @@ export function ColumnHeader({
             onClick={() => setIsTaskModalOpen(true)}
             className="flex size-6 cursor-pointer items-center justify-center rounded-md text-chip-icon transition-colors hover:bg-chip-hover hover:text-board-title"
             title={t("tasks:kanban.addTask")}
+            aria-label={t("tasks:kanban.addTask")}
           >
             <Plus className="size-3.5" />
           </button>

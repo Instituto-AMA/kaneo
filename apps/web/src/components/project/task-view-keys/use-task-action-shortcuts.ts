@@ -13,6 +13,7 @@ import {
   useBulkRequestStore,
 } from "@/components/bulk-selection/bulk-request-store";
 import useAuth from "@/components/providers/auth-provider/hooks/use-auth";
+import { errorMessage } from "@/components/project/error-message";
 import type getProjects from "@/fetchers/project/get-projects";
 import { useBulkOperations } from "@/hooks/mutations/task/use-bulk-operations";
 import useActiveWorkspace from "@/hooks/queries/workspace/use-active-workspace";
@@ -77,8 +78,8 @@ export function useTaskActionShortcuts(selection: TaskSelectionStore) {
       await action(target.ids);
       toast.message(success(target.ids.length), { icon });
       if (target.fromSelection) selection.getState().clearSelection();
-    } catch {
-      toast.error(error);
+    } catch (err) {
+      toast.error(errorMessage(err, error));
     }
   };
 
@@ -108,7 +109,20 @@ export function useTaskActionShortcuts(selection: TaskSelectionStore) {
   useShortcut("assignTask", () => request("assignee"), assign);
   useShortcut("changeLabels", () => request("labels"), labels);
   useShortcut("setDueDate", () => request("dueDate"), edit);
-  useShortcut("setCycle", () => request("cycle"), edit);
+  useShortcut(
+    "setCycle",
+    () => {
+      const cachedCycles = project?.id
+        ? queryClient.getQueryData<{ settings?: { enabled?: boolean } }>([
+            "cycles",
+            project.id,
+          ])
+        : undefined;
+      if (!cachedCycles?.settings?.enabled) return;
+      request("cycle");
+    },
+    edit,
+  );
   useShortcut("setEstimate", () => request("estimate"), edit);
   useShortcut("deleteTask", () => request("delete"), remove);
 

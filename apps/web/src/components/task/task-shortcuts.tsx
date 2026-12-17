@@ -35,23 +35,34 @@ export function TaskShortcuts({
   const { mutateAsync: updateAssignee } = useUpdateTaskAssignee();
   const { mutateAsync: updateDueDate } = useUpdateTaskDueDate();
   const openRelationPicker = useRelationPickerStore((state) => state.open);
-  const { canUpdateTasks, canAssignTasks } = useWorkspacePermission();
+  const { canUpdateTasks, canAssignTasks, canUpdateLabels } =
+    useWorkspacePermission();
   const active = { enabled: enabled && Boolean(task) };
   const editable = { enabled: active.enabled && canUpdateTasks() };
   const assignable = { enabled: active.enabled && canAssignTasks() };
+  const labelable = {
+    enabled: active.enabled && (canUpdateLabels?.() ?? canUpdateTasks()),
+  };
 
-  const openTask = (id: string | undefined) => {
+  const openTask = (
+    id: string | undefined,
+    targetProjectId?: string | null,
+  ) => {
     if (!id) return;
     navigate({
       to: "/dashboard/workspace/$workspaceId/project/$projectId/task/$taskId",
-      params: { workspaceId, projectId, taskId: id },
+      params: {
+        workspaceId,
+        projectId: targetProjectId || projectId,
+        taskId: id,
+      },
     });
   };
 
   useShortcut("changeStatus", () => clickTaskAction("status"), editable);
   useShortcut("changePriority", () => clickTaskAction("priority"), editable);
   useShortcut("assignTask", () => clickTaskAction("assignee"), assignable);
-  useShortcut("changeLabels", () => clickTaskAction("labels"), editable);
+  useShortcut("changeLabels", () => clickTaskAction("labels"), labelable);
   useShortcut("setDueDate", () => clickTaskAction("dueDate"), editable);
   useShortcut("setCycle", () => clickTaskAction("cycle"), editable);
   useShortcut("setEstimate", () => clickTaskAction("estimate"), editable);
@@ -127,26 +138,32 @@ export function TaskShortcuts({
 
   useShortcut(
     "openParent",
-    () =>
+    () => {
+      const parentRelation = relations.find(
+        (relation) =>
+          relation.relationType === "subtask" &&
+          relation.targetTaskId === taskId,
+      );
       openTask(
-        relations.find(
-          (relation) =>
-            relation.relationType === "subtask" &&
-            relation.targetTaskId === taskId,
-        )?.sourceTaskId,
-      ),
+        parentRelation?.sourceTaskId,
+        parentRelation?.sourceTask?.projectId,
+      );
+    },
     active,
   );
   useShortcut(
     "openSubtask",
-    () =>
+    () => {
+      const subtaskRelation = relations.find(
+        (relation) =>
+          relation.relationType === "subtask" &&
+          relation.sourceTaskId === taskId,
+      );
       openTask(
-        relations.find(
-          (relation) =>
-            relation.relationType === "subtask" &&
-            relation.sourceTaskId === taskId,
-        )?.targetTaskId,
-      ),
+        subtaskRelation?.targetTaskId,
+        subtaskRelation?.targetTask?.projectId,
+      );
+    },
     active,
   );
 

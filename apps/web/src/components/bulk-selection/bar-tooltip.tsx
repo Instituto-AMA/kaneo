@@ -12,6 +12,7 @@ type BarTooltipProps = {
   label: string;
   shortcutId?: ShortcutId;
   onlyWhenCompact?: boolean;
+  disabled?: boolean;
   children: ReactElement;
 };
 
@@ -19,12 +20,13 @@ export function BarTooltip({
   label,
   shortcutId,
   onlyWhenCompact = false,
+  disabled = false,
   children,
 }: BarTooltipProps) {
   const compact = useCompactBar();
-  if (onlyWhenCompact && !compact) return children;
+  const isDisabled = disabled || (onlyWhenCompact && !compact);
   return (
-    <Tooltip>
+    <Tooltip disabled={isDisabled}>
       <TooltipTrigger render={children} />
       <TooltipContent side="top">
         <ShortcutTooltipLabel label={label} shortcutId={shortcutId} />

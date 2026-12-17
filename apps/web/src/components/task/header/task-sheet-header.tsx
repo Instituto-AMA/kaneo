@@ -91,6 +91,7 @@ export function TaskSheetHeader({
         projectId={projectId}
         workspaceId={workspaceId}
         deleteHandle={deleteHandle}
+        onOpenFullPage={onOpenFullPage}
       />
       <span
         aria-hidden="true"

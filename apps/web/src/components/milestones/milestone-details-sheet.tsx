@@ -1,6 +1,7 @@
-import { PencilIcon, Trash2Icon } from "lucide-react";
+import { PencilIcon, PlusIcon, Trash2Icon } from "lucide-react";
 import { useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import CreateTaskModal from "@/components/shared/modals/create-task-modal";
 import { milestoneState } from "@/components/timeline/milestone-state";
 import { parseDate } from "@/components/timeline/parse-date";
 import { Badge } from "@/components/ui/badge";
@@ -13,6 +14,8 @@ import {
   SheetPopup,
   SheetTitle,
 } from "@/components/ui/sheet";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { cn } from "@/lib/cn";
 import { formatDateMedium } from "@/lib/format";
 import type { MilestoneWithProgress } from "@/types/milestone";
@@ -32,6 +35,7 @@ type MilestoneDetailsSheetProps = {
   milestones: MilestoneWithProgress[];
   /** The milestone's tasks, in board order. */
   tasks: Task[];
+  tasksLoading?: boolean;
   canManage: boolean;
   onClose: () => void;
   /** Shows another milestone, from one of its dependencies. */
@@ -55,18 +59,27 @@ export function MilestoneDetailsSheet({
   milestone,
   milestones,
   tasks,
+  tasksLoading = false,
   canManage,
   onClose,
   onSelectMilestone,
   onOpenTask,
 }: MilestoneDetailsSheetProps) {
   const { t, i18n } = useTranslation();
+  const { canCreateTasks } = useWorkspacePermission();
+  const canCreate = canCreateTasks();
   const [editing, setEditing] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [creatingTask, setCreatingTask] = useState(false);
   // Keeps the content on screen while the panel slides out.
   const lastShown = useRef(milestone);
-  if (milestone) lastShown.current = milestone;
+  const lastProjectId = useRef(projectId);
+  if (milestone) {
+    lastShown.current = milestone;
+    if (projectId) lastProjectId.current = projectId;
+  }
   const shown = milestone ?? lastShown.current;
+  const effectiveProjectId = projectId || lastProjectId.current;
 
   const { blockedBy, blocks } = useMemo(() => {
     if (!shown) return { blockedBy: [], blocks: [] };
@@ -236,14 +249,38 @@ export function MilestoneDetailsSheet({
 
             <MilestoneDetailsSection
               title={t("tasks:milestones.details.tasks")}
-              aside={t("tasks:milestones.taskCount", { count: tasks.length })}
+              aside={
+                <div className="flex items-center gap-2">
+                  <span>
+                    {t("tasks:milestones.taskCount", { count: tasks.length })}
+                  </span>
+                  {canCreate && effectiveProjectId ? (
+                    <Button
+                      type="button"
+                      size="xs"
+                      variant="outline"
+                      onClick={() => setCreatingTask(true)}
+                    >
+                      <PlusIcon aria-hidden="true" />
+                      {t("tasks:milestones.addTask")}
+                    </Button>
+                  ) : null}
+                </div>
+              }
             >
               <div className="overflow-hidden rounded-lg border [&>div]:border-t-0">
-                <MilestoneTaskList
-                  tasks={tasks}
-                  projectId={projectId}
-                  onOpenTask={onOpenTask}
-                />
+                {tasksLoading ? (
+                  <div className="space-y-2 p-3">
+                    <Skeleton className="h-6 w-full" />
+                    <Skeleton className="h-6 w-4/5" />
+                  </div>
+                ) : (
+                  <MilestoneTaskList
+                    tasks={tasks}
+                    projectId={effectiveProjectId}
+                    onOpenTask={onOpenTask}
+                  />
+                )}
               </div>
             </MilestoneDetailsSection>
           </SheetPanel>
@@ -251,17 +288,26 @@ export function MilestoneDetailsSheet({
       </Sheet>
 
       <MilestoneFormDialog
-        projectId={projectId}
+        projectId={effectiveProjectId}
         milestone={editing ? shown : null}
         open={editing}
         onOpenChange={setEditing}
       />
       <MilestoneDeleteDialog
-        projectId={projectId}
+        projectId={effectiveProjectId}
         milestone={deleting ? shown : null}
         open={deleting}
         onOpenChange={setDeleting}
+        onDeleted={onClose}
       />
+      {canCreate && effectiveProjectId ? (
+        <CreateTaskModal
+          open={creatingTask}
+          onClose={() => setCreatingTask(false)}
+          projectId={effectiveProjectId}
+          defaultMilestoneId={shown.id}
+        />
+      ) : null}
     </>
   );
 }

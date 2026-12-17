@@ -38,6 +38,12 @@ vi.mock("@/hooks/queries/config/use-get-config", () => ({
 vi.mock("@/hooks/queries/project/use-get-project", () => ({
   default: () => ({ data: undefined }),
 }));
+vi.mock("@/hooks/use-workspace-permission", () => ({
+  useWorkspacePermission: () => ({
+    canCreateTasks: () => true,
+    canCreateProjects: () => true,
+  }),
+}));
 vi.mock("@/lib/auth-client", () => ({
   authClient: { useSession: () => ({ data: null }) },
 }));

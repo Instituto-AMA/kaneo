@@ -11,14 +11,16 @@ import {
 import { cn } from "@/lib/cn";
 import { barIconButtonClass } from "./bar-button-class";
 import { BarTooltip } from "./bar-tooltip";
-import { useBulkPickerRequest } from "./use-bulk-picker-request";
+import {
+  type BulkPopoverControlProps,
+  useBulkPopoverState,
+} from "./use-bulk-popover-state";
 
-type BulkLabelsPopoverProps = {
+type BulkLabelsPopoverProps = BulkPopoverControlProps & {
   addOptions: OptionMenuItem[];
   removeOptions: OptionMenuItem[];
   onAdd: (labelId: string) => void;
   onRemove: (labelId: string) => void;
-  onDismiss?: () => void;
   returnFocus?: () => HTMLElement | null;
 };
 
@@ -28,46 +30,51 @@ export function BulkLabelsPopover({
   onAdd,
   onRemove,
   onDismiss,
+  onOpenStateChange,
   returnFocus,
+  disabled = false,
+  forceClose = false,
 }: BulkLabelsPopoverProps) {
   const { t } = useTranslation();
-  const [open, setOpen] = useState(false);
   const [mode, setMode] = useState<"add" | "remove">("add");
+  const resetToAdd = useCallback(() => setMode("add"), []);
 
-  const openFromShortcut = useCallback((next: boolean) => {
-    if (next) setMode("add");
-    setOpen(next);
-  }, []);
-
-  const { openedByRequest, openedManually } = useBulkPickerRequest(
-    "labels",
-    openFromShortcut,
-  );
+  const { open, onOpenChange, close, openedByRequest } = useBulkPopoverState({
+    picker: "labels",
+    disabled,
+    forceClose,
+    onOpen: resetToAdd,
+    onDismiss,
+    onOpenStateChange,
+  });
 
   const label = t("tasks:properties.labels");
 
   const handleSelect = (labelId: string) => {
-    setOpen(false);
-    if (mode === "add") onAdd(labelId);
-    else onRemove(labelId);
+    close();
+    if (mode === "add") {
+      const option = addOptions.find((item) => item.value === labelId);
+      if (option?.selected) {
+        onRemove(labelId);
+      } else {
+        onAdd(labelId);
+      }
+    } else {
+      onRemove(labelId);
+    }
   };
 
   return (
-    <Popover
-      open={open}
-      onOpenChange={(next) => {
-        setOpen(next);
-        if (next) {
-          setMode("add");
-          openedManually();
-          return;
-        }
-        onDismiss?.();
-      }}
-    >
-      <BarTooltip label={label} shortcutId="changeLabels">
+    <Popover open={open} onOpenChange={onOpenChange}>
+      <BarTooltip label={label} shortcutId="changeLabels" disabled={open}>
         <PopoverTrigger
-          render={<button type="button" className={barIconButtonClass} />}
+          render={
+            <button
+              type="button"
+              disabled={disabled}
+              className={barIconButtonClass}
+            />
+          }
         >
           <Tag />
           <span className="sr-only">{label}</span>

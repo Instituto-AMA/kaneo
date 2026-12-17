@@ -31,6 +31,17 @@ export function useUpdateTaskStatus() {
         },
         context?.version,
       );
+      queryClient.setQueryData<Task | undefined>(
+        ["task", variables.id],
+        (current) =>
+          current
+            ? {
+                ...current,
+                status: updated.status,
+                position: updated.position,
+              }
+            : current,
+      );
       invalidateMyWork(queryClient);
       queryClient.invalidateQueries({
         queryKey: ["task", variables.id],
@@ -53,6 +64,7 @@ export function useUpdateTaskStatus() {
         queryKey: ["cycles", variables.projectId],
       });
       queryClient.invalidateQueries({ queryKey: ["cycle-report"] });
+      queryClient.invalidateQueries({ queryKey: ["workspace-insights"] });
       queryClient.invalidateQueries({
         queryKey: ["activities", variables.id],
       });

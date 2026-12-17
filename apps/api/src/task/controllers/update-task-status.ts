@@ -4,6 +4,7 @@ import { withLockedTask } from "./with-locked-task";
 import { taskTable } from "../../database/schema";
 import { publishEvent } from "../../events";
 import { publishTaskMutation } from "./task-mutation-effects";
+import { nextTaskPosition } from "./next-task-position";
 import { resolveTaskStatusColumn } from "./resolve-task-status-column";
 
 async function updateTaskStatus({
@@ -26,9 +27,15 @@ async function updateTaskStatus({
       status,
     );
 
+    const movedBucket =
+      existingTask.status !== status || existingTask.columnId !== columnId;
+    const position = movedBucket
+      ? await nextTaskPosition(tx, existingTask.projectId, status, columnId)
+      : existingTask.position;
+
     const [updatedTask] = await tx
       .update(taskTable)
-      .set({ status, columnId })
+      .set({ status, columnId, position })
       .where(eq(taskTable.id, id))
       .returning();
 

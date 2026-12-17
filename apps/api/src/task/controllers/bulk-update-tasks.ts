@@ -1,6 +1,7 @@
+import { nextTaskPosition } from "./next-task-position";
 import { resolveTaskStatusColumn } from "./resolve-task-status-column";
 import { queueStorageCleanup } from "../../storage/cleanup-queue";
-import { and, asc, eq, inArray } from "drizzle-orm";
+import { and, asc, eq, inArray, sql } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import db from "../../database";
 import {
@@ -18,6 +19,7 @@ import {
 } from "../../utils/validate-dates";
 import { publishEvent } from "../../events";
 import { retryLabelTransaction } from "../../label/retry-label-transaction";
+import { syncLabelToProviders } from "../../label/sync-label-to-providers";
 import { removeLabelFromGitea } from "../../plugins/gitea/utils/sync-label-to-gitea";
 import { removeLabelFromGitHub } from "../../plugins/github/utils/sync-label-to-github";
 import { removeLabelFromGitlab } from "../../plugins/gitlab/utils/sync-label-to-gitlab";
@@ -125,7 +127,12 @@ async function bulkUpdateTasks({
           );
         }
         const before = await tx
-          .select({ id: taskTable.id, status: taskTable.status })
+          .select({
+            id: taskTable.id,
+            status: taskTable.status,
+            columnId: taskTable.columnId,
+            position: taskTable.position,
+          })
           .from(taskTable)
           .where(inArray(taskTable.id, foundIds))
           .orderBy(asc(taskTable.id))
@@ -142,11 +149,31 @@ async function bulkUpdateTasks({
           const projectTaskIds = tasks
             .filter((task) => task.projectId === projectId)
             .map((task) => task.id);
+          const columnId = destinations.get(projectId) ?? null;
+          let nextPosition = await nextTaskPosition(
+            tx,
+            projectId,
+            value,
+            columnId,
+          );
+          const positionCases = projectTaskIds.map((taskId) => {
+            const current = beforeById.get(taskId);
+            const movedBucket =
+              !current ||
+              current.status !== value ||
+              current.columnId !== columnId;
+            const position = movedBucket
+              ? nextPosition++
+              : (current.position ?? 0);
+            return sql`WHEN ${taskTable.id} = ${taskId} THEN ${position}::integer`;
+          });
+          const positionExpr = sql<number>`CASE ${sql.join(positionCases, sql` `)} ELSE ${taskTable.position} END`;
           const changed = await tx
             .update(taskTable)
             .set({
               status: value,
-              columnId: destinations.get(projectId) ?? null,
+              columnId,
+              position: positionExpr,
             })
             .where(
               and(
@@ -377,16 +404,34 @@ async function bulkUpdateTasks({
               throw new HTTPException(404, { message: "Label not found" });
             }
 
+            if (label.deletionStartedAt) {
+              throw new HTTPException(409, {
+                message: "This label is being deleted",
+              });
+            }
+
             if (label.workspaceId && label.workspaceId !== workspaceId) {
               throw new HTTPException(400, {
                 message: "Label and tasks must belong to the same workspace",
               });
             }
 
-            const insertedTasks: typeof tasks = [];
+            const existingTasks = await tx
+              .select({ id: taskTable.id })
+              .from(taskTable)
+              .where(inArray(taskTable.id, foundIds))
+              .orderBy(asc(taskTable.id))
+              .for("share");
+            const existingTaskIds = new Set(existingTasks.map((t) => t.id));
+
+            const insertedEntries: Array<{
+              task: (typeof tasks)[number];
+              label: typeof labelTable.$inferSelect;
+            }> = [];
             for (const task of [...tasks].sort((a, b) =>
               a.id.localeCompare(b.id),
             )) {
+              if (!existingTaskIds.has(task.id)) continue;
               const [inserted] = await tx
                 .insert(labelTable)
                 .values({
@@ -398,10 +443,10 @@ async function bulkUpdateTasks({
                 .onConflictDoNothing({
                   target: [labelTable.taskId, labelTable.name],
                 })
-                .returning({ id: labelTable.id });
-              if (inserted) insertedTasks.push(task);
+                .returning();
+              if (inserted) insertedEntries.push({ task, label: inserted });
             }
-            return insertedTasks;
+            return insertedEntries;
           }),
         () =>
           new HTTPException(409, {
@@ -409,8 +454,11 @@ async function bulkUpdateTasks({
           }),
       );
       updatedCount = assigned.length;
-      for (const task of assigned) {
+      for (const { task, label: insertedLabel } of assigned) {
+        syncLabelToProviders(task.id, insertedLabel.name, insertedLabel.color);
         await publishEvent("task.label_assigned", {
+          label: insertedLabel,
+          task,
           projectId: task.projectId,
           taskId: task.id,
           userId,

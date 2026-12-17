@@ -55,6 +55,7 @@ import {
 import {
   requireBulkTaskEntitlement,
   requireBulkTaskPermission,
+  requireCreateTaskAssigneePermission,
   requireTaskAssigneePermission,
   requireTaskRecurrencePermission,
 } from "./controllers/require-task-permission";
@@ -303,6 +304,7 @@ const createTaskRoute = createRoute({
   middleware: [
     workspaceAccess.fromProject("projectId"),
     requireWorkspacePermission({ task: ["create"] }),
+    requireCreateTaskAssigneePermission,
     requireEntitlement,
   ] as const,
   request: {

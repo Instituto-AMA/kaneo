@@ -146,6 +146,7 @@ export function DatePickerMenu({
         onQueryChange={setQuery}
         inputHint={value ? formatPickerDay(value) : undefined}
         status={typedOutOfRange}
+        disableNumberShortcuts
       />
       {limitHint && <DateLimitHint>{limitHint}</DateLimitHint>}
     </>

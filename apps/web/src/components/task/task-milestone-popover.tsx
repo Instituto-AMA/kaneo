@@ -28,9 +28,15 @@ export default function TaskMilestonePopover({
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
-  const { data: milestones = [] } = useGetMilestones(task.projectId);
-  const { mutateAsync: updateTaskMilestone } = useUpdateTaskMilestone();
-  const { mutateAsync: createMilestone } = useCreateMilestone();
+  const {
+    data: milestones = [],
+    isLoading,
+    isError,
+  } = useGetMilestones(task.projectId);
+  const { mutateAsync: updateTaskMilestone, isPending: isUpdating } =
+    useUpdateTaskMilestone();
+  const { mutateAsync: createMilestone, isPending: isCreating } =
+    useCreateMilestone();
   const { canUpdateTasks, canUpdateProjects } = useWorkspacePermission();
 
   if (!canUpdateTasks()) return <>{children}</>;
@@ -66,7 +72,9 @@ export default function TaskMilestonePopover({
   ];
 
   const handleSelect = async (value: string) => {
+    if (isUpdating || isCreating) return;
     setOpen(false);
+    setQuery("");
     const current = task.milestoneId ?? "__none__";
     if (value === current) return;
     try {
@@ -112,8 +120,17 @@ export default function TaskMilestonePopover({
           label={t("tasks:milestones.label")}
           placeholder={t("tasks:milestones.searchPlaceholder")}
           options={options}
-          onSelect={handleSelect}
+          onSelect={(value) => void handleSelect(value)}
           onQueryChange={setQuery}
+          status={
+            isLoading ? (
+              t("common:empty.loading")
+            ) : isError ? (
+              <span className="text-destructive-foreground">
+                {t("common:error.title")}
+              </span>
+            ) : undefined
+          }
         />
       </PopoverContent>
     </Popover>

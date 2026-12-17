@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { OptionMenu } from "@/components/common/option-menu/option-menu";
 import type { OptionMenuItem } from "@/components/common/option-menu/option-menu-item";
+import { propertyChipClass } from "@/components/custom-fields/property-chip-class";
 import { errorMessage } from "@/components/project/error-message";
 import {
   Popover,
@@ -30,8 +31,9 @@ export function CreateTaskMilestonePicker({
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
-  const { data: milestones = [] } = useGetMilestones(projectId);
-  const { mutateAsync: createMilestone } = useCreateMilestone();
+  const { data: milestones = [], isPending } = useGetMilestones(projectId);
+  const { mutateAsync: createMilestone, isPending: isCreating } =
+    useCreateMilestone();
 
   const selectedMilestone = value
     ? milestones.find((item) => item.id === value)
@@ -68,9 +70,10 @@ export function CreateTaskMilestonePicker({
   ];
 
   const handleSelect = async (next: string) => {
-    setOpen(false);
-    setQuery("");
+    if (isCreating) return;
     if (next === "__none__") {
+      setOpen(false);
+      setQuery("");
       onChange("");
       return;
     }
@@ -82,11 +85,15 @@ export function CreateTaskMilestonePicker({
           name: trimmedQuery,
         });
         onChange(created.id);
+        setOpen(false);
+        setQuery("");
       } catch (error) {
         toast.error(errorMessage(error, t("tasks:milestones.saveError")));
       }
       return;
     }
+    setOpen(false);
+    setQuery("");
     onChange(next);
   };
 
@@ -94,6 +101,7 @@ export function CreateTaskMilestonePicker({
     <Popover
       open={open}
       onOpenChange={(nextOpen) => {
+        if (isCreating) return;
         setOpen(nextOpen);
         if (!nextOpen) setQuery("");
       }}
@@ -102,10 +110,8 @@ export function CreateTaskMilestonePicker({
         <button
           type="button"
           className={cn(
-            "flex items-center gap-1.5 rounded-md border border-border px-2.5 py-1.5 text-xs font-medium transition-colors hover:bg-accent/50",
-            selectedMilestone
-              ? "bg-accent/30 text-foreground"
-              : "text-muted-foreground",
+            propertyChipClass,
+            selectedMilestone && "bg-accent/30 text-foreground",
           )}
         >
           <Milestone className="size-3.5 shrink-0" />
@@ -124,7 +130,9 @@ export function CreateTaskMilestonePicker({
           status={
             !projectId
               ? t("common:modals.createTask.chooseProjectFirst")
-              : undefined
+              : isPending
+                ? t("common:empty.loading")
+                : undefined
           }
         />
       </PopoverContent>

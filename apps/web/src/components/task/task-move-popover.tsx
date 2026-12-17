@@ -1,4 +1,5 @@
 import { useNavigate } from "@tanstack/react-router";
+import { ArrowLeft } from "lucide-react";
 import { type ReactNode, useState, useTransition } from "react";
 import { useTranslation } from "react-i18next";
 import { OptionMenu } from "@/components/common/option-menu/option-menu";
@@ -12,6 +13,7 @@ import getColumns from "@/fetchers/column/get-columns";
 import { useMoveTask } from "@/hooks/mutations/task/use-move-task";
 import { useGetColumns } from "@/hooks/queries/column/use-get-columns";
 import useGetProjects from "@/hooks/queries/project/use-get-projects";
+import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import queryClient from "@/query-client";
 import type Task from "@/types/task";
 import { statusMenuOptions } from "./menus/status-menu-options";
@@ -39,15 +41,17 @@ export default function TaskMovePopover({
     isError,
   } = useGetColumns(projectId ?? "");
   const { mutateAsync: moveTask } = useMoveTask();
+  const { canUpdateTasks } = useWorkspacePermission();
 
   const destinations = projects.filter(
     (project) => project.id !== task.projectId,
   );
 
-  if (destinations.length === 0) return <>{children}</>;
+  if (!canUpdateTasks() || destinations.length === 0) return <>{children}</>;
 
   const moveTo = async (destinationProjectId: string, status: string) => {
     setOpen(false);
+    setProjectId(null);
     const result = await moveTask({
       taskId: task.id,
       destinationProjectId,
@@ -108,22 +112,32 @@ export default function TaskMovePopover({
             onSelect={(id) => void pickProject(id)}
           />
         ) : (
-          <OptionMenu
-            key="statuses"
-            label={t("tasks:move.statusLabel")}
-            placeholder={t("tasks:move.statusLabel")}
-            options={statusMenuOptions(columns, null)}
-            onSelect={(status) => void moveTo(projectId, status)}
-            status={
-              isLoading ? (
-                t("common:empty.loading")
-              ) : isError ? (
-                <span className="text-destructive-foreground">
-                  {t("tasks:move.error")}
-                </span>
-              ) : undefined
-            }
-          />
+          <div>
+            <button
+              type="button"
+              onClick={() => setProjectId(null)}
+              className="flex h-8 w-full items-center gap-1.5 border-border/80 border-b px-2.5 text-muted-foreground text-xs transition-colors hover:bg-accent/50 hover:text-foreground"
+            >
+              <ArrowLeft className="size-3.5 shrink-0" />
+              <span>{t("common:actions.back")}</span>
+            </button>
+            <OptionMenu
+              key="statuses"
+              label={t("tasks:move.statusLabel")}
+              placeholder={t("tasks:move.statusLabel")}
+              options={statusMenuOptions(columns, null)}
+              onSelect={(status) => void moveTo(projectId, status)}
+              status={
+                isLoading ? (
+                  t("common:empty.loading")
+                ) : isError ? (
+                  <span className="text-destructive-foreground">
+                    {t("tasks:move.error")}
+                  </span>
+                ) : undefined
+              }
+            />
+          </div>
         )}
       </PopoverContent>
     </Popover>

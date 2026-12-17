@@ -51,6 +51,7 @@ function useCreateTask() {
       void queryClient.invalidateQueries({
         queryKey: ["custom-field-values", variables.projectId],
       });
+      void queryClient.invalidateQueries({ queryKey: ["workspace-insights"] });
       if (variables.milestoneId) {
         void queryClient.invalidateQueries({
           queryKey: ["milestones", variables.projectId],

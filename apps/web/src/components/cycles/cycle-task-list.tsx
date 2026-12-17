@@ -100,6 +100,7 @@ export function CycleTaskList({
               tasks={group.tasks}
               projectId={cycle.projectId}
               onOpenTask={onOpenTask}
+              emptyMessage={t("tasks:cycles.noTasks")}
             />
           </div>
         ))}

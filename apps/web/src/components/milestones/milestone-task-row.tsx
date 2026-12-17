@@ -1,5 +1,6 @@
 import { ExternalLinkIcon, ListMinusIcon, XIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { errorMessage } from "@/components/project/error-message";
 import { RowActionsMenu } from "@/components/settings/row-actions-menu";
 import TaskStatusPopover from "@/components/task/task-status-popover";
 import { EstimateChip } from "@/components/task-chips/estimate-chip";
@@ -52,8 +53,8 @@ export function MilestoneTaskRow({
     try {
       await updateStatus({ ...task, status: "planned" });
       toast.success(t("tasks:milestones.movedToBacklog"));
-    } catch {
-      toast.error(t("tasks:milestones.taskUpdateError"));
+    } catch (error) {
+      toast.error(errorMessage(error, t("tasks:popover.status.updateError")));
     }
   };
 
@@ -64,8 +65,9 @@ export function MilestoneTaskRow({
         projectId,
         milestoneId: null,
       });
-    } catch {
-      toast.error(t("tasks:milestones.taskUpdateError"));
+      toast.success(t("tasks:milestones.removedFromMilestone"));
+    } catch (error) {
+      toast.error(errorMessage(error, t("tasks:milestones.taskUpdateError")));
     }
   };
 
@@ -76,8 +78,8 @@ export function MilestoneTaskRow({
         projectId,
         cycleId: null,
       });
-    } catch {
-      toast.error(t("tasks:cycles.taskUpdateError"));
+    } catch (error) {
+      toast.error(errorMessage(error, t("tasks:cycles.taskUpdateError")));
     }
   };
 
@@ -112,7 +114,7 @@ export function MilestoneTaskRow({
       )}
       {canEdit ? (
         <RowActionsMenu
-          label={t("tasks:milestones.actions")}
+          label={t("tasks:bulk.moreActions")}
           actions={[
             {
               id: "open",

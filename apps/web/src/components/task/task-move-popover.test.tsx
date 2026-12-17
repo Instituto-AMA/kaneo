@@ -40,6 +40,9 @@ vi.mock("@/hooks/queries/column/use-get-columns", () => ({
 vi.mock("@/hooks/mutations/task/use-move-task", () => ({
   useMoveTask: () => ({ mutateAsync: mocks.moveTask }),
 }));
+vi.mock("@/hooks/use-workspace-permission", () => ({
+  useWorkspacePermission: () => ({ canUpdateTasks: () => true }),
+}));
 vi.mock("@/query-client", () => ({
   default: { fetchQuery: mocks.fetchQuery },
 }));

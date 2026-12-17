@@ -979,4 +979,44 @@ describe("CreateTaskModal custom fields", () => {
       }),
     );
   });
+
+  it("lets the user assign estimate points and pick backlog status during task creation without premature submit", async () => {
+    render(<CreateTaskModal open onClose={vi.fn()} projectId="project-1" />, {
+      wrapper: createWrapper(),
+    });
+
+    const titleInput = screen.getByPlaceholderText(
+      "common:modals.createTask.taskTitlePlaceholder",
+    );
+    fireEvent.change(titleInput, {
+      target: { value: "Estimated backlog task" },
+    });
+
+    fireEvent.click(screen.getByText("tasks:estimate.label"));
+    const pointsInput = await screen.findByPlaceholderText(
+      "tasks:estimate.customPlaceholder",
+    );
+    fireEvent.change(pointsInput, { target: { value: "13" } });
+    fireEvent.keyDown(pointsInput, { key: "Enter" });
+
+    expect(createTask).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByText("To Do"));
+    fireEvent.click(
+      await screen.findByRole("option", { name: /tasks:status\.planned/ }),
+    );
+
+    fireEvent.submit(titleInput.closest("form")!);
+
+    await vi.waitFor(() =>
+      expect(createTask).toHaveBeenCalledWith(
+        expect.objectContaining({
+          title: "Estimated backlog task",
+          projectId: "project-1",
+          status: "planned",
+          estimate: 13,
+        }),
+      ),
+    );
+  });
 });

@@ -1,6 +1,6 @@
 import { useEffect } from "react";
+import { isEditableTarget } from "@/lib/shortcuts/registry";
 
-const TYPING = "input, textarea, [contenteditable='true'], .ProseMirror";
 const POPUP =
   "[role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox']";
 
@@ -12,22 +12,32 @@ type Selection = {
   hasSelection: boolean;
   selectAll: () => void;
   clearSelection: () => void;
+  canSelectAll?: boolean;
 };
 
 export function useBulkSelectionKeys({
   hasSelection,
   selectAll,
   clearSelection,
+  canSelectAll = true,
 }: Selection) {
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       const target = event.target;
       if (
+        canSelectAll &&
         (event.metaKey || event.ctrlKey) &&
         !event.altKey &&
-        event.key === "a"
+        !event.shiftKey &&
+        event.key.toLowerCase() === "a"
       ) {
-        if (target instanceof Element && target.closest(TYPING)) return;
+        if (
+          event.defaultPrevented ||
+          isEditableTarget(target) ||
+          isInsidePopup(target)
+        ) {
+          return;
+        }
         event.preventDefault();
         selectAll();
       }
@@ -42,5 +52,5 @@ export function useBulkSelectionKeys({
 
     document.addEventListener("keydown", handleKeyDown);
     return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [hasSelection, selectAll, clearSelection]);
+  }, [canSelectAll, hasSelection, selectAll, clearSelection]);
 }

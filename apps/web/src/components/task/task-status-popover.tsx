@@ -36,6 +36,7 @@ export default function TaskStatusPopover({
 
   const changeStatus = async (status: string) => {
     setOpen(false);
+    if (status === task.status) return;
     try {
       await updateTaskStatus({ ...task, status });
     } catch (error) {
@@ -54,7 +55,12 @@ export default function TaskStatusPopover({
         <OptionMenu
           label={t("tasks:status.label")}
           placeholder={t("tasks:bulk.statusPlaceholder")}
-          options={statusMenuOptions(columns, task.status)}
+          options={statusMenuOptions(columns, task.status, {
+            includeBacklog: true,
+            backlogLabel: t("tasks:status.planned"),
+            includeArchived: true,
+            archivedLabel: t("tasks:status.archived"),
+          })}
           onSelect={changeStatus}
           status={
             isLoading ? (

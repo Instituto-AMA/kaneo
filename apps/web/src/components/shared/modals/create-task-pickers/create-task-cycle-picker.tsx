@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { OptionMenu } from "@/components/common/option-menu/option-menu";
 import type { OptionMenuItem } from "@/components/common/option-menu/option-menu-item";
+import { propertyChipClass } from "@/components/custom-fields/property-chip-class";
 import {
   formatCycleDateRange,
   formatCycleTitle,
@@ -29,7 +30,15 @@ export function CreateTaskCyclePicker({
 }: CreateTaskCyclePickerProps) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
-  const { data } = useGetProjectCycles(projectId, Boolean(projectId));
+  const { data, isPending } = useGetProjectCycles(
+    projectId,
+    Boolean(projectId),
+  );
+
+  // Hide the cycle picker when cycles are disabled for the chosen project.
+  if (projectId && data && !data.settings.enabled) {
+    return null;
+  }
 
   const cycles = data?.cycles ?? [];
   const { current, upcoming } = partitionAssignableCycles(cycles);
@@ -46,6 +55,12 @@ export function CreateTaskCyclePicker({
   const hasAssignableCycles = Boolean(current) || upcoming.length > 0;
 
   const options: OptionMenuItem[] = [
+    {
+      value: "__none__",
+      label: t("tasks:cycles.noCycle"),
+      selected: !value,
+      pinned: true,
+    },
     ...(current
       ? [
           {
@@ -67,12 +82,6 @@ export function CreateTaskCyclePicker({
       icon: <IterationCw className="size-4" />,
       selected: value === cycle.id,
     })),
-    {
-      value: "__none__",
-      label: t("tasks:cycles.noCycle"),
-      selected: !value,
-      pinned: true,
-    },
   ];
 
   const handleSelect = (next: string) => {
@@ -86,10 +95,8 @@ export function CreateTaskCyclePicker({
         <button
           type="button"
           className={cn(
-            "flex items-center gap-1.5 rounded-md border border-border px-2.5 py-1.5 text-xs font-medium transition-colors hover:bg-accent/50",
-            selectedLabel
-              ? "bg-accent/30 text-foreground"
-              : "text-muted-foreground",
+            propertyChipClass,
+            selectedLabel && "bg-accent/30 text-foreground",
           )}
         >
           <IterationCw className="size-3.5 shrink-0" />
@@ -107,9 +114,11 @@ export function CreateTaskCyclePicker({
           status={
             !projectId
               ? t("common:modals.createTask.chooseProjectFirst")
-              : !hasAssignableCycles
-                ? t("common:modals.createTask.noOpenCycles")
-                : undefined
+              : isPending
+                ? t("common:empty.loading")
+                : !hasAssignableCycles
+                  ? t("common:modals.createTask.noOpenCycles")
+                  : undefined
           }
         />
       </PopoverContent>

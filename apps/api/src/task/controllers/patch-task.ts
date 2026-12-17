@@ -11,6 +11,7 @@ import {
 } from "../../utils/validate-dates";
 import type { z } from "../../openapi";
 import type { patchTaskBody } from "../schema";
+import { nextTaskPosition } from "./next-task-position";
 import { resolveTaskStatusColumn } from "./resolve-task-status-column";
 import {
   publishTaskMutation,
@@ -34,6 +35,7 @@ export async function patchTask(
     dueDate: parseDate(dueDate, "dueDate"),
     userId: userId === undefined ? undefined : userId?.trim() || null,
     columnId: undefined as string | null | undefined,
+    position: undefined as number | undefined,
   };
 
   const { before, after } = await db.transaction(async (tx) => {
@@ -77,6 +79,17 @@ export async function patchTask(
         project.id,
         changes.status,
       );
+      if (
+        changes.status !== before.status ||
+        changes.columnId !== before.columnId
+      ) {
+        changes.position = await nextTaskPosition(
+          tx,
+          project.id,
+          changes.status,
+          changes.columnId ?? null,
+        );
+      }
     }
     if (changes.userId && changes.userId !== before.userId) {
       await assertAssignableUser(changes.userId, workspaceId, project.id, tx);

@@ -3,7 +3,7 @@ import {
   retainSearchParams,
   useNavigate,
 } from "@tanstack/react-router";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import ProjectLayout from "@/components/common/project-layout";
 import KanbanBoard from "@/components/kanban-board";
@@ -22,11 +22,11 @@ import {
   type BoardLayout,
   parseBoardLayout,
 } from "@/components/project/views/project-views";
-import CreateTaskModal from "@/components/shared/modals/create-task-modal";
 import TaskDetailsSheet from "@/components/task/task-details-sheet";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useGetTasks } from "@/hooks/queries/task/use-get-tasks";
 import { useBoardSort } from "@/hooks/use-board-sort";
+import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { cn } from "@/lib/cn";
 import { sortTasks } from "@/lib/sort-tasks";
 import { countColumnTasks } from "@/lib/task-filters/count-tasks";
@@ -104,7 +104,9 @@ function RouteComponent() {
   } = useGetTasks(projectId);
   const defaultView = useUserPreferencesStore((state) => state.viewMode);
   const viewMode = layout ?? defaultView;
-  const [isTaskModalOpen, setIsTaskModalOpen] = useState(false);
+  const { canCreateTasks, canUpdateTasks } = useWorkspacePermission();
+  const canCreate = canCreateTasks();
+  const canEdit = canUpdateTasks();
   const { sort, setSort } = useBoardSort(projectId);
   const { background } = useBackgroundStore();
   const view = useProjectTaskView({
@@ -231,6 +233,7 @@ function RouteComponent() {
                 completeProject={project}
                 disableCollectionActions={boardFetching || boardError}
                 disableDragDrop={
+                  !canEdit ||
                   (boardFetching && !boardLoaded) ||
                   boardError ||
                   (sort.field !== "position" &&
@@ -247,7 +250,10 @@ function RouteComponent() {
                 subtaskSource={filters.subtaskSource}
                 completeProject={project}
                 disableCollectionActions={boardFetching || boardError}
+                canCreateTasks={canCreate}
+                canUpdateTasks={canEdit}
                 disableDragDrop={
+                  !canEdit ||
                   (boardFetching && !boardLoaded) ||
                   boardError ||
                   sort.field !== "position"
@@ -263,12 +269,6 @@ function RouteComponent() {
             <BoardSkeleton />
           )}
         </div>
-
-        <CreateTaskModal
-          open={isTaskModalOpen}
-          projectId={projectId}
-          onClose={() => setIsTaskModalOpen(false)}
-        />
 
         <TaskDetailsSheet
           taskId={taskId}

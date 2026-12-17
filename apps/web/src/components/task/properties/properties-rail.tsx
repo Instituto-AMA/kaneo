@@ -6,10 +6,7 @@ import {
   Triangle,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { formatCycleTitle } from "@/components/cycles/cycle-format";
 import icons from "@/constants/project-icons";
-import useGetProjectCycles from "@/hooks/queries/cycle/use-get-project-cycles";
-import useGetMilestones from "@/hooks/queries/milestone/use-get-milestones";
 import { getColumnIcon } from "@/lib/column";
 import { cn } from "@/lib/cn";
 import { formatDateShort } from "@/lib/format";
@@ -48,26 +45,23 @@ export function PropertiesRail({
   className,
 }: PropertiesRailProps) {
   const { t } = useTranslation();
-  const { task, project, labels, status, assignee, dueStatus, canMoveTask } =
-    useTaskProperties(taskId, projectId, workspaceId);
-  const { data: milestones = [] } = useGetMilestones(projectId);
-  const { data: cycleData } = useGetProjectCycles(projectId);
+  const {
+    task,
+    project,
+    labels,
+    milestone,
+    cycleName,
+    cyclesEnabled,
+    hasEstimate,
+    status,
+    assignee,
+    dueStatus,
+    canMoveTask,
+  } = useTaskProperties(taskId, projectId, workspaceId);
 
   if (!task) return null;
 
-  const milestoneName = task.milestoneId
-    ? milestones.find((m) => m.id === task.milestoneId)?.name
-    : undefined;
-
-  const assignedCycle = task.cycleId
-    ? cycleData?.cycles.find((c) => c.id === task.cycleId)
-    : undefined;
-  const cycleName = assignedCycle
-    ? formatCycleTitle(assignedCycle, (num) =>
-        t("tasks:cycles.numberedTitle", { number: num }),
-      )
-    : undefined;
-  const hasEstimate = task.estimate !== null && task.estimate !== undefined;
+  const milestoneName = milestone?.name;
 
   const ProjectIcon =
     icons[project?.icon as keyof typeof icons] || icons.Layout;
@@ -123,7 +117,7 @@ export function PropertiesRail({
           </TaskMilestonePopover>
         </PropertyRow>
 
-        {(cycleData?.settings.enabled || Boolean(task.cycleId)) && (
+        {(cyclesEnabled || Boolean(task.cycleId)) && (
           <PropertyRow label={t("tasks:cycles.label")}>
             <TaskCyclePopover task={task}>
               <PropertyValue data-task-action="cycle" shortcutId="setCycle">

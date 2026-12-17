@@ -16,6 +16,7 @@ export function invalidateBulkTaskStatus(
   void queryClient.invalidateQueries({ queryKey: ["roadmap"] });
   void queryClient.invalidateQueries({ queryKey: ["cycles"] });
   void queryClient.invalidateQueries({ queryKey: ["cycle-report"] });
+  void queryClient.invalidateQueries({ queryKey: ["workspace-insights"] });
   void queryClient.invalidateQueries({ queryKey: ["projects"] });
   void queryClient.invalidateQueries({ queryKey: ["notifications"] });
   invalidateMyWork(queryClient);

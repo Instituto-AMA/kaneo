@@ -23,6 +23,8 @@ type ListColumnSectionProps = {
   isExpanded: boolean;
   showDropIndicator: boolean;
   disableCollectionActions: boolean;
+  canCreate?: boolean;
+  canArchive?: boolean;
   onToggle: (columnId: string) => void;
   onAddTask: (columnId: string) => void;
   onArchive: (column: Column) => void;
@@ -42,6 +44,8 @@ const ListColumnSection = memo(function ListColumnSection({
   isExpanded,
   showDropIndicator,
   disableCollectionActions,
+  canCreate = true,
+  canArchive = true,
   onToggle,
   onAddTask,
   onArchive,
@@ -99,17 +103,19 @@ const ListColumnSection = memo(function ListColumnSection({
         </button>
 
         <div className="flex items-center gap-1 pointer-coarse:gap-6">
-          <button
-            type="button"
-            onClick={() => onAddTask(column.id)}
-            className="touch-hitbox relative p-1 hover:bg-accent rounded text-muted-foreground hover:text-foreground transition-colors"
-            title={t("tasks:listView.addTask")}
-            aria-label={t("tasks:listView.addTask")}
-          >
-            <Plus className="w-3 h-3" />
-          </button>
+          {canCreate && (
+            <button
+              type="button"
+              onClick={() => onAddTask(column.id)}
+              className="touch-hitbox relative p-1 hover:bg-accent rounded text-muted-foreground hover:text-foreground transition-colors"
+              title={t("tasks:listView.addTask")}
+              aria-label={t("tasks:listView.addTask")}
+            >
+              <Plus className="w-3 h-3" />
+            </button>
+          )}
 
-          {column.isFinal && column.tasks.length > 0 && (
+          {canArchive && column.isFinal && column.tasks.length > 0 && (
             <button
               type="button"
               disabled={disableCollectionActions}

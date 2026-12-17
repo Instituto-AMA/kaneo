@@ -1,5 +1,8 @@
+import { Milestone as MilestoneIcon, PlusIcon } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { MilestoneFormDialog } from "@/components/milestones/milestone-form-dialog";
+import { errorMessage } from "@/components/project/error-message";
 import { DependencyArrowPaths } from "@/components/timeline/dependency-arrow-paths";
 import { DependencyArrows } from "@/components/timeline/dependency-arrows";
 import { dependencyPath } from "@/components/timeline/dependency-path";
@@ -30,6 +33,14 @@ import { useGrowingRange } from "@/components/timeline/use-growing-range";
 import { useScrollToToday } from "@/components/timeline/use-scroll-to-today";
 import { useTimelineUndo } from "@/components/timeline/use-timeline-undo";
 import { Button } from "@/components/ui/button";
+import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/components/ui/empty";
 import { Skeleton } from "@/components/ui/skeleton";
 import useUpdateMilestone from "@/hooks/mutations/milestone/use-update-milestone";
 import useLiveMilestones from "@/hooks/queries/milestone/use-live-milestones";
@@ -80,6 +91,7 @@ export function MilestonesTimeline({
   const [selectedArrow, setSelectedArrow] = useState<string | null>(null);
   const [hoveredArrow, setHoveredArrow] = useState<string | null>(null);
   const [detailsId, setDetailsId] = useState<string | null>(null);
+  const [creating, setCreating] = useState(false);
   // Task arrows are many; only the hovered task's show, so they explain one
   // task at a time instead of covering the bars.
   const [hoveredTask, setHoveredTask] = useState<string | null>(null);
@@ -147,10 +159,14 @@ export function MilestonesTimeline({
   const bars = useMemo(() => placeBars(rows, range, zoom), [rows, range, zoom]);
   const { draft, start: startConnect } = useMilestoneConnect({
     projectId,
-    milestones: dated,
+    milestones: milestones ?? [],
     bars,
     layerRef,
   });
+
+  useEffect(() => {
+    timelineHistory.clear();
+  }, [projectId]);
 
   const arrows = useMemo(() => {
     const names = new Map(dated.map((m) => [m.id, m.name]));
@@ -246,8 +262,8 @@ export function MilestonesTimeline({
         updateMilestone({ id: target.id, projectId, blockedBy });
       try {
         await save(after);
-      } catch {
-        toast.error(t("tasks:milestones.saveError"));
+      } catch (error) {
+        toast.error(errorMessage(error, t("tasks:milestones.saveError")));
         return;
       }
       timelineHistory.record({
@@ -355,9 +371,11 @@ export function MilestonesTimeline({
         <Button variant="outline" size="sm" onClick={() => scrollToToday()}>
           {t("tasks:milestones.today")}
         </Button>
-        <span className="ml-auto hidden text-muted-foreground text-xs md:inline">
-          {t("tasks:milestones.timelineHint", { undo: undoKeys })}
-        </span>
+        {(canEdit || canEditTasks) && (
+          <span className="ml-auto hidden text-muted-foreground text-xs md:inline">
+            {t("tasks:milestones.timelineHint", { undo: undoKeys })}
+          </span>
+        )}
       </div>
 
       {isLoading ? (
@@ -368,18 +386,41 @@ export function MilestonesTimeline({
           <Skeleton className="h-12 w-full" />
         </div>
       ) : isError ? (
-        <div className="p-6 text-sm text-destructive">
+        <div role="alert" className="p-6 text-sm text-destructive-foreground">
           {t("tasks:milestones.loadError")}
         </div>
       ) : isEmpty ? (
-        <div className="flex flex-1 flex-col items-center justify-center gap-1 p-6 text-center">
-          <p className="text-sm font-medium text-foreground">
-            {t("tasks:milestones.empty")}
-          </p>
-          <p className="text-sm text-muted-foreground">
-            {t("tasks:milestones.emptyDescription")}
-          </p>
-        </div>
+        <Empty className="flex-1">
+          <EmptyHeader>
+            <EmptyMedia variant="icon">
+              <MilestoneIcon aria-hidden="true" />
+            </EmptyMedia>
+            <EmptyTitle role="heading" aria-level={2}>
+              {t("tasks:milestones.empty")}
+            </EmptyTitle>
+            <EmptyDescription>
+              {t("tasks:milestones.emptyDescription")}
+            </EmptyDescription>
+          </EmptyHeader>
+          {canEdit ? (
+            <EmptyContent>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => setCreating(true)}
+              >
+                <PlusIcon aria-hidden="true" />
+                {t("tasks:milestones.new")}
+              </Button>
+            </EmptyContent>
+          ) : null}
+          <MilestoneFormDialog
+            projectId={projectId}
+            open={creating}
+            onOpenChange={setCreating}
+          />
+        </Empty>
       ) : (
         <>
           <div
@@ -516,7 +557,7 @@ export function MilestonesTimeline({
           />
 
           {unscheduled.length > 0 ? (
-            <div className="border-t p-4">
+            <div className="max-h-40 shrink-0 overflow-y-auto border-t p-4">
               <p className="text-sm font-medium text-foreground">
                 {t("tasks:milestones.unscheduled")}
               </p>

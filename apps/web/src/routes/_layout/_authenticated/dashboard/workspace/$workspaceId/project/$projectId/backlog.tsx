@@ -24,9 +24,11 @@ import TaskDetailsSheet from "@/components/task/task-details-sheet";
 import { useBulkOperations } from "@/hooks/mutations/task/use-bulk-operations";
 import { useGetTasks } from "@/hooks/queries/task/use-get-tasks";
 import { useBoardSort } from "@/hooks/use-board-sort";
+import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { sortTasks } from "@/lib/sort-tasks";
 import { countBacklogTasks } from "@/lib/task-filters/count-tasks";
 import { toast } from "@/lib/toast";
+import { useBacklogBulkSelectionStore } from "@/store/backlog-bulk-selection";
 import type { TaskLayout } from "@/store/user-preferences";
 import type { ProjectWithTasks } from "@/types/project";
 
@@ -61,8 +63,22 @@ function RouteComponent() {
   } = useGetTasks(projectId);
   const [isTaskModalOpen, setIsTaskModalOpen] = useState(false);
   const [isMoveAllOpen, setIsMoveAllOpen] = useState(false);
+  const { canCreateTasks, canUpdateTasks } = useWorkspacePermission();
+  const canCreate = canCreateTasks();
+  const canEdit = canUpdateTasks();
+  const clearBacklogSelection = useBacklogBulkSelectionStore(
+    (state) => state.clearSelection,
+  );
   const { bulkChangeStatus, isChangingStatus } = useBulkOperations();
-  const canMoveAll = backlogLoaded && !backlogFetching && !isChangingStatus;
+  const targetColumn =
+    project?.columns?.find((column) => !column.isFinal) ??
+    project?.columns?.[0];
+  const canMoveAll =
+    canEdit &&
+    Boolean(targetColumn) &&
+    backlogLoaded &&
+    !backlogFetching &&
+    !isChangingStatus;
   const { sort, setSort } = useBoardSort(projectId, "backlog");
   const view = useProjectTaskView({
     project,
@@ -107,13 +123,17 @@ function RouteComponent() {
       "tasks",
       projectId,
     ]);
-    if (!current?.plannedTasks.length) return;
+    const destination =
+      current?.columns?.find((column) => !column.isFinal) ??
+      current?.columns?.[0];
+    if (!current?.plannedTasks.length || !destination) return;
 
     try {
       const { updatedCount } = await bulkChangeStatus({
         taskIds: current.plannedTasks.map((task) => task.id),
-        status: "to-do",
+        status: destination.id,
       });
+      clearBacklogSelection();
       toast.success(
         t("tasks:backlog.moveAllSuccess", {
           count: updatedCount,
@@ -139,6 +159,8 @@ function RouteComponent() {
               onPlan={() => setIsTaskModalOpen(true)}
               onMoveAll={handleMoveAllPlannedToTodo}
               moveAllDisabled={!canMoveAll}
+              canPlan={canCreate}
+              canMoveAll={canEdit}
             />
           }
           display={
@@ -183,7 +205,10 @@ function RouteComponent() {
             <BacklogListView
               key={projectId}
               project={sortedProject}
-              disableDragDrop={!backlogLoaded || sort.field !== "position"}
+              canCreateTasks={canCreate}
+              disableDragDrop={
+                !canEdit || !backlogLoaded || sort.field !== "position"
+              }
             />
           ) : backlogError ? (
             <BoardLoadError

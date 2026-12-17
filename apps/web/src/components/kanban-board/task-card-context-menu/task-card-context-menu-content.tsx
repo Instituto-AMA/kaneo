@@ -34,7 +34,7 @@ import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { getColumnIcon } from "@/lib/column";
 import { generateLink } from "@/lib/generate-link";
 import { getInitials } from "@/lib/get-initials";
-import { getPriorityLabel } from "@/lib/i18n/domain";
+import { getPriorityLabel, getStatusDisplayLabel } from "@/lib/i18n/domain";
 import { getPriorityIcon } from "@/lib/priority";
 import { getTaskPath } from "@/lib/task-link";
 import { toast } from "@/lib/toast";
@@ -65,7 +65,9 @@ export default function TaskCardContextMenuContent({
   const queryClient = useQueryClient();
   const { data: columnsData = [] } = useGetColumns(taskCardContext.projectId);
   const columns =
-    project?.columns && project.columns.length > 0
+    project?.id === taskCardContext.projectId &&
+    project.columns &&
+    project.columns.length > 0
       ? project.columns.map((col) => ({
           slug: col.id,
           name: col.name,
@@ -105,7 +107,7 @@ export default function TaskCardContextMenuContent({
     }));
   }, [projectMembers]);
 
-  const handleCopyTaskLink = () => {
+  const handleCopyTaskLink = async () => {
     const path = getTaskPath({
       workspaceId: taskCardContext.worskpaceId,
       workspace: {
@@ -122,8 +124,12 @@ export default function TaskCardContextMenuContent({
     });
     const taskLink = generateLink(path);
 
-    navigator.clipboard.writeText(taskLink);
-    toast.success(t("tasks:contextMenu.copyLinkSuccess"), { icon: LinkIcon });
+    try {
+      await navigator.clipboard.writeText(taskLink);
+      toast.success(t("tasks:contextMenu.copyLinkSuccess"), { icon: LinkIcon });
+    } catch {
+      toast.error(t("common:error.title"));
+    }
   };
 
   const handleDuplicateTask = () => {
@@ -185,7 +191,7 @@ export default function TaskCardContextMenuContent({
           <ContextMenuSubContent className="w-48">
             <ContextMenuCheckboxItem
               key="no-priority"
-              checked={task.priority === "no-priority"}
+              checked={!task.priority || task.priority === "no-priority"}
               onCheckedChange={() => handleChange("priority", "no-priority")}
               closeOnClick
               className="[&_svg]:text-muted-foreground"
@@ -225,7 +231,7 @@ export default function TaskCardContextMenuContent({
                 className="[&_svg]:text-muted-foreground"
               >
                 {getColumnIcon(col.slug, col.isFinal, col.icon)}
-                <span>{col.name}</span>
+                <span>{getStatusDisplayLabel(col.slug, col.name)}</span>
               </ContextMenuCheckboxItem>
             ))}
           </ContextMenuSubContent>
@@ -295,13 +301,15 @@ export default function TaskCardContextMenuContent({
 
               {canEdit && (
                 <>
-                  <ContextMenuItem
-                    className="[&>svg]:mx-0"
-                    onClick={() => handleChange("status", "archived")}
-                  >
-                    <Archive className="size-3.5 text-muted-foreground" />
-                    <span>{t("tasks:actions.archive")}</span>
-                  </ContextMenuItem>
+                  {task.status !== "archived" && (
+                    <ContextMenuItem
+                      className="[&>svg]:mx-0"
+                      onClick={() => handleChange("status", "archived")}
+                    >
+                      <Archive className="size-3.5 text-muted-foreground" />
+                      <span>{t("tasks:actions.archive")}</span>
+                    </ContextMenuItem>
+                  )}
                   {task.status !== "planned" && (
                     <ContextMenuItem
                       className="[&>svg]:mx-0"

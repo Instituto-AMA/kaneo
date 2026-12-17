@@ -18,6 +18,7 @@ import {
 export type BulkCommandItem = {
   value: string;
   label: string;
+  searchLabel?: string;
   icon?: ReactNode;
   onRun: () => void;
 };
@@ -41,10 +42,24 @@ export function BulkActionCommand({
 }: BulkActionCommandProps) {
   const { t } = useTranslation();
 
+  const searchableGroups: BulkCommandGroup[] = groups.map((group) => ({
+    ...group,
+    items: group.items.map((item) => ({
+      ...item,
+      searchLabel: item.searchLabel ?? `${group.label} ${item.label}`,
+    })),
+  }));
+
   return (
     <CommandDialog open={open} onOpenChange={onOpenChange}>
       <CommandDialogPopup instant>
-        <Command items={groups}>
+        <Command
+          items={searchableGroups}
+          itemToStringValue={(item: unknown) => {
+            const cmd = item as BulkCommandItem;
+            return cmd.searchLabel ?? cmd.label ?? "";
+          }}
+        >
           <CommandInput placeholder={t("tasks:bulk.searchActions")} />
           <CommandPanel>
             <CommandEmpty>{t("tasks:bulk.noActionsFound")}</CommandEmpty>
@@ -57,7 +72,7 @@ export function BulkActionCommand({
                       {(item: BulkCommandItem) => (
                         <CommandItem
                           key={item.value}
-                          value={item.value}
+                          value={item}
                           onClick={() => {
                             onOpenChange(false);
                             item.onRun();
@@ -70,7 +85,9 @@ export function BulkActionCommand({
                       )}
                     </CommandCollection>
                   </CommandGroup>
-                  {groupIndex < groups.length - 1 && <CommandSeparator />}
+                  {groupIndex < searchableGroups.length - 1 && (
+                    <CommandSeparator />
+                  )}
                 </Fragment>
               )}
             </CommandList>

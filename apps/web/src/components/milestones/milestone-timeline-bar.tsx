@@ -1,5 +1,6 @@
 import { useCallback, useId, useMemo } from "react";
 import { useTranslation } from "react-i18next";
+import { errorMessage } from "@/components/project/error-message";
 import { barGeometry } from "@/components/timeline/bar-geometry";
 import { DragDatePill } from "@/components/timeline/drag-date-pill";
 import {
@@ -12,6 +13,7 @@ import type {
   TimelineZoom,
 } from "@/components/timeline/timeline-scale";
 import useUpdateMilestone from "@/hooks/mutations/milestone/use-update-milestone";
+import { toCalendarIso } from "@/lib/calendar-date";
 import { cn } from "@/lib/cn";
 import { formatDateShort } from "@/lib/format";
 import { timelineHistory } from "@/components/timeline/timeline-history";
@@ -67,13 +69,13 @@ export function MilestoneTimelineBar({
         targetDate: milestone.targetDate,
       };
       const after = {
-        startDate: next.start.toISOString(),
-        targetDate: next.end.toISOString(),
+        startDate: toCalendarIso(next.start),
+        targetDate: toCalendarIso(next.end),
       };
       try {
         await updateMilestone.mutateAsync({ id, projectId, ...after });
-      } catch {
-        toast.error(t("tasks:milestones.saveError"));
+      } catch (error) {
+        toast.error(errorMessage(error, t("tasks:milestones.saveError")));
         return;
       }
       timelineHistory.record({
@@ -125,7 +127,7 @@ export function MilestoneTimelineBar({
           event.stopPropagation();
           onConnectStart(event);
         }}
-        className="absolute top-6 z-20 flex size-4 -translate-x-1/2 -translate-y-1/2 cursor-crosshair items-center justify-center rounded-full opacity-0 transition-opacity duration-150 group-hover/row:opacity-100"
+        className="absolute top-6 z-20 flex size-4 -translate-x-1/2 -translate-y-1/2 cursor-crosshair items-center justify-center rounded-full opacity-0 transition-opacity duration-150 group-hover/row:opacity-100 pointer-coarse:opacity-100"
         style={{ left }}
       >
         <span className="size-2 rounded-full border-2 border-foreground/70 bg-background" />
@@ -144,7 +146,11 @@ export function MilestoneTimelineBar({
             )}
             title={
               date
-                ? t("tasks:milestones.due", { date: formatDateShort(date) })
+                ? target
+                  ? t("tasks:milestones.due", { date: formatDateShort(date) })
+                  : t("tasks:datePicker.startsOn", {
+                      date: formatDateShort(date),
+                    })
                 : undefined
             }
           />
@@ -159,6 +165,7 @@ export function MilestoneTimelineBar({
 
   const { x, width } = geometry;
   const showLabelInside = width >= LABEL_INSIDE_MIN_WIDTH;
+  const showResizeHandles = canEdit && width >= 24;
   const progress =
     milestone.progress.total > 0
       ? milestone.progress.completed / milestone.progress.total
@@ -183,7 +190,7 @@ export function MilestoneTimelineBar({
           style={{ width: `${Math.round(progress * 100)}%` }}
         />
 
-        {canEdit ? (
+        {showResizeHandles ? (
           <button
             type="button"
             aria-label={t("tasks:milestones.barStart", {
@@ -224,7 +231,7 @@ export function MilestoneTimelineBar({
           </div>
         )}
 
-        {canEdit ? (
+        {showResizeHandles ? (
           <button
             type="button"
             aria-label={t("tasks:milestones.barEnd", {
