@@ -2,8 +2,8 @@ apiVersion: v2
 name: kaneo
 description: "Kaneo: Project management that doesn't become the project."
 type: application
-version: 0.2.0
-appVersion: "0.2.0"
+version: 0.2.1
+appVersion: "0.2.1"
 keywords:
   - project-management
   - kanban

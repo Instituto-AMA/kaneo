@@ -1,3 +1,11 @@
+### Bug Fixes
+
+- **web:** eliminate updater modal flicker with isolated soft-reload: #8
+
+### Credits
+
+Huge thanks to @EvertonTomalok for helping!
+
 ### Features
 
 - **web:** polish task creation, backlog transitions, bulk selection, and milestones UX: #7

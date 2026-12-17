@@ -1,6 +1,6 @@
 {
 	"name": "@kaneo/plugin-sdk",
-	"version": "0.2.0",
+	"version": "0.2.1",
 	"description": "Build plugins that extend Kaneo's API and web app",
 	"license": "MIT",
 	"author": "Kaneo (https://kaneo.app)",
