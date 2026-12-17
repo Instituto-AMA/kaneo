@@ -19,9 +19,6 @@ export function useApplyAdminSystemUpdate() {
         (current) => (current ? { ...current, selfUpdate } : current),
       );
       void queryClient.invalidateQueries({
-        queryKey: ADMIN_SYSTEM_UPDATES_QUERY_KEY,
-      });
-      void queryClient.invalidateQueries({
         queryKey: ADMIN_AUDIT_LOG_QUERY_KEY,
         refetchType: "all",
       });

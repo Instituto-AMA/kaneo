@@ -34,11 +34,7 @@ export function InstanceSection({ system }: InstanceSectionProps) {
   const descriptions = useInstanceDescriptions(system);
   const { can } = useAdminAccess();
   const canApply = can("instance:settings");
-  const {
-    data: updates,
-    isFetching: checkingUpdates,
-    checkForUpdates,
-  } = useAdminSystemUpdates();
+  const { data: updates, checkForUpdates } = useAdminSystemUpdates();
   const [isManualCheck, setIsManualCheck] = useState(false);
   const [dialogOpen, setDialogOpen] = useState(false);
 
@@ -85,16 +81,14 @@ export function InstanceSection({ system }: InstanceSectionProps) {
                 type="button"
                 variant="outline"
                 size="xs"
-                disabled={isManualCheck || checkingUpdates}
+                disabled={isManualCheck || isActive}
                 onClick={() => void handleCheckUpdates()}
               >
                 <RefreshCwIcon
                   aria-hidden="true"
-                  className={cn(
-                    (isManualCheck || checkingUpdates) && "animate-spin",
-                  )}
+                  className={cn(isManualCheck && "animate-spin")}
                 />
-                {isManualCheck || checkingUpdates
+                {isManualCheck
                   ? t("settings:adminSystem.instance.updates.checking")
                   : t("settings:adminSystem.instance.updates.checkUpdates")}
               </Button>
