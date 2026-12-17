@@ -1,21 +1,10 @@
 import { useLocation, useParams } from "@tanstack/react-router";
 import { produce } from "immer";
-import {
-  CalendarIcon,
-  CircleAlert,
-  Check,
-  FolderKanban,
-  Plus,
-  Search,
-  Tag,
-  UserIcon,
-  X,
-  TagIcon,
-  SquarePlusIcon,
-} from "lucide-react";
+import { CalendarIcon, CircleAlert, SquarePlusIcon, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { CustomFieldChip } from "@/components/custom-fields/custom-field-chip";
+import { propertyChipClass } from "@/components/custom-fields/property-chip-class";
 import {
   findMissingRequiredFields,
   isCustomFieldValueEmpty,
@@ -33,7 +22,6 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import {
   Breadcrumb,
@@ -43,6 +31,7 @@ import {
 } from "@/components/ui/breadcrumb";
 import { DatePickerMenu } from "@/components/common/date-picker/date-picker-menu";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
   Dialog,
   DialogContent,
@@ -57,8 +46,6 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { useGetColumns } from "@/hooks/queries/column/use-get-columns";
-import { getColumnIcon } from "@/lib/column";
-import { getStatusDisplayLabel } from "@/lib/i18n/domain";
 import useAttachLabelToTask from "@/hooks/mutations/label/use-attach-label-to-task";
 import useCreateLabel from "@/hooks/mutations/label/use-create-label";
 import useCreateTask from "@/hooks/mutations/task/use-create-task";
@@ -72,9 +59,7 @@ import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { cn } from "@/lib/cn";
 import { uploadDraftAsset } from "@/lib/upload-draft-asset";
 import { formatDateMedium } from "@/lib/format";
-import { getInitials } from "@/lib/get-initials";
 import { resolveLabelColor } from "@/lib/label-color";
-import { getPriorityIcon } from "@/lib/priority";
 import { toast } from "@/lib/toast";
 import { useAutoGrowTextarea } from "@/hooks/use-auto-grow-textarea";
 import { stripLineBreaks } from "@/lib/strip-line-breaks";
@@ -82,8 +67,20 @@ import { useQueryClient } from "@tanstack/react-query";
 import type { ProjectWithTasks } from "@/types/project";
 import type Task from "@/types/task";
 import type { TaskRecurrence } from "@/types/task/recurrence";
+import { CreateTaskAssigneePicker } from "./create-task-pickers/create-task-assignee-picker";
 import { CreateTaskCyclePicker } from "./create-task-pickers/create-task-cycle-picker";
+import { CreateTaskEstimatePicker } from "./create-task-pickers/create-task-estimate-picker";
+import {
+  type CreateTaskLabel,
+  CreateTaskLabelsPicker,
+} from "./create-task-pickers/create-task-labels-picker";
 import { CreateTaskMilestonePicker } from "./create-task-pickers/create-task-milestone-picker";
+import {
+  CreateTaskPriorityPicker,
+  type TaskPriority,
+} from "./create-task-pickers/create-task-priority-picker";
+import { CreateTaskProjectPicker } from "./create-task-pickers/create-task-project-picker";
+import { CreateTaskStatusPicker } from "./create-task-pickers/create-task-status-picker";
 import { getInitialTaskColumn } from "./initial-task-column";
 
 type CreateTaskModalProps = {
@@ -98,33 +95,14 @@ type CreateTaskModalProps = {
   defaultDueDate?: Date;
 };
 
-type Priority = "no-priority" | "low" | "medium" | "high" | "urgent";
-
-type LabelColor =
-  | "gray"
-  | "dark-gray"
-  | "purple"
-  | "teal"
-  | "green"
-  | "yellow"
-  | "orange"
-  | "pink"
-  | "red"
-  | "blue"
-  | "sky"
-  | "cyan"
-  | "fuchsia";
-
-type Label = {
-  id: string;
-  name: string;
-  color: string;
-  taskId: string | null;
-  workspaceId: string;
-  createdAt: string;
-};
-
-type PopoverStep = "select" | "color";
+function defaultCustomFieldValue(
+  field: CustomFieldDefinition | undefined,
+): string {
+  return (
+    field?.defaultValue ??
+    (field?.required && field.type === "boolean" ? "false" : "")
+  );
+}
 
 function normalizeTask(
   task: Partial<Task> &
@@ -160,81 +138,6 @@ function CreateTaskModalContent({
 }: CreateTaskModalProps) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
-
-  const labelColors = useMemo(
-    () =>
-      [
-        {
-          value: "gray" as LabelColor,
-          labelKey: "stone" as const,
-          color: "var(--color-stone-500)",
-        },
-        {
-          value: "dark-gray" as LabelColor,
-          labelKey: "slate" as const,
-          color: "var(--color-slate-500)",
-        },
-        {
-          value: "purple" as LabelColor,
-          labelKey: "lavender" as const,
-          color: "var(--color-violet-500)",
-        },
-        {
-          value: "teal" as LabelColor,
-          labelKey: "sage" as const,
-          color: "var(--color-emerald-600)",
-        },
-        {
-          value: "green" as LabelColor,
-          labelKey: "forest" as const,
-          color: "var(--color-green-600)",
-        },
-        {
-          value: "yellow" as LabelColor,
-          labelKey: "amber" as const,
-          color: "var(--color-amber-600)",
-        },
-        {
-          value: "orange" as LabelColor,
-          labelKey: "terracotta" as const,
-          color: "var(--color-orange-600)",
-        },
-        {
-          value: "pink" as LabelColor,
-          labelKey: "rose" as const,
-          color: "var(--color-rose-600)",
-        },
-        {
-          value: "red" as LabelColor,
-          labelKey: "crimson" as const,
-          color: "var(--color-red-600)",
-        },
-        {
-          value: "blue" as LabelColor,
-          labelKey: "ocean" as const,
-          color: "var(--color-blue-600)",
-        },
-        {
-          value: "sky" as LabelColor,
-          labelKey: "sky" as const,
-          color: "var(--color-sky-500)",
-        },
-        {
-          value: "cyan" as LabelColor,
-          labelKey: "lagoon" as const,
-          color: "var(--color-cyan-600)",
-        },
-        {
-          value: "fuchsia" as LabelColor,
-          labelKey: "orchid" as const,
-          color: "var(--color-fuchsia-600)",
-        },
-      ].map(({ labelKey, ...rest }) => ({
-        ...rest,
-        label: t(`common:modals.createTask.labelColors.${labelKey}`),
-      })),
-    [t],
-  );
   const location = useLocation();
   const { data: workspace } = useActiveWorkspace();
   const { data: workspaceUsers } = useGetActiveWorkspaceUsers(
@@ -247,6 +150,7 @@ function CreateTaskModalContent({
   );
   const permissions = useWorkspacePermission();
   const canCreateTaskCapability = permissions.canCreateTasks();
+  const canAssignTaskCapability = permissions.canAssignTasks?.() ?? true;
   const canCreateLabelCapability = permissions.canCreateLabels();
   const canUpdateLabelCapability = permissions.canUpdateLabels?.() ?? true;
   const canUpdateProjectsCapability =
@@ -254,9 +158,12 @@ function CreateTaskModalContent({
 
   const [title, setTitle] = useState("");
   const titleRef = useAutoGrowTextarea(title);
+  const formRef = useRef<HTMLFormElement>(null);
   const [description, setDescription] = useState("");
-  const [priority, setPriority] = useState<Priority>("no-priority");
+  const [priority, setPriority] = useState<TaskPriority>("no-priority");
   const [assigneeId, setAssigneeId] = useState("");
+  const [estimate, setEstimate] = useState<number | null>(null);
+  const [customStatus, setCustomStatus] = useState<string | null>(null);
   const [milestoneId, setMilestoneId] = useState(defaultMilestoneId ?? "");
   const [cycleId, setCycleId] = useState(defaultCycleId ?? "");
   const [startDate, setStartDate] = useState<Date | undefined>(
@@ -270,14 +177,10 @@ function CreateTaskModalContent({
   const [priorityOpen, setPriorityOpen] = useState(false);
   const [assigneeOpen, setAssigneeOpen] = useState(false);
   const [createMore, setCreateMore] = useState(false);
-  const [labels, setLabels] = useState<Label[]>([]);
+  const [labels, setLabels] = useState<CreateTaskLabel[]>([]);
   const [discardConfirmationOpen, setDiscardConfirmationOpen] = useState(false);
-
+  const [preservedProjectId, setPreservedProjectId] = useState("");
   const [labelsOpen, setLabelsOpen] = useState(false);
-  const [labelsStep, setLabelsStep] = useState<PopoverStep>("select");
-  const [searchValue, setSearchValue] = useState("");
-  const [selectedColor, setSelectedColor] = useState<LabelColor>("gray");
-  const [newLabelName, setNewLabelName] = useState("");
 
   const routeProjectId =
     location.pathname.match(/\/project\/([^/]+)/)?.[1] ?? null;
@@ -326,21 +229,24 @@ function CreateTaskModalContent({
   const {
     data: projectColumns,
     isError: columnsError,
+    isPending: columnsPending,
     refetch: refetchColumns,
     isFetching: columnsFetching,
   } = useGetColumns(open ? resolvedProjectId : "", { refreshOnMount: true });
-  const initialColumn = getInitialTaskColumn(projectColumns, status);
-  const taskStatus = status ?? initialColumn?.slug ?? "planned";
-  const canSetRecurrence = !initialColumn?.isFinal;
+  const requestedStatus = customStatus ?? status ?? undefined;
+  const initialColumn = getInitialTaskColumn(projectColumns, requestedStatus);
+  const taskStatus = requestedStatus ?? initialColumn?.slug ?? "planned";
+  const canSetRecurrence =
+    taskStatus === "planned" ||
+    (Boolean(projectColumns) && !initialColumn?.isFinal);
   useEffect(() => {
     if (!canSetRecurrence) setRecurrence(null);
   }, [canSetRecurrence]);
   const awaitingColumns =
-    !status &&
+    !requestedStatus &&
     Boolean(resolvedProjectId) &&
     (!projectColumns || columnsFetching || columnsError);
 
-  const searchInputRef = useRef<HTMLInputElement>(null);
   const stagedAssetsRef = useRef<string[]>([]);
   const pendingUploadsRef = useRef(0);
   const activeRef = useRef(true);
@@ -380,37 +286,15 @@ function CreateTaskModalContent({
       Object.fromEntries(
         customFields.map((field) => [
           field.id,
-          previousValues[field.id] ?? field.defaultValue ?? "",
+          previousValues[field.id] ?? defaultCustomFieldValue(field),
         ]),
       ),
     );
   }, [customFields]);
 
-  const filteredLabels = (() => {
-    const searchFiltered = workspaceLabels.filter((label) =>
-      label.name.toLowerCase().includes(searchValue.toLowerCase()),
-    );
-
-    const labelMap = new Map<string, (typeof workspaceLabels)[0]>();
-    for (const label of searchFiltered) {
-      const existing = labelMap.get(label.name);
-      if (!existing || (label.taskId === null && existing.taskId !== null)) {
-        labelMap.set(label.name, label);
-      }
-    }
-
-    return Array.from(labelMap.values());
-  })();
-
-  const isCreatingNewLabel =
-    searchValue &&
-    !workspaceLabels.some(
-      (label) => label.name.toLowerCase() === searchValue.toLowerCase(),
-    );
-
   const buildDefaultCustomFieldValues = useCallback(() => {
     return customFields.reduce<Record<string, string>>((acc, field) => {
-      acc[field.id] = field.defaultValue ?? "";
+      acc[field.id] = defaultCustomFieldValue(field);
       return acc;
     }, {});
   }, [customFields]);
@@ -418,9 +302,12 @@ function CreateTaskModalContent({
   const hasCustomFieldChanges = Object.entries(customFieldValues).some(
     ([fieldId, value]) => {
       const field = customFields.find((f) => f.id === fieldId);
-      const defaultValue = field?.defaultValue ?? "";
-      return value !== defaultValue;
+      return value !== defaultCustomFieldValue(field);
     },
+  );
+
+  const hasActiveStagedAssets = stagedAssetsRef.current.some((id) =>
+    description.includes(`/asset/${id}`),
   );
 
   const hasUnsavedChanges = Boolean(
@@ -428,14 +315,16 @@ function CreateTaskModalContent({
     description.trim() ||
     priority !== "no-priority" ||
     assigneeId ||
+    estimate !== null ||
+    customStatus !== null ||
     milestoneId !== (defaultMilestoneId ?? "") ||
     cycleId !== (defaultCycleId ?? "") ||
-    startDate !== defaultStartDate ||
-    dueDate !== defaultDueDate ||
+    startDate?.getTime() !== defaultStartDate?.getTime() ||
+    dueDate?.getTime() !== defaultDueDate?.getTime() ||
     recurrence ||
-    selectedProjectId ||
+    selectedProjectId !== preservedProjectId ||
     labels.length > 0 ||
-    stagedAssetsRef.current.length > 0 ||
+    hasActiveStagedAssets ||
     hasCustomFieldChanges,
   );
 
@@ -459,6 +348,7 @@ function CreateTaskModalContent({
 
   const handleOpenChange = (nextOpen: boolean) => {
     if (nextOpen) return;
+    if (submittingRef.current) return;
 
     if (hasUnsavedChanges && !didSubmitRef.current) {
       setDiscardConfirmationOpen(true);
@@ -492,7 +382,48 @@ function CreateTaskModalContent({
           }
         }
 
-        if (task.status === "planned" || task.status === "archived") {
+        const plannedIndex = draft.plannedTasks?.findIndex(
+          (plannedTask) => plannedTask.id === task.id,
+        );
+        if (plannedIndex !== undefined && plannedIndex !== -1) {
+          existingTask ??= draft.plannedTasks[plannedIndex];
+          draft.plannedTasks.splice(plannedIndex, 1);
+        }
+
+        const archivedIndex = draft.archivedTasks?.findIndex(
+          (archivedTask) => archivedTask.id === task.id,
+        );
+        if (archivedIndex !== undefined && archivedIndex !== -1) {
+          existingTask ??= draft.archivedTasks[archivedIndex];
+          draft.archivedTasks.splice(archivedIndex, 1);
+        }
+
+        const matchedMember = workspaceUsers?.members?.find(
+          (member) => member.userId === task.userId,
+        );
+        const normalizedEntry = {
+          ...existingTask,
+          ...task,
+          assigneeId: task.userId,
+          assigneeName:
+            matchedMember?.user?.name ??
+            task.assigneeName ??
+            existingTask?.assigneeName ??
+            null,
+          assigneeImage:
+            matchedMember?.user?.image ?? existingTask?.assigneeImage ?? null,
+          position: task.position ?? 0,
+        };
+
+        if (task.status === "planned") {
+          draft.plannedTasks ??= [];
+          draft.plannedTasks.push(normalizedEntry);
+          return;
+        }
+
+        if (task.status === "archived") {
+          draft.archivedTasks ??= [];
+          draft.archivedTasks.push(normalizedEntry);
           return;
         }
 
@@ -501,24 +432,7 @@ function CreateTaskModalContent({
         );
         if (!targetColumn) return;
 
-        targetColumn.tasks.push({
-          ...existingTask,
-          ...task,
-          assigneeId: task.userId,
-          assigneeName:
-            workspaceUsers?.members?.find(
-              (member) => member.userId === task.userId,
-            )?.user?.name ??
-            existingTask?.assigneeName ??
-            null,
-          assigneeImage:
-            workspaceUsers?.members?.find(
-              (member) => member.userId === task.userId,
-            )?.user?.image ??
-            existingTask?.assigneeImage ??
-            null,
-          position: task.position ?? 0,
-        });
+        targetColumn.tasks.push(normalizedEntry);
       });
 
       queryClient.setQueryData(key, updatedProject);
@@ -577,25 +491,25 @@ function CreateTaskModalContent({
     setIsSubmitting(true);
     try {
       let submitStatus = taskStatus;
-      if (!status) {
+      if (!requestedStatus) {
         const workflow = await refetchColumns();
         if (!activeRef.current) return;
         if (workflow.isError || !workflow.data)
           throw new Error(t("common:modals.createTask.statusLoadError"));
         submitStatus = getInitialTaskColumn(workflow.data)?.slug ?? "planned";
       }
-      didSubmitRef.current = true;
       const savedTask = normalizeTask(
         await createTask({
           title: title.trim(),
           description: description.trim() || "",
-          userId: selectedUser?.id ?? "",
+          userId: canAssignTaskCapability ? (selectedUser?.id ?? "") : "",
           priority,
           projectId: resolvedProjectId,
           startDate: startDate ? startDate.toISOString() : undefined,
           dueDate: dueDate ? dueDate.toISOString() : undefined,
           milestoneId: milestoneId || undefined,
           cycleId: cycleId || undefined,
+          estimate: estimate ?? undefined,
           recurrence: canSetRecurrence ? (recurrence ?? undefined) : undefined,
           status: submitStatus,
           draftAssetIds: stagedAssetsRef.current.filter((id) =>
@@ -616,7 +530,8 @@ function CreateTaskModalContent({
         }),
       );
 
-      const attachedLabels: Label[] = [];
+      const attachedLabels: CreateTaskLabel[] = [];
+      let failedLabelCount = 0;
       for (const label of labels) {
         try {
           if (label.id && label.taskId === null && canUpdateLabelCapability) {
@@ -632,7 +547,7 @@ function CreateTaskModalContent({
               workspaceId: attached?.workspaceId ?? workspace.id,
               createdAt: attached?.createdAt ?? label.createdAt,
             });
-          } else {
+          } else if (canCreateLabelCapability) {
             const created = await createLabel({
               name: label.name,
               color: label.color,
@@ -649,14 +564,18 @@ function CreateTaskModalContent({
             });
           }
         } catch (error) {
+          failedLabelCount += 1;
           console.error("Failed to attach label:", error);
         }
       }
+
+      didSubmitRef.current = true;
 
       const taskWithRelations: Task = {
         ...savedTask,
         milestoneId: savedTask.milestoneId ?? (milestoneId || null),
         cycleId: savedTask.cycleId ?? (cycleId || null),
+        estimate: savedTask.estimate ?? estimate,
         labels:
           attachedLabels.length > 0 ? attachedLabels : (savedTask.labels ?? []),
       };
@@ -672,31 +591,35 @@ function CreateTaskModalContent({
           queryKey: ["labels", savedTask.id],
         });
       }
-      toast.success(t("common:modals.createTask.successCreated"), {
-        icon: SquarePlusIcon,
-      });
+      if (failedLabelCount > 0) {
+        toast.warning(t("common:modals.createTask.labelAttachPartialError"));
+      } else {
+        toast.success(t("common:modals.createTask.successCreated"), {
+          icon: SquarePlusIcon,
+        });
+      }
 
       if (createMore) {
         setTitle("");
         setDescription("");
         setPriority("no-priority");
         setAssigneeId("");
+        setEstimate(null);
+        setCustomStatus(null);
         setMilestoneId(defaultMilestoneId ?? "");
         setCycleId(defaultCycleId ?? "");
         setStartDate(defaultStartDate);
         setDueDate(defaultDueDate);
         setRecurrence(null);
         setLabels([]);
-        setLabelsStep("select");
-        setSearchValue("");
-        setSelectedColor("gray");
-        setNewLabelName("");
+        setPreservedProjectId(selectedProjectId);
         stagedAssetsRef.current = [];
         setEditorVersion((version) => version + 1);
         didSubmitRef.current = false;
 
         setCustomFieldValues(buildDefaultCustomFieldValues());
         setShowMissingRequired(false);
+        requestAnimationFrame(() => titleRef.current?.focus());
       } else {
         closeAndReset();
       }
@@ -716,123 +639,39 @@ function CreateTaskModalContent({
     }
   };
 
-  const priorityOptions = useMemo(
-    () =>
-      (["no-priority", "low", "medium", "high", "urgent"] as const).map(
-        (value) => ({
-          value,
-          label: t(`tasks:priority.${value}`),
-        }),
-      ),
-    [t],
-  );
-
-  const selectedPriority = priorityOptions.find((p) => p.value === priority);
-
-  const statusLabel = getStatusDisplayLabel(taskStatus, initialColumn?.name);
-  useEffect(() => {
-    if (labelsOpen && labelsStep === "select" && searchInputRef.current) {
-      setTimeout(() => searchInputRef.current?.focus(), 100);
-    }
-  }, [labelsOpen, labelsStep]);
+  const anyPopoverOpen =
+    projectOpen ||
+    startDateOpen ||
+    dueDateOpen ||
+    priorityOpen ||
+    assigneeOpen ||
+    labelsOpen;
 
   const handleKeyDown = useCallback(
     (e: KeyboardEvent) => {
-      if (!open || discardConfirmationOpen) return;
+      if (!open || discardConfirmationOpen || anyPopoverOpen) return;
 
       if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
         e.preventDefault();
         if (title.trim() && resolvedProjectId && workspace?.id) {
-          const form = document.querySelector("form");
-          if (form) {
-            form.dispatchEvent(
-              new Event("submit", { cancelable: true, bubbles: true }),
-            );
-          }
+          formRef.current?.requestSubmit();
         }
       }
     },
-    [open, discardConfirmationOpen, title, resolvedProjectId, workspace?.id],
+    [
+      open,
+      discardConfirmationOpen,
+      anyPopoverOpen,
+      title,
+      resolvedProjectId,
+      workspace?.id,
+    ],
   );
 
   useEffect(() => {
     document.addEventListener("keydown", handleKeyDown);
     return () => document.removeEventListener("keydown", handleKeyDown);
   }, [handleKeyDown]);
-
-  const resetLabelsPopover = () => {
-    setLabelsStep("select");
-    setSearchValue("");
-    setNewLabelName("");
-    setSelectedColor("gray");
-  };
-
-  const handleLabelsClose = () => {
-    setLabelsOpen(false);
-    setTimeout(resetLabelsPopover, 200);
-  };
-
-  const toggleLabel = (labelName: string) => {
-    const existingLabel = labels.find((l) => l.name === labelName);
-    if (existingLabel) {
-      setLabels(labels.filter((l) => l.name !== labelName));
-    } else {
-      const workspaceLabel = workspaceLabels.find((l) => l.name === labelName);
-      if (workspaceLabel) {
-        setLabels([
-          ...labels,
-          {
-            id: workspaceLabel.id,
-            name: workspaceLabel.name,
-            color: workspaceLabel.color,
-            taskId: null,
-            workspaceId: workspaceLabel.workspaceId || "",
-            createdAt: workspaceLabel.createdAt,
-          },
-        ]);
-      }
-    }
-  };
-
-  const handleCreateNewClick = () => {
-    setNewLabelName(searchValue);
-    setLabelsStep("color");
-  };
-
-  const handleColorSelect = async (color: LabelColor) => {
-    setSelectedColor(color);
-
-    if (!newLabelName.trim() || !workspace?.id) return;
-
-    try {
-      const createdLabel = await createLabel({
-        name: newLabelName.trim(),
-        color: color,
-        workspaceId: workspace.id,
-      });
-
-      const newLabel: Label = {
-        id: createdLabel.id,
-        name: createdLabel.name,
-        color: createdLabel.color,
-        taskId: createdLabel.taskId ?? null,
-        workspaceId: createdLabel.workspaceId ?? workspace.id,
-        createdAt: createdLabel.createdAt,
-      };
-
-      setLabels([...labels, newLabel]);
-      toast.success(t("common:modals.createTask.labelCreated"), {
-        icon: TagIcon,
-      });
-      handleLabelsClose();
-    } catch (error) {
-      toast.error(
-        error instanceof Error
-          ? error.message
-          : t("common:modals.createTask.labelCreateError"),
-      );
-    }
-  };
 
   const removeLabel = (labelName: string) => {
     setLabels(labels.filter((l) => l.name !== labelName));
@@ -851,30 +690,32 @@ function CreateTaskModalContent({
         instant={instant}
       >
         <DialogHeader className="flex-shrink-0">
-          <DialogTitle asChild>
-            <Breadcrumb>
-              <BreadcrumbList>
-                <BreadcrumbItem className="text-muted-foreground font-semibold tracking-wider text-sm">
-                  {resolvedProject?.slug?.toUpperCase() ||
-                    t("common:modals.createTask.breadcrumbTask")}
-                </BreadcrumbItem>
-                <BreadcrumbSeparator />
-                <BreadcrumbItem className="text-foreground font-medium text-sm">
-                  {t("common:modals.createTask.title")}
-                </BreadcrumbItem>
-              </BreadcrumbList>
-            </Breadcrumb>
+          <DialogTitle className="sr-only">
+            {t("common:modals.createTask.title")}
           </DialogTitle>
+          <Breadcrumb>
+            <BreadcrumbList>
+              <BreadcrumbItem className="text-muted-foreground font-semibold tracking-wider text-sm">
+                {resolvedProject?.slug?.toUpperCase() ||
+                  t("common:modals.createTask.breadcrumbTask")}
+              </BreadcrumbItem>
+              <BreadcrumbSeparator />
+              <BreadcrumbItem className="text-foreground font-medium text-sm">
+                {t("common:modals.createTask.title")}
+              </BreadcrumbItem>
+            </BreadcrumbList>
+          </Breadcrumb>
           <DialogDescription className="sr-only">
             {t("common:modals.createTask.description")}
           </DialogDescription>
         </DialogHeader>
 
         <form
+          ref={formRef}
           onSubmit={handleSubmit}
-          className="flex flex-col flex-1 min-h-0 space-y-6"
+          className="flex flex-col flex-1 min-h-0"
         >
-          <div className="flex-1 min-h-0 overflow-y-auto space-y-6 px-6">
+          <div className="flex-1 min-h-0 overflow-y-auto space-y-6 px-6 pb-4">
             <textarea
               ref={titleRef}
               rows={1}
@@ -882,16 +723,22 @@ function CreateTaskModalContent({
               onChange={(e) => setTitle(stripLineBreaks(e.target.value))}
               onKeyDown={(e) => {
                 // Single-line title: Enter submits like the input it replaced.
-                if (e.key === "Enter" && !e.nativeEvent.isComposing) {
+                if (
+                  e.key === "Enter" &&
+                  !e.metaKey &&
+                  !e.ctrlKey &&
+                  !e.nativeEvent.isComposing
+                ) {
                   e.preventDefault();
-                  e.currentTarget.form?.requestSubmit();
+                  if (title.trim()) {
+                    e.currentTarget.form?.requestSubmit();
+                  }
                 }
               }}
               autoFocus
               placeholder={t("common:modals.createTask.taskTitlePlaceholder")}
               aria-label={t("common:modals.createTask.taskTitlePlaceholder")}
               className="block w-full resize-none overflow-hidden border-0 bg-transparent px-0 py-3 font-semibold text-2xl text-foreground leading-tight tracking-tight outline-none placeholder:text-muted-foreground"
-              required
             />
 
             <div className="min-h-[200px]">
@@ -910,104 +757,85 @@ function CreateTaskModalContent({
             {labels.length > 0 && (
               <div className="mb-2 flex flex-wrap gap-1.5">
                 {labels.map((label) => (
-                  <Badge
+                  <button
                     key={label.name}
-                    color={label.color}
-                    variant="outline"
-                    className="flex cursor-pointer items-center gap-1.5 px-2.5 py-0.5 transition-colors hover:bg-accent/50"
+                    type="button"
                     onClick={() => removeLabel(label.name)}
+                    aria-label={t("common:modals.createTask.removeLabel", {
+                      name: label.name,
+                    })}
+                    className="rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
-                    <span
-                      className="inline-block h-2 w-2 shrink-0 rounded-full"
-                      style={{
-                        backgroundColor: resolveLabelColor(label.color),
-                      }}
-                    />
-                    <span className="max-w-40 truncate">{label.name}</span>
-                    <X className="size-3 text-muted-foreground" />
-                  </Badge>
+                    <Badge
+                      color={label.color}
+                      variant="outline"
+                      className="flex cursor-pointer items-center gap-1.5 px-2.5 py-0.5 transition-colors hover:bg-accent/50"
+                    >
+                      <span
+                        className="inline-block h-2 w-2 shrink-0 rounded-full"
+                        style={{
+                          backgroundColor: resolveLabelColor(label.color),
+                        }}
+                      />
+                      <span className="max-w-40 truncate">{label.name}</span>
+                      <X
+                        aria-hidden="true"
+                        className="size-3 text-muted-foreground"
+                      />
+                    </Badge>
+                  </button>
                 ))}
               </div>
             )}
 
             <div className="flex flex-wrap items-center gap-2 py-2">
               {!explicitProjectId && (
-                <Popover open={projectOpen} onOpenChange={setProjectOpen}>
-                  <PopoverTrigger asChild>
-                    <button
-                      type="button"
-                      className={cn(
-                        "flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-md transition-colors border border-border hover:bg-accent/50",
-                        resolvedProjectId
-                          ? "bg-accent/30 text-foreground"
-                          : "text-muted-foreground",
-                      )}
-                    >
-                      <FolderKanban className="w-3.5 h-3.5" />
-                      <span>
-                        {resolvedProject?.name ||
-                          t("common:modals.createTask.selectProject")}
-                      </span>
-                    </button>
-                  </PopoverTrigger>
-                  <PopoverContent className="w-48 p-1" align="start">
-                    <div className="space-y-1">
-                      {workspaceProjects?.map((workspaceProject) => (
-                        <button
-                          key={workspaceProject.id}
-                          type="button"
-                          className="w-full flex items-center gap-2 px-2 py-1.5 text-sm hover:bg-accent/50 text-left transition-colors h-8"
-                          disabled={
-                            isPreparingDraft ||
-                            stagedAssetsRef.current.length > 0 ||
-                            isSubmitting
-                          }
-                          onClick={() => {
-                            if (
-                              pendingUploadsRef.current === 0 &&
-                              stagedAssetsRef.current.length === 0 &&
-                              !submittingRef.current
-                            ) {
-                              setSelectedProjectId(workspaceProject.id);
-                              setMilestoneId("");
-                              setCycleId("");
-                              setProjectOpen(false);
-                            }
-                          }}
-                        >
-                          <span className="text-sm truncate">
-                            {workspaceProject.name}
-                          </span>
-                          {resolvedProjectId === workspaceProject.id && (
-                            <Check className="ml-auto h-4 w-4 shrink-0" />
-                          )}
-                        </button>
-                      ))}
-                    </div>
-                  </PopoverContent>
-                </Popover>
+                <CreateTaskProjectPicker
+                  open={projectOpen}
+                  onOpenChange={setProjectOpen}
+                  projects={workspaceProjects}
+                  selectedProject={resolvedProject}
+                  disabled={
+                    isPreparingDraft || hasActiveStagedAssets || isSubmitting
+                  }
+                  lockedByAssets={hasActiveStagedAssets}
+                  onSelect={(nextProjectId) => {
+                    if (
+                      pendingUploadsRef.current === 0 &&
+                      !hasActiveStagedAssets &&
+                      !submittingRef.current
+                    ) {
+                      setSelectedProjectId(nextProjectId);
+                      setAssigneeId("");
+                      setCustomStatus(null);
+                      setMilestoneId("");
+                      setCycleId("");
+                      setShowMissingRequired(false);
+                      setProjectOpen(false);
+                    }
+                  }}
+                />
               )}
-              <div className="flex items-center gap-1.5 px-2.5 py-1.5 bg-accent/50 text-foreground rounded-md text-xs font-medium border border-border">
-                {getColumnIcon(
-                  taskStatus,
-                  initialColumn?.isFinal,
-                  initialColumn?.icon,
-                )}
-                {statusLabel}
-              </div>
+
+              <CreateTaskStatusPicker
+                projectId={resolvedProjectId}
+                columns={projectColumns}
+                isPending={columnsPending}
+                isError={columnsError}
+                value={taskStatus}
+                onChange={setCustomStatus}
+              />
 
               <Popover open={startDateOpen} onOpenChange={setStartDateOpen}>
                 <PopoverTrigger asChild>
                   <button
                     type="button"
                     className={cn(
-                      "flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-md transition-colors border border-border hover:bg-accent/50",
-                      startDate
-                        ? "bg-accent/30 text-foreground"
-                        : "text-muted-foreground",
+                      propertyChipClass,
+                      startDate && "bg-accent/30 text-foreground",
                     )}
                   >
-                    <CalendarIcon className="w-3.5 h-3.5" />
+                    <CalendarIcon className="size-3.5 shrink-0" />
                     <span>
                       {startDate
                         ? formatDateMedium(startDate)
@@ -1031,146 +859,33 @@ function CreateTaskModalContent({
                 </PopoverContent>
               </Popover>
 
-              <Popover open={priorityOpen} onOpenChange={setPriorityOpen}>
-                <PopoverTrigger asChild>
-                  <button
-                    type="button"
-                    className={cn(
-                      "flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-md transition-colors border border-border hover:bg-accent/50",
-                      priority !== "no-priority"
-                        ? "bg-accent/30 text-foreground"
-                        : "text-muted-foreground",
-                    )}
-                  >
-                    {getPriorityIcon(priority)}
-                    <span>
-                      {selectedPriority
-                        ? selectedPriority.label
-                        : t("common:modals.createTask.priority")}
-                    </span>
-                  </button>
-                </PopoverTrigger>
-                <PopoverContent className="w-48 p-1" align="start">
-                  <div className="space-y-1">
-                    {priorityOptions.map((option) => (
-                      <button
-                        key={option.value}
-                        type="button"
-                        className="w-full flex items-center gap-2 px-2 py-1.5 text-sm hover:bg-accent/50 text-left transition-colors h-8"
-                        onClick={() => {
-                          setPriority(option.value as Priority);
-                          setPriorityOpen(false);
-                        }}
-                      >
-                        {getPriorityIcon(option.value)}
-                        <span className="text-sm">{option.label}</span>
-                        {priority === option.value && (
-                          <Check className="ml-auto h-4 w-4" />
-                        )}
-                      </button>
-                    ))}
-                  </div>
-                </PopoverContent>
-              </Popover>
+              <CreateTaskPriorityPicker
+                open={priorityOpen}
+                onOpenChange={setPriorityOpen}
+                value={priority}
+                onChange={setPriority}
+              />
 
-              <Popover open={assigneeOpen} onOpenChange={setAssigneeOpen}>
-                <PopoverTrigger asChild>
-                  <button
-                    type="button"
-                    className={cn(
-                      "flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-md transition-colors border border-border hover:bg-accent/50",
-                      selectedUser
-                        ? "bg-accent/30 text-foreground"
-                        : "text-muted-foreground",
-                    )}
-                  >
-                    {selectedUser ? (
-                      <>
-                        <Avatar className="h-4 w-4">
-                          <AvatarImage
-                            src={selectedUser.image ?? ""}
-                            alt={selectedUser.name}
-                          />
-                          <AvatarFallback className="text-[10px] font-medium border border-border/30">
-                            {getInitials(selectedUser.name)}
-                          </AvatarFallback>
-                        </Avatar>
-                        <span>{selectedUser.name}</span>
-                      </>
-                    ) : (
-                      <>
-                        <UserIcon className="w-3.5 h-3.5" />
-                        <span>{t("common:modals.createTask.assign")}</span>
-                      </>
-                    )}
-                  </button>
-                </PopoverTrigger>
-                <PopoverContent className="w-48 p-1" align="start">
-                  <div className="space-y-1">
-                    <button
-                      type="button"
-                      className="w-full flex items-center gap-2 px-2 py-1.5 text-sm hover:bg-accent/50 text-left transition-colors h-8"
-                      onClick={() => {
-                        setAssigneeId("");
-                        setAssigneeOpen(false);
-                      }}
-                    >
-                      <div
-                        className="w-6 h-6 rounded-full bg-muted border border-border flex items-center justify-center"
-                        title={t(
-                          "common:modals.createTask.assignUnassignedTitle",
-                        )}
-                      >
-                        <span className="text-[10px] font-medium text-muted-foreground">
-                          ?
-                        </span>
-                      </div>
-                      <span className="text-sm">
-                        {t("common:modals.createTask.assignUnassigned")}
-                      </span>
-                      {!selectedUser && <Check className="ml-auto h-4 w-4" />}
-                    </button>
-                    {assigneeOptions.map((member) => (
-                      <button
-                        key={member.id}
-                        type="button"
-                        className="w-full flex items-center gap-2 px-2 py-1.5 text-sm hover:bg-accent/50 text-left transition-colors h-8"
-                        onClick={() => {
-                          setAssigneeId(member.id);
-                          setAssigneeOpen(false);
-                        }}
-                      >
-                        <Avatar className="h-6 w-6">
-                          <AvatarImage
-                            src={member.image ?? ""}
-                            alt={member.name}
-                          />
-                          <AvatarFallback className="text-xs font-medium border border-border/30">
-                            {getInitials(member.name)}
-                          </AvatarFallback>
-                        </Avatar>
-                        <span className="text-sm">{member.name}</span>
-                        {selectedUser?.id === member.id && (
-                          <Check className="ml-auto h-4 w-4" />
-                        )}
-                      </button>
-                    ))}
-                  </div>
-                </PopoverContent>
-              </Popover>
+              {canAssignTaskCapability && (
+                <CreateTaskAssigneePicker
+                  open={assigneeOpen}
+                  onOpenChange={setAssigneeOpen}
+                  options={assigneeOptions}
+                  selectedUser={selectedUser}
+                  onChange={setAssigneeId}
+                />
+              )}
 
               <Popover open={dueDateOpen} onOpenChange={setDueDateOpen}>
                 <PopoverTrigger asChild>
                   <button
                     type="button"
                     className={cn(
-                      "flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-md transition-colors border border-border hover:bg-accent/50",
-                      dueDate || recurrence
-                        ? "bg-accent/30 text-foreground"
-                        : "text-muted-foreground",
+                      propertyChipClass,
+                      (dueDate || recurrence) && "bg-accent/30 text-foreground",
                     )}
                   >
-                    <CalendarIcon className="w-3.5 h-3.5" />
+                    <CalendarIcon className="size-3.5 shrink-0" />
                     <span>
                       {dueDate
                         ? formatDateMedium(dueDate)
@@ -1197,6 +912,11 @@ function CreateTaskModalContent({
                 </PopoverContent>
               </Popover>
 
+              <CreateTaskEstimatePicker
+                value={estimate}
+                onChange={setEstimate}
+              />
+
               <CreateTaskMilestonePicker
                 projectId={resolvedProjectId}
                 value={milestoneId}
@@ -1210,150 +930,18 @@ function CreateTaskModalContent({
                 onChange={setCycleId}
               />
 
-              <Popover open={labelsOpen} onOpenChange={setLabelsOpen}>
-                <PopoverTrigger asChild>
-                  <button
-                    type="button"
-                    className={cn(
-                      "flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-md transition-colors border border-border hover:bg-accent/50",
-                      labels.length > 0
-                        ? "bg-accent/30 text-foreground"
-                        : "text-muted-foreground",
-                    )}
-                  >
-                    <Tag className="w-3.5 h-3.5" />
-                    <span>
-                      {labels.length > 0
-                        ? t("common:modals.createTask.labelsSelected", {
-                            count: labels.length,
-                          })
-                        : t("common:modals.createTask.labels")}
-                    </span>
-                  </button>
-                </PopoverTrigger>
-                <PopoverContent className="w-64 p-0" align="start">
-                  {labelsStep === "select" && (
-                    <div className="w-full">
-                      <div className="flex items-center gap-2 p-2 border-b border-border">
-                        <Search className="w-3.5 h-3.5 shrink-0 text-muted-foreground" />
-                        <input
-                          ref={searchInputRef}
-                          value={searchValue}
-                          onChange={(e) => setSearchValue(e.target.value)}
-                          placeholder={t(
-                            "common:modals.createTask.searchLabels",
-                          )}
-                          className="w-full bg-transparent border-none text-foreground text-base focus:outline-none placeholder:text-muted-foreground sm:text-xs"
-                        />
-                      </div>
-
-                      <div className="max-h-60 overflow-y-auto py-1">
-                        {filteredLabels.length === 0 &&
-                          searchValue.length === 0 && (
-                            <span className="block px-3 py-2 text-xs text-muted-foreground">
-                              {t("common:modals.createTask.noLabelsFound")}
-                            </span>
-                          )}
-                        {filteredLabels.map((label) => (
-                          <button
-                            key={label.id}
-                            type="button"
-                            className="w-full flex items-center gap-2 px-2.5 py-1.5 text-xs hover:bg-accent/50 text-left transition-colors"
-                            onClick={() => toggleLabel(label.name)}
-                          >
-                            <div className="flex-shrink-0 w-3.5 flex justify-center">
-                              {labels.some((l) => l.name === label.name) && (
-                                <Check className="w-3.5 h-3.5" />
-                              )}
-                            </div>
-                            <span
-                              className="w-2.5 h-2.5 rounded-full flex-shrink-0"
-                              style={{
-                                backgroundColor: resolveLabelColor(label.color),
-                              }}
-                            />
-                            <span className="min-w-0 flex-1 truncate">
-                              {label.name}
-                            </span>
-                          </button>
-                        ))}
-
-                        {canCreateLabelCapability &&
-                          isCreatingNewLabel &&
-                          filteredLabels.length > 0 && (
-                            <div className="border-t border-border my-1" />
-                          )}
-                        {canCreateLabelCapability && isCreatingNewLabel && (
-                          <button
-                            type="button"
-                            className="w-full flex items-center gap-2 px-2 py-1.5 text-xs hover:bg-accent/50 text-left"
-                            onClick={handleCreateNewClick}
-                          >
-                            <div className="flex-shrink-0 w-3 flex justify-center">
-                              <Plus className="w-3 h-3" />
-                            </div>
-                            <span
-                              className="w-2 h-2 rounded-full flex-shrink-0"
-                              style={{
-                                backgroundColor:
-                                  labelColors.find(
-                                    (c) => c.value === selectedColor,
-                                  )?.color || "var(--color-neutral-400)",
-                              }}
-                            />
-                            <span className="truncate">
-                              {t("common:modals.createTask.createLabel", {
-                                name: searchValue,
-                              })}
-                            </span>
-                          </button>
-                        )}
-                      </div>
-                    </div>
-                  )}
-                  {labelsStep === "color" && (
-                    <div className="w-auto">
-                      <div className="flex items-center justify-between p-2 border-b border-border">
-                        <span className="text-xs font-medium">
-                          {t("common:modals.createTask.chooseColor")}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => setLabelsStep("select")}
-                          className="w-4 h-4 flex items-center justify-center hover:bg-accent/50 rounded"
-                        >
-                          <X className="h-3 w-3" />
-                        </button>
-                      </div>
-
-                      <div className="py-1">
-                        {labelColors.map((color) => (
-                          <button
-                            key={color.value}
-                            type="button"
-                            className={cn(
-                              "w-full flex items-center gap-2 px-2 py-1.5 text-xs hover:bg-accent/50 text-left",
-                              selectedColor === color.value && "bg-accent/30",
-                            )}
-                            onClick={() =>
-                              handleColorSelect(color.value as LabelColor)
-                            }
-                          >
-                            <span
-                              className="w-2 h-2 rounded-full flex-shrink-0"
-                              style={{ backgroundColor: color.color }}
-                            />
-                            <span className="truncate">{color.label}</span>
-                            {selectedColor === color.value && (
-                              <Check className="w-3 h-3 ml-auto" />
-                            )}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                </PopoverContent>
-              </Popover>
+              {(canUpdateLabelCapability || canCreateLabelCapability) && (
+                <CreateTaskLabelsPicker
+                  open={labelsOpen}
+                  onOpenChange={setLabelsOpen}
+                  labels={labels}
+                  onChange={setLabels}
+                  workspaceLabels={workspaceLabels}
+                  workspaceId={workspace?.id}
+                  canCreateLabel={canCreateLabelCapability}
+                  onCreateLabel={createLabel}
+                />
+              )}
               {customFields.length > 0 && (
                 <div className="flex w-full flex-wrap items-center gap-2">
                   {customFields.map((field) => (
@@ -1391,14 +979,12 @@ function CreateTaskModalContent({
               </Button>
             </div>
           )}
-          <DialogFooter className="flex-shrink-0 border-t border-border bg-background px-6 py-4">
-            <div className="flex items-center gap-3 mr-auto">
+          <DialogFooter className="flex-shrink-0 border-t border-border bg-background px-6 py-4 sm:items-center">
+            <div className="flex items-center gap-3 sm:mr-auto">
               <label className="flex items-center gap-2 text-sm text-muted-foreground cursor-pointer hover:text-foreground transition-colors">
-                <input
-                  type="checkbox"
+                <Checkbox
                   checked={createMore}
-                  onChange={(e) => setCreateMore(e.target.checked)}
-                  className="rounded border-border bg-background text-primary focus:ring-ring focus:ring-offset-0 focus:ring-2 transition-[border-color,box-shadow]"
+                  onCheckedChange={(checked) => setCreateMore(Boolean(checked))}
                 />
                 {t("common:modals.createTask.createMore")}
               </label>
@@ -1418,6 +1004,7 @@ function CreateTaskModalContent({
             <Button
               type="button"
               onClick={() => handleOpenChange(false)}
+              disabled={isSubmitting}
               variant="outline"
               size="sm"
               className="border-border text-foreground hover:bg-accent"
@@ -1440,7 +1027,9 @@ function CreateTaskModalContent({
             >
               {isPreparingDraft
                 ? t("activity:comment.editor.uploadingFile")
-                : t("common:modals.createTask.createButton")}
+                : isSubmitting
+                  ? t("common:modals.createTask.creating")
+                  : t("common:modals.createTask.createButton")}
             </Button>
           </DialogFooter>
         </form>
@@ -1499,7 +1088,15 @@ function CreateTaskModal(props: CreateTaskModalProps) {
   // upload drafts, instead of carrying confidential fields into a new context.
   return (
     <CreateTaskModalContent
-      key={JSON.stringify([workspace?.id, location.pathname, props.projectId])}
+      key={JSON.stringify([
+        workspace?.id,
+        location.pathname,
+        props.projectId,
+        props.defaultMilestoneId,
+        props.defaultCycleId,
+        props.defaultStartDate?.getTime(),
+        props.defaultDueDate?.getTime(),
+      ])}
       {...props}
     />
   );

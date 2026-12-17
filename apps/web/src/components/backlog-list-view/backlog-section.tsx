@@ -19,6 +19,7 @@ const BacklogSection = memo(function BacklogSection({
   tasks,
   isExpanded,
   showDropIndicator,
+  disableDragDrop = false,
   onToggle,
   onAddTask,
 }: {
@@ -28,6 +29,7 @@ const BacklogSection = memo(function BacklogSection({
   tasks: Task[];
   isExpanded: boolean;
   showDropIndicator: boolean;
+  disableDragDrop?: boolean;
   onToggle: (sectionId: string) => void;
   onAddTask?: () => void;
 }) {
@@ -113,7 +115,10 @@ const BacklogSection = memo(function BacklogSection({
                   exit={{ opacity: 0 }}
                   transition={{ duration: 0.15, ease: EASE_OUT }}
                 >
-                  <BacklogTaskRow task={task} />
+                  <BacklogTaskRow
+                    task={task}
+                    disableDragDrop={disableDragDrop}
+                  />
                 </motion.div>
               ))}
             </AnimatePresence>

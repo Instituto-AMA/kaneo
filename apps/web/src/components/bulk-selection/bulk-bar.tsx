@@ -1,15 +1,15 @@
 import {
   Archive,
+  ArchiveRestore,
   ArrowDownToLine,
   ArrowUpToLine,
   CircleDot,
   IterationCw,
   Milestone,
   Trash2,
-  Triangle,
   UserRound,
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { OptionMenuItem } from "@/components/common/option-menu/option-menu-item";
 import { PriorityGlyph } from "@/components/task-chips/priority-glyph";
@@ -26,6 +26,7 @@ import {
 import { BulkCountChip } from "./bulk-count-chip";
 import { BulkDeleteConfirm } from "./bulk-delete-confirm";
 import { BulkDueDatePopover } from "./bulk-due-date-popover";
+import { BulkEstimatePopover } from "./bulk-estimate-popover";
 import { BulkLabelsPopover } from "./bulk-labels-popover";
 import { BulkMoreMenu } from "./bulk-more-menu";
 import { BulkOptionPopover } from "./bulk-option-popover";
@@ -41,6 +42,7 @@ type BulkBarProps = {
   selectedTaskIds: Set<string>;
   clearSelection: () => void;
   selectAll: () => void;
+  setCanSelect?: (canSelect: boolean) => void;
   getFocusedTaskId: () => string | null;
 };
 
@@ -61,6 +63,7 @@ export function BulkBar({
   selectedTaskIds,
   clearSelection,
   selectAll,
+  setCanSelect,
   getFocusedTaskId,
 }: BulkBarProps) {
   const { t } = useTranslation();
@@ -68,22 +71,55 @@ export function BulkBar({
   const options = useBulkOptions(actions);
   const { mounted, hidden, displayCount } = useToolbarPresence(actions.count);
   const [commandOpen, setCommandOpen] = useState(false);
+  const openPickersRef = useRef(0);
+  const dismissTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const can = actions.permissions;
+  const hasAnyPermission = can.edit || can.delete || can.assign || can.labels;
+
+  useEffect(() => {
+    setCanSelect?.(hasAnyPermission);
+    return () => {
+      setCanSelect?.(true);
+    };
+  }, [hasAnyPermission, setCanSelect]);
+
   useBulkSelectionKeys({
     hasSelection: actions.count > 0,
     selectAll,
     clearSelection,
+    canSelectAll: hasAnyPermission,
   });
+
   const request = useBulkRequestStore((state) => state.request);
 
   useEffect(() => {
-    if (actions.count === 0) useBulkRequestStore.getState().release();
-  }, [actions.count]);
+    if (actions.count === 0) {
+      openPickersRef.current = 0;
+      useBulkRequestStore.getState().release();
+      setCommandOpen(false);
+      actions.deleteConfirm.onOpenChange(false);
+    }
+  }, [actions.count, actions.deleteConfirm]);
 
   useEffect(() => {
     if (request !== "delete" || actions.count === 0) return;
     useBulkRequestStore.getState().consume();
     actions.deleteConfirm.request();
   }, [request, actions]);
+
+  useEffect(() => {
+    return () => {
+      if (dismissTimerRef.current) clearTimeout(dismissTimerRef.current);
+    };
+  }, []);
+
+  const handleOpenStateChange = useCallback((isOpen: boolean) => {
+    openPickersRef.current = Math.max(
+      0,
+      openPickersRef.current + (isOpen ? 1 : -1),
+    );
+  }, []);
 
   const focusedTaskElement = () => {
     const taskId = getFocusedTaskId();
@@ -92,20 +128,31 @@ export function BulkBar({
       : null;
   };
 
-  const dismissTemporary = () => {
-    const { temporaryTaskId, release } = useBulkRequestStore.getState();
-    release();
-    if (
-      temporaryTaskId &&
-      selectedTaskIds.size === 1 &&
-      selectedTaskIds.has(temporaryTaskId)
-    )
-      clearSelection();
-  };
+  // Defer clearing a temporary single-task selection so clicking directly from
+  // one toolbar picker to another opens the next picker before we check.
+  const dismissTemporary = useCallback(() => {
+    if (dismissTimerRef.current) clearTimeout(dismissTimerRef.current);
+    dismissTimerRef.current = setTimeout(() => {
+      if (openPickersRef.current > 0) return;
+      const { temporaryTaskId, release } = useBulkRequestStore.getState();
+      release();
+      if (
+        temporaryTaskId &&
+        selectedTaskIds.size === 1 &&
+        selectedTaskIds.has(temporaryTaskId)
+      ) {
+        clearSelection();
+      }
+    }, 0);
+  }, [selectedTaskIds, clearSelection]);
 
-  const can = actions.permissions;
   if (!mounted) return null;
-  if (!can.edit && !can.delete && !can.assign && !can.labels) return null;
+  if (!hasAnyPermission) return null;
+
+  const canArchiveSelected =
+    can.edit && (variant === "board" || !actions.allArchivedSelected);
+  const canUnarchiveSelected =
+    can.edit && variant === "backlog" && actions.hasArchivedSelected;
 
   const groups: BulkCommandGroup[] = [
     variant === "board" && can.edit
@@ -116,6 +163,17 @@ export function BulkBar({
             "status",
             options.columnOptions,
             actions.changeStatus,
+          ),
+        }
+      : null,
+    variant === "backlog" && can.edit
+      ? {
+          value: "move-to-board",
+          label: t("tasks:bulk.moveToBoard"),
+          items: toCommandItems(
+            "move-to-board",
+            options.columnOptions,
+            actions.moveToBoard,
           ),
         }
       : null,
@@ -163,10 +221,8 @@ export function BulkBar({
       ? {
           value: "assign",
           label: t("tasks:bulk.assignTo"),
-          items: toCommandItems(
-            "assign",
-            options.memberOptions,
-            actions.assign,
+          items: toCommandItems("assign", options.memberOptions, (value) =>
+            actions.assign(value === "unassigned" ? null : value),
           ),
         }
       : null,
@@ -197,7 +253,31 @@ export function BulkBar({
           value: "actions",
           label: t("tasks:bulk.actions"),
           items: [
-            ...(can.edit
+            ...(variant === "board" && can.edit
+              ? [
+                  {
+                    value: "bulk-move-to-backlog",
+                    label: t("tasks:bulk.moveToBacklog"),
+                    icon: (
+                      <ArrowDownToLine className="size-4 text-muted-foreground" />
+                    ),
+                    onRun: () => void actions.moveToBacklog(),
+                  },
+                ]
+              : []),
+            ...(canUnarchiveSelected
+              ? [
+                  {
+                    value: "bulk-move-to-planned",
+                    label: t("tasks:bulk.moveToPlanned"),
+                    icon: (
+                      <ArchiveRestore className="size-4 text-muted-foreground" />
+                    ),
+                    onRun: () => void actions.moveToPlanned(),
+                  },
+                ]
+              : []),
+            ...(canArchiveSelected
               ? [
                   {
                     value: "bulk-archive",
@@ -228,12 +308,13 @@ export function BulkBar({
       : t("tasks:bulk.moveToBoard");
 
   const hasPickers = can.edit || can.assign || can.labels;
+  const busy = actions.isPending;
 
   return (
     <div
       inert={hidden}
       className={cn(
-        "-translate-x-1/2 fixed bottom-6 left-1/2 z-50 w-max max-w-[calc(100vw-1.5rem)] transition-[translate,opacity,visibility] ease-out sm:max-w-[calc(100vw-2rem)]",
+        "-translate-x-1/2 fixed bottom-6 left-1/2 z-40 w-max max-w-[calc(100vw-1.5rem)] transition-[translate,opacity,visibility] ease-out sm:max-w-[calc(100vw-2rem)]",
         toolbarPresenceClass(hidden),
       )}
     >
@@ -252,7 +333,10 @@ export function BulkBar({
                   picker="status"
                   shortcutId="changeStatus"
                   onDismiss={dismissTemporary}
+                  onOpenStateChange={handleOpenStateChange}
                   returnFocus={focusedTaskElement}
+                  disabled={busy}
+                  forceClose={hidden}
                 />
               )}
               {can.edit && (
@@ -265,7 +349,10 @@ export function BulkBar({
                   picker="priority"
                   shortcutId="changePriority"
                   onDismiss={dismissTemporary}
+                  onOpenStateChange={handleOpenStateChange}
                   returnFocus={focusedTaskElement}
+                  disabled={busy}
+                  forceClose={hidden}
                 />
               )}
               {can.assign && (
@@ -274,11 +361,16 @@ export function BulkBar({
                   label={t("tasks:assignee.label")}
                   placeholder={t("tasks:bulk.assigneePlaceholder")}
                   options={options.memberOptions}
-                  onSelect={(value) => void actions.assign(value)}
+                  onSelect={(value) =>
+                    void actions.assign(value === "unassigned" ? null : value)
+                  }
                   picker="assignee"
                   shortcutId="assignTask"
                   onDismiss={dismissTemporary}
+                  onOpenStateChange={handleOpenStateChange}
                   returnFocus={focusedTaskElement}
+                  disabled={busy}
+                  forceClose={hidden}
                 />
               )}
               {can.labels && (
@@ -288,7 +380,10 @@ export function BulkBar({
                   onAdd={(value) => void actions.addLabel(value)}
                   onRemove={(value) => void actions.removeLabel(value)}
                   onDismiss={dismissTemporary}
+                  onOpenStateChange={handleOpenStateChange}
                   returnFocus={focusedTaskElement}
+                  disabled={busy}
+                  forceClose={hidden}
                 />
               )}
               {can.edit && (
@@ -297,7 +392,10 @@ export function BulkBar({
                     void actions.setDueDate(date ?? undefined)
                   }
                   onDismiss={dismissTemporary}
+                  onOpenStateChange={handleOpenStateChange}
                   returnFocus={focusedTaskElement}
+                  disabled={busy}
+                  forceClose={hidden}
                 />
               )}
               {can.edit && (
@@ -311,10 +409,13 @@ export function BulkBar({
                   }
                   picker="milestone"
                   onDismiss={dismissTemporary}
+                  onOpenStateChange={handleOpenStateChange}
                   returnFocus={focusedTaskElement}
+                  disabled={busy}
+                  forceClose={hidden}
                 />
               )}
-              {can.edit && (options.cyclesEnabled || request === "cycle") && (
+              {can.edit && options.cyclesEnabled && (
                 <BulkOptionPopover
                   icon={<IterationCw />}
                   label={t("tasks:cycles.label")}
@@ -326,24 +427,20 @@ export function BulkBar({
                   picker="cycle"
                   shortcutId="setCycle"
                   onDismiss={dismissTemporary}
+                  onOpenStateChange={handleOpenStateChange}
                   returnFocus={focusedTaskElement}
+                  disabled={busy}
+                  forceClose={hidden}
                 />
               )}
               {can.edit && (
-                <BulkOptionPopover
-                  icon={<Triangle />}
-                  label={t("tasks:estimate.label")}
-                  placeholder={t("tasks:estimate.customPlaceholder")}
-                  options={options.estimateOptions}
-                  onSelect={(value) =>
-                    void actions.setEstimate(
-                      value === "none" ? null : Number(value),
-                    )
-                  }
-                  picker="estimate"
-                  shortcutId="setEstimate"
+                <BulkEstimatePopover
+                  onSelect={(value) => void actions.setEstimate(value)}
                   onDismiss={dismissTemporary}
+                  onOpenStateChange={handleOpenStateChange}
                   returnFocus={focusedTaskElement}
+                  disabled={busy}
+                  forceClose={hidden}
                 />
               )}
               {can.edit && (
@@ -356,6 +453,7 @@ export function BulkBar({
                     <BarTooltip label={moveLabel} onlyWhenCompact>
                       <button
                         type="button"
+                        disabled={busy}
                         onClick={() => void actions.moveToBacklog()}
                         className={barButtonClass}
                       >
@@ -374,7 +472,10 @@ export function BulkBar({
                       shortcutId="changeStatus"
                       showLabel
                       onDismiss={dismissTemporary}
+                      onOpenStateChange={handleOpenStateChange}
                       returnFocus={focusedTaskElement}
+                      disabled={busy}
+                      forceClose={hidden}
                     />
                   )}
                 </>
@@ -383,9 +484,23 @@ export function BulkBar({
           )}
           {groups.length > 0 && (
             <BulkMoreMenu
-              onSearch={() => setCommandOpen(true)}
-              onArchive={can.edit ? () => void actions.archive() : undefined}
+              onSearch={() => {
+                handleOpenStateChange(true);
+                setCommandOpen(true);
+              }}
+              onMoveToPlanned={
+                canUnarchiveSelected
+                  ? () => void actions.moveToPlanned()
+                  : undefined
+              }
+              onArchive={
+                canArchiveSelected ? () => void actions.archive() : undefined
+              }
               onDelete={can.delete ? actions.deleteConfirm.request : undefined}
+              onDismiss={dismissTemporary}
+              onOpenStateChange={handleOpenStateChange}
+              disabled={busy}
+              forceClose={hidden}
             />
           )}
         </Toolbar>
@@ -393,7 +508,13 @@ export function BulkBar({
 
       <BulkActionCommand
         open={commandOpen}
-        onOpenChange={setCommandOpen}
+        onOpenChange={(nextOpen) => {
+          setCommandOpen(nextOpen);
+          if (!nextOpen) {
+            handleOpenStateChange(false);
+            dismissTemporary();
+          }
+        }}
         groups={groups}
       />
 

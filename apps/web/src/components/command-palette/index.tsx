@@ -27,6 +27,7 @@ import { Kbd, KbdGroup } from "@/components/ui/kbd";
 import useGetConfig from "@/hooks/queries/config/use-get-config";
 import useGetProject from "@/hooks/queries/project/use-get-project";
 import useActiveWorkspace from "@/hooks/queries/workspace/use-active-workspace";
+import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { useShortcut } from "@/lib/shortcuts/use-shortcut";
 import type { ShortcutId } from "@/lib/shortcuts/catalog";
 import { authClient } from "@/lib/auth-client";
@@ -81,11 +82,19 @@ function CommandPalette() {
       ? routeProject.id
       : null;
 
+  const { canCreateTasks, canCreateProjects } = useWorkspacePermission();
+  const canCreateTask = canCreateTasks();
+  const canCreateProject = canCreateProjects();
+
   const openShortcutsPanel = useShortcutsPanelStore((state) => state.setOpen);
 
   useShortcut("openCommandMenu", () => setOpen((prev) => !prev));
-  useShortcut("createTask", () => setIsCreateTaskOpen(true));
-  useShortcut("createProject", () => setIsCreateProjectOpen(true));
+  useShortcut("createTask", () => setIsCreateTaskOpen(true), {
+    enabled: canCreateTask,
+  });
+  useShortcut("createProject", () => setIsCreateProjectOpen(true), {
+    enabled: canCreateProject,
+  });
 
   const runCommand = useCallback((command: () => void) => {
     command();
@@ -160,18 +169,26 @@ function CommandPalette() {
               });
             },
           },
-          {
-            value: "create-task",
-            label: t("navigation:commandPalette.createTask"),
-            shortcutId: "createTask",
-            onRun: () => setIsCreateTaskOpen(true),
-          },
-          {
-            value: "create-project",
-            label: t("navigation:commandPalette.createProject"),
-            shortcutId: "createProject",
-            onRun: () => setIsCreateProjectOpen(true),
-          },
+          ...(canCreateTask
+            ? [
+                {
+                  value: "create-task",
+                  label: t("navigation:commandPalette.createTask"),
+                  shortcutId: "createTask" as const,
+                  onRun: () => setIsCreateTaskOpen(true),
+                },
+              ]
+            : []),
+          ...(canCreateProject
+            ? [
+                {
+                  value: "create-project",
+                  label: t("navigation:commandPalette.createProject"),
+                  shortcutId: "createProject" as const,
+                  onRun: () => setIsCreateProjectOpen(true),
+                },
+              ]
+            : []),
         ],
       },
       {
@@ -217,6 +234,8 @@ function CommandPalette() {
       setTheme,
       t,
       workspace?.id,
+      canCreateTask,
+      canCreateProject,
       canCreateWorkspace,
       openShortcutsPanel,
       pluginGroups,

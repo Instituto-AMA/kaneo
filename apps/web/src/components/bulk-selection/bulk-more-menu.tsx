@@ -1,4 +1,10 @@
-import { Archive, MoreHorizontal, Search, Trash2 } from "lucide-react";
+import {
+  Archive,
+  ArchiveRestore,
+  MoreHorizontal,
+  Search,
+  Trash2,
+} from "lucide-react";
 import { useTranslation } from "react-i18next";
 import {
   Menu,
@@ -9,28 +15,45 @@ import {
 } from "@/components/ui/menu";
 import { barIconButtonClass } from "./bar-button-class";
 import { BarTooltip } from "./bar-tooltip";
+import {
+  type BulkPopoverControlProps,
+  useBulkPopoverState,
+} from "./use-bulk-popover-state";
 
-type BulkMoreMenuProps = {
+type BulkMoreMenuProps = BulkPopoverControlProps & {
   onSearch: () => void;
+  onMoveToPlanned?: () => void;
   onArchive?: () => void;
   onDelete?: () => void;
 };
 
 export function BulkMoreMenu({
   onSearch,
+  onMoveToPlanned,
   onArchive,
   onDelete,
+  onDismiss,
+  onOpenStateChange,
+  disabled = false,
+  forceClose = false,
 }: BulkMoreMenuProps) {
   const { t } = useTranslation();
+  const { open, onOpenChange } = useBulkPopoverState({
+    disabled,
+    forceClose,
+    onDismiss,
+    onOpenStateChange,
+  });
   const label = t("tasks:bulk.moreActions");
 
   return (
-    <Menu>
-      <BarTooltip label={label}>
+    <Menu open={open} onOpenChange={onOpenChange}>
+      <BarTooltip label={label} disabled={open}>
         <MenuTrigger
           render={
             <button
               type="button"
+              disabled={disabled}
               aria-label={label}
               className={barIconButtonClass}
             />
@@ -44,14 +67,18 @@ export function BulkMoreMenu({
           <Search />
           {t("tasks:bulk.searchActions")}
         </MenuItem>
+        {(onMoveToPlanned || onArchive) && <MenuSeparator />}
+        {onMoveToPlanned && (
+          <MenuItem onClick={onMoveToPlanned}>
+            <ArchiveRestore />
+            {t("tasks:bulk.moveToPlanned")}
+          </MenuItem>
+        )}
         {onArchive && (
-          <>
-            <MenuSeparator />
-            <MenuItem onClick={onArchive}>
-              <Archive />
-              {t("tasks:bulk.archive")}
-            </MenuItem>
-          </>
+          <MenuItem onClick={onArchive}>
+            <Archive />
+            {t("tasks:bulk.archive")}
+          </MenuItem>
         )}
         {onDelete && (
           <>

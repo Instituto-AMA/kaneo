@@ -23,7 +23,9 @@ export function RoadmapMilestoneSheet({
 }: RoadmapMilestoneSheetProps) {
   const { canUpdateProjects } = useWorkspacePermission();
   // The board is only fetched once a milestone is open.
-  const { data: board } = useGetTasks(project && milestoneId ? project.id : "");
+  const { data: board, isLoading: isBoardLoading } = useGetTasks(
+    project && milestoneId ? project.id : "",
+  );
   const milestone =
     project?.milestones.find((m) => m.id === milestoneId) ?? null;
 
@@ -33,6 +35,7 @@ export function RoadmapMilestoneSheet({
       milestone={milestone}
       milestones={project?.milestones ?? []}
       tasks={milestoneBoardTasks(board, milestone?.id ?? null)}
+      tasksLoading={Boolean(milestone && isBoardLoading)}
       canManage={canUpdateProjects()}
       onClose={onClose}
       onSelectMilestone={onSelectMilestone}

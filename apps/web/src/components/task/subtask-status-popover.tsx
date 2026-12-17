@@ -58,7 +58,12 @@ export default function SubtaskStatusPopover({
         <OptionMenu
           label={t("tasks:status.label")}
           placeholder={t("tasks:bulk.statusPlaceholder")}
-          options={statusMenuOptions(columns, current)}
+          options={statusMenuOptions(columns, current, {
+            includeBacklog: true,
+            backlogLabel: t("tasks:status.planned"),
+            includeArchived: true,
+            archivedLabel: t("tasks:status.archived"),
+          })}
           onSelect={changeStatus}
         />
       </PopoverContent>

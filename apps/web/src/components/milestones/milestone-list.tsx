@@ -1,8 +1,14 @@
-import { ChevronRightIcon, PlusIcon } from "lucide-react";
+import {
+  ChevronRightIcon,
+  CircleAlertIcon,
+  Milestone as MilestoneIcon,
+  PlusIcon,
+} from "lucide-react";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { groupTasksByMilestone } from "@/components/milestones/group-tasks-by-milestone";
 import { MilestoneDeleteDialog } from "@/components/milestones/milestone-delete-dialog";
+import { MilestoneDetailsSheet } from "@/components/milestones/milestone-details-sheet";
 import { MilestoneFormDialog } from "@/components/milestones/milestone-form-dialog";
 import { MilestoneRow } from "@/components/milestones/milestone-row";
 import { MilestoneTaskList } from "@/components/milestones/milestone-task-list";
@@ -10,6 +16,7 @@ import { errorMessage } from "@/components/project/error-message";
 import { toPositions } from "@/components/project/sortable/apply-order";
 import { SortableList } from "@/components/project/sortable/sortable-list";
 import { useSortableOrder } from "@/components/project/sortable/use-sortable-order";
+import CreateTaskModal from "@/components/shared/modals/create-task-modal";
 import { Button } from "@/components/ui/button";
 import {
   Empty,
@@ -26,7 +33,6 @@ import { useGetTasks } from "@/hooks/queries/task/use-get-tasks";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { cn } from "@/lib/cn";
 import { toast } from "@/lib/toast";
-import type { MilestoneWithProgress } from "@/types/milestone";
 import type Task from "@/types/task";
 
 type MilestoneListProps = {
@@ -37,12 +43,23 @@ type MilestoneListProps = {
 
 export function MilestoneList({ projectId, onOpenTask }: MilestoneListProps) {
   const { t } = useTranslation();
-  const { canUpdateProjects } = useWorkspacePermission();
-  const { data: milestones, isLoading, isError } = useLiveMilestones(projectId);
+  const { canCreateTasks, canUpdateProjects } = useWorkspacePermission();
+  const canManage = canUpdateProjects();
+  const canCreateTask = canCreateTasks();
+  const {
+    data: milestones,
+    isLoading,
+    isError,
+    refetch,
+  } = useLiveMilestones(projectId);
   const { data: board } = useGetTasks(projectId);
   const { mutateAsync: reorderMilestones } = useReorderMilestones();
-  const [editing, setEditing] = useState<MilestoneWithProgress | null>(null);
-  const [deleting, setDeleting] = useState<MilestoneWithProgress | null>(null);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [detailsId, setDetailsId] = useState<string | null>(null);
+  const [creatingTaskMilestoneId, setCreatingTaskMilestoneId] = useState<
+    string | null
+  >(null);
   const [creating, setCreating] = useState(false);
   const [noMilestoneExpanded, setNoMilestoneExpanded] = useState(false);
 
@@ -55,7 +72,7 @@ export function MilestoneList({ projectId, onOpenTask }: MilestoneListProps) {
   );
 
   const { ordered, move } = useSortableOrder(sortedMilestones, async (next) => {
-    if (!canUpdateProjects()) return;
+    if (!canManage) return;
 
     try {
       await reorderMilestones({
@@ -78,6 +95,15 @@ export function MilestoneList({ projectId, onOpenTask }: MilestoneListProps) {
   }, [board]);
 
   const noMilestoneTasks = grouped.get(null) ?? [];
+  const editing = editingId
+    ? (ordered.find((item) => item.id === editingId) ?? null)
+    : null;
+  const deleting = deletingId
+    ? (ordered.find((item) => item.id === deletingId) ?? null)
+    : null;
+  const details = detailsId
+    ? (ordered.find((item) => item.id === detailsId) ?? null)
+    : null;
 
   if (isLoading) {
     return (
@@ -93,11 +119,23 @@ export function MilestoneList({ projectId, onOpenTask }: MilestoneListProps) {
     return (
       <Empty className="h-full">
         <EmptyHeader>
-          <EmptyMedia variant="icon" />
+          <EmptyMedia variant="icon">
+            <CircleAlertIcon aria-hidden="true" />
+          </EmptyMedia>
           <EmptyTitle role="heading" aria-level={2}>
             {t("tasks:milestones.loadError")}
           </EmptyTitle>
         </EmptyHeader>
+        <EmptyContent>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => void refetch()}
+          >
+            {t("common:error.tryAgain")}
+          </Button>
+        </EmptyContent>
       </Empty>
     );
   }
@@ -106,7 +144,9 @@ export function MilestoneList({ projectId, onOpenTask }: MilestoneListProps) {
     return (
       <Empty className="h-full">
         <EmptyHeader>
-          <EmptyMedia variant="icon" />
+          <EmptyMedia variant="icon">
+            <MilestoneIcon aria-hidden="true" />
+          </EmptyMedia>
           <EmptyTitle role="heading" aria-level={2}>
             {t("tasks:milestones.empty")}
           </EmptyTitle>
@@ -114,7 +154,7 @@ export function MilestoneList({ projectId, onOpenTask }: MilestoneListProps) {
             {t("tasks:milestones.emptyDescription")}
           </EmptyDescription>
         </EmptyHeader>
-        {canUpdateProjects() ? (
+        {canManage ? (
           <EmptyContent>
             <Button
               type="button"
@@ -149,53 +189,71 @@ export function MilestoneList({ projectId, onOpenTask }: MilestoneListProps) {
               milestone={milestone}
               tasks={grouped.get(milestone.id) ?? []}
               projectId={projectId}
-              canManage={canUpdateProjects()}
+              canManage={canManage}
+              canCreateTask={canCreateTask}
               onOpenTask={onOpenTask}
-              onEdit={() => setEditing(milestone)}
-              onDelete={() => setDeleting(milestone)}
+              onOpenDetails={() => setDetailsId(milestone.id)}
+              onAddTask={() => setCreatingTaskMilestoneId(milestone.id)}
+              onEdit={() => setEditingId(milestone.id)}
+              onDelete={() => setDeletingId(milestone.id)}
             />
           ))}
         </SortableList>
       </div>
 
-      <div className="border-t border-border/50">
-        <button
-          type="button"
-          aria-expanded={noMilestoneExpanded}
-          onClick={() => setNoMilestoneExpanded((current) => !current)}
-          className="flex w-full items-center gap-2 px-4 py-3 text-sm font-medium transition-colors hover:bg-accent/40"
-        >
-          <ChevronRightIcon
-            aria-hidden="true"
-            className={cn(
-              "size-4 shrink-0 text-muted-foreground transition-transform duration-150 ease-out",
-              noMilestoneExpanded && "rotate-90",
-            )}
-          />
-          <span className="min-w-0 flex-1 truncate text-left">
-            {t("tasks:milestones.noMilestoneSection")}
-          </span>
-          <span className="shrink-0 text-xs text-muted-foreground">
-            {t("tasks:milestones.taskCount", {
-              count: noMilestoneTasks.length,
-            })}
-          </span>
-        </button>
-        {noMilestoneExpanded ? (
-          <MilestoneTaskList
-            tasks={noMilestoneTasks}
-            projectId={projectId}
-            onOpenTask={onOpenTask}
-          />
-        ) : null}
-      </div>
+      {noMilestoneTasks.length > 0 ? (
+        <div className="border-t border-border/50">
+          <button
+            type="button"
+            aria-expanded={noMilestoneExpanded}
+            onClick={() => setNoMilestoneExpanded((current) => !current)}
+            className="flex w-full items-center gap-2 px-4 py-3 text-sm font-medium transition-colors hover:bg-accent/40"
+          >
+            <ChevronRightIcon
+              aria-hidden="true"
+              className={cn(
+                "size-4 shrink-0 text-muted-foreground transition-transform duration-150 ease-out",
+                noMilestoneExpanded && "rotate-90",
+              )}
+            />
+            <span className="min-w-0 flex-1 truncate text-left">
+              {t("tasks:milestones.noMilestoneSection")}
+            </span>
+            <span className="shrink-0 text-xs text-muted-foreground">
+              {t("tasks:milestones.taskCount", {
+                count: noMilestoneTasks.length,
+              })}
+            </span>
+          </button>
+          {noMilestoneExpanded ? (
+            <MilestoneTaskList
+              tasks={noMilestoneTasks}
+              projectId={projectId}
+              onOpenTask={onOpenTask}
+            />
+          ) : null}
+        </div>
+      ) : null}
 
+      <MilestoneDetailsSheet
+        projectId={projectId}
+        milestone={details}
+        milestones={ordered}
+        tasks={details ? (grouped.get(details.id) ?? []) : []}
+        canManage={canManage}
+        onClose={() => setDetailsId(null)}
+        onSelectMilestone={setDetailsId}
+        onOpenTask={(taskId) => {
+          setDetailsId(null);
+          onOpenTask(taskId);
+        }}
+      />
       <MilestoneFormDialog
         projectId={projectId}
         milestone={editing}
         open={editing !== null}
         onOpenChange={(open) => {
-          if (!open) setEditing(null);
+          if (!open) setEditingId(null);
         }}
       />
       <MilestoneDeleteDialog
@@ -203,9 +261,17 @@ export function MilestoneList({ projectId, onOpenTask }: MilestoneListProps) {
         milestone={deleting}
         open={deleting !== null}
         onOpenChange={(open) => {
-          if (!open) setDeleting(null);
+          if (!open) setDeletingId(null);
         }}
       />
+      {canCreateTask ? (
+        <CreateTaskModal
+          open={creatingTaskMilestoneId !== null}
+          onClose={() => setCreatingTaskMilestoneId(null)}
+          projectId={projectId}
+          defaultMilestoneId={creatingTaskMilestoneId ?? undefined}
+        />
+      ) : null}
     </div>
   );
 }

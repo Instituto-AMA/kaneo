@@ -9,6 +9,9 @@ import {
 } from "./checkpoint-drafts";
 import { MilestoneDateField } from "./milestone-date-field";
 
+const MAX_CHECKPOINTS = 30;
+const MAX_CHECKPOINT_NAME_LENGTH = 120;
+
 type MilestoneCheckpointsFieldProps = {
   value: CheckpointDraft[];
   onChange: (next: CheckpointDraft[]) => void;
@@ -23,6 +26,7 @@ export function MilestoneCheckpointsField({
   showErrors,
 }: MilestoneCheckpointsFieldProps) {
   const { t } = useTranslation();
+  const atLimit = value.length >= MAX_CHECKPOINTS;
 
   const update = (key: string, patch: Partial<CheckpointDraft>) =>
     onChange(
@@ -45,6 +49,7 @@ export function MilestoneCheckpointsField({
           <div key={draft.key} className="flex items-start gap-2">
             <Input
               value={draft.name}
+              maxLength={MAX_CHECKPOINT_NAME_LENGTH}
               autoComplete="off"
               aria-label={t("tasks:milestones.checkpointName", {
                 number: index + 1,
@@ -66,6 +71,7 @@ export function MilestoneCheckpointsField({
                   number: index + 1,
                 })}
                 value={draft.date}
+                invalid={invalid && !draft.date}
                 onChange={(date) => update(draft.key, { date })}
               />
             </div>
@@ -86,7 +92,7 @@ export function MilestoneCheckpointsField({
         );
       })}
       {showErrors && value.some(isIncompleteDraft) ? (
-        <p className="text-xs text-destructive">
+        <p role="alert" className="text-xs text-destructive-foreground">
           {t("tasks:milestones.checkpointIncomplete")}
         </p>
       ) : null}
@@ -94,6 +100,7 @@ export function MilestoneCheckpointsField({
         type="button"
         variant="outline"
         size="sm"
+        disabled={atLimit}
         className="self-start"
         onClick={() => onChange([...value, newCheckpointDraft()])}
       >

@@ -10,7 +10,9 @@
 			"markAllRead": "सभी पढ़ा हुआ करें",
 			"remove": "निकालें",
 			"reset": "रीसेट करें",
-			"filter": "फ़िल्टर"
+			"filter": "फ़िल्टर",
+			"back": "Back",
+			"saving": "Saving..."
 		},
 		"a11y": {
 			"toggleSidebar": "साइडबार टॉगल करें"
@@ -159,7 +161,12 @@
 				"labelsSelected_one": "{{count}} label",
 				"labelsSelected_other": "{{count}} labels",
 				"milestone": "Milestone",
-				"noOpenCycles": "No open cycles in this project"
+				"noOpenCycles": "No open cycles in this project",
+				"creating": "Creating...",
+				"labelAttachPartialError": "Task created, but some labels could not be attached",
+				"noProjects": "No projects available",
+				"projectLockedByAssets": "Remove uploaded attachments before changing project",
+				"removeLabel": "Remove label {{name}}"
 			}
 		},
 		"plugins": {
@@ -3873,7 +3880,11 @@
 			"duplicate": "डुप्लिकेट करें",
 			"archive": "संग्रहित करें",
 			"markAsPlanned": "नियोजित चिह्नित करें",
-			"delete": "हटाएँ..."
+			"delete": "हटाएँ...",
+			"archiveSuccess": "Task archived",
+			"duplicateError": "Failed to duplicate task",
+			"duplicateSuccess": "Task duplicated",
+			"moveToBacklogSuccess": "Task moved to backlog"
 		},
 		"bulk": {
 			"selectedCount": "{{count}} चयनित",
@@ -3921,7 +3932,11 @@
 			"removeLabel": "Remove Label",
 			"removeLabelError": "Failed to remove label",
 			"removeLabelPlaceholder": "Remove label…",
-			"removeLabelSuccess": "Label removed from {{count}} tasks"
+			"removeLabelSuccess": "Label removed from {{count}} tasks",
+			"moveToPlanned": "Move to planned",
+			"moveToPlannedSuccess_one": "{{count}} task moved to planned",
+			"moveToPlannedSuccess_other": "{{count}} tasks moved to planned",
+			"toggleSelection": "Select {{title}}"
 		},
 		"editor": {
 			"table": {
@@ -4211,7 +4226,14 @@
 				"open": "Open the details of {{name}}",
 				"progress": "Progress",
 				"tasks": "Tasks"
-			}
+			},
+			"addTask": "Add task",
+			"editDescription": "Update this milestone's details, dates, checkpoints, or dependencies.",
+			"nameRequired": "Milestone name is required",
+			"removedFromMilestone": "Removed from milestone",
+			"viewDetails": "View details",
+			"unscheduledCount_one": "{{count}} unscheduled",
+			"unscheduledCount_other": "{{count}} unscheduled"
 		},
 		"cycles": {
 			"addDescription": "Add description…",
@@ -4321,7 +4343,8 @@
 			"pointsShort_one": "{{count}} pt",
 			"pointsShort_other": "{{count}} pts",
 			"unestimated": "Unestimated",
-			"updateError": "Couldn't update the task's estimate"
+			"updateError": "Couldn't update the task's estimate",
+			"rangeHint": "Enter a whole number from 0 to 100"
 		}
 	},
 	"invitations": {

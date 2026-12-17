@@ -3,6 +3,8 @@ import { AnimatePresence } from "motion/react";
 import { Trash2Icon } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { errorMessage } from "@/components/project/error-message";
+import { getInitialTaskColumn } from "@/components/shared/modals/initial-task-column";
 import {
   AlertDialog,
   AlertDialogClose,
@@ -70,9 +72,9 @@ export default function TaskSubtasks({
   const canEdit = canUpdateTasks();
   const canCreate = canCreateTasks();
 
-  const todoSlug = columns.find((c) => !c.isFinal)?.slug;
-  const canCreateSubtask =
-    parentStatus === "planned" || (!isLoadingColumns && Boolean(todoSlug));
+  const todoSlug = getInitialTaskColumn(columns)?.slug ?? "planned";
+  const canCreateSubtask = parentStatus === "planned" || !isLoadingColumns;
+  const isAddingSubtask = createTask.isPending || createRelation.isPending;
 
   const subtasks = relations
     .filter(
@@ -239,7 +241,7 @@ export default function TaskSubtasks({
   ]);
 
   const handleAddSubtask = async () => {
-    if (!canCreate || !canEdit || !newTitle.trim()) return;
+    if (!canCreate || !canEdit || !newTitle.trim() || isAddingSubtask) return;
     const initialStatus = parentStatus === "planned" ? "planned" : todoSlug;
     if (!initialStatus) return;
 
@@ -260,8 +262,8 @@ export default function TaskSubtasks({
 
       setNewTitle("");
       setIsAdding(false);
-    } catch {
-      toast.error(t("tasks:subtasks.createError"));
+    } catch (error) {
+      toast.error(errorMessage(error, t("tasks:subtasks.createError")));
     }
   };
 
@@ -382,7 +384,10 @@ export default function TaskSubtasks({
                 setNewTitle(e.target.value)
               }
               onKeyDown={(e: React.KeyboardEvent<HTMLInputElement>) => {
-                if (e.key === "Enter") handleAddSubtask();
+                if (e.key === "Enter" && !e.nativeEvent.isComposing) {
+                  e.preventDefault();
+                  void handleAddSubtask();
+                }
                 if (e.key === "Escape") {
                   e.stopPropagation();
                   setIsAdding(false);
@@ -393,9 +398,9 @@ export default function TaskSubtasks({
             />
             <Button
               size="xs"
-              onClick={handleAddSubtask}
+              onClick={() => void handleAddSubtask()}
               disabled={
-                !newTitle.trim() || createTask.isPending || !canCreateSubtask
+                !newTitle.trim() || isAddingSubtask || !canCreateSubtask
               }
             >
               {t("tasks:subtasks.addAction")}

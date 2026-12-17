@@ -1,5 +1,4 @@
 import { CalendarDays } from "lucide-react";
-import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { DatePickerMenu } from "@/components/common/date-picker/date-picker-menu";
 import {
@@ -9,42 +8,50 @@ import {
 } from "@/components/ui/popover";
 import { barIconButtonClass } from "./bar-button-class";
 import { BarTooltip } from "./bar-tooltip";
-import { useBulkPickerRequest } from "./use-bulk-picker-request";
+import {
+  type BulkPopoverControlProps,
+  useBulkPopoverState,
+} from "./use-bulk-popover-state";
+
+type BulkDueDatePopoverProps = BulkPopoverControlProps & {
+  onSelect: (date: Date | null) => void;
+  returnFocus?: () => HTMLElement | null;
+};
 
 export function BulkDueDatePopover({
   onSelect,
   onDismiss,
+  onOpenStateChange,
   returnFocus,
-}: {
-  onSelect: (date: Date | null) => void;
-  onDismiss?: () => void;
-  returnFocus?: () => HTMLElement | null;
-}) {
+  disabled = false,
+  forceClose = false,
+}: BulkDueDatePopoverProps) {
   const { t } = useTranslation();
-  const [open, setOpen] = useState(false);
-  const { openedByRequest, openedManually } = useBulkPickerRequest(
-    "dueDate",
-    setOpen,
-  );
+  const { open, onOpenChange, close, openedByRequest } = useBulkPopoverState({
+    picker: "dueDate",
+    disabled,
+    forceClose,
+    onDismiss,
+    onOpenStateChange,
+  });
   const label = t("tasks:dueDate.label");
 
   const select = (date: Date | null) => {
-    setOpen(false);
+    close();
     onSelect(date);
   };
 
   return (
-    <Popover
-      open={open}
-      onOpenChange={(next) => {
-        setOpen(next);
-        if (next) openedManually();
-        else onDismiss?.();
-      }}
-    >
-      <BarTooltip label={label} shortcutId="setDueDate">
+    <Popover open={open} onOpenChange={onOpenChange}>
+      <BarTooltip label={label} shortcutId="setDueDate" disabled={open}>
         <PopoverTrigger
-          render={<button type="button" className={barIconButtonClass} />}
+          render={
+            <button
+              type="button"
+              disabled={disabled}
+              className={barIconButtonClass}
+            />
+          }
         >
           <CalendarDays />
           <span className="sr-only">{label}</span>

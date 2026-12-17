@@ -1,5 +1,12 @@
-import { type RefObject, useCallback, useState } from "react";
+import {
+  type RefObject,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { useTranslation } from "react-i18next";
+import { errorMessage } from "@/components/project/error-message";
 import type { Point } from "@/components/timeline/dependency-path";
 import type { PlacedBar } from "@/components/timeline/timeline-arrows";
 import useUpdateMilestone from "@/hooks/mutations/milestone/use-update-milestone";
@@ -43,12 +50,21 @@ export function useMilestoneConnect({
   const { t } = useTranslation();
   const { mutateAsync: updateMilestone } = useUpdateMilestone();
   const [draft, setDraft] = useState<ConnectDraft | null>(null);
+  const cleanupRef = useRef<(() => void) | null>(null);
+
+  useEffect(() => {
+    return () => {
+      cleanupRef.current?.();
+    };
+  }, []);
 
   const start = useCallback(
     (sourceId: string, event: React.PointerEvent<HTMLElement>) => {
+      if (event.button !== 0) return;
       const layer = layerRef.current;
       const source = bars.get(sourceId);
       if (!layer || !source) return;
+      cleanupRef.current?.();
       const from = { x: source.endX, y: source.centerY };
       const byId = new Map(milestones.map((m) => [m.id, m]));
       const root = document.documentElement;
@@ -84,10 +100,13 @@ export function useMilestoneConnect({
       const finish = () => {
         window.removeEventListener("pointermove", onMove);
         window.removeEventListener("pointerup", onUp);
+        window.removeEventListener("pointercancel", finish);
         window.removeEventListener("keydown", onKey);
         root.style.cursor = previousCursor;
+        cleanupRef.current = null;
         setDraft(null);
       };
+      cleanupRef.current = finish;
       const onMove = (moveEvent: PointerEvent) => {
         current = read(moveEvent.clientX, moveEvent.clientY);
         setDraft(current);
@@ -124,11 +143,14 @@ export function useMilestoneConnect({
               action: undoAction(t),
             });
           })
-          .catch(() => toast.error(t("tasks:milestones.saveError")));
+          .catch((error) =>
+            toast.error(errorMessage(error, t("tasks:milestones.saveError"))),
+          );
       };
 
       window.addEventListener("pointermove", onMove);
       window.addEventListener("pointerup", onUp);
+      window.addEventListener("pointercancel", finish);
       window.addEventListener("keydown", onKey);
     },
     [bars, layerRef, milestones, projectId, t, updateMilestone],

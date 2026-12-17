@@ -51,6 +51,12 @@ vi.mock("@/store/background", () => ({
 vi.mock("@/hooks/use-board-sort", () => ({
   useBoardSort: () => ({ sort: { field: "position" }, setSort: vi.fn() }),
 }));
+vi.mock("@/hooks/use-workspace-permission", () => ({
+  useWorkspacePermission: () => ({
+    canCreateTasks: () => true,
+    canUpdateTasks: () => true,
+  }),
+}));
 vi.mock("@/components/project/toolbar/use-project-task-view", () => ({
   useProjectTaskView: () => ({
     search: "",

@@ -1,4 +1,10 @@
-import { ArrowRight, Calendar } from "lucide-react";
+import {
+  ArrowRight,
+  Calendar,
+  IterationCw,
+  Milestone,
+  Triangle,
+} from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { propertyChipClass } from "@/components/custom-fields/property-chip-class";
 import icons from "@/constants/project-icons";
@@ -9,8 +15,11 @@ import { getPriorityLabel } from "@/lib/i18n/domain";
 import { getPriorityIcon } from "@/lib/priority";
 import { TaskCustomFieldChips } from "../custom-fields/task-custom-field-chips";
 import TaskAssigneePopover from "../task-assignee-popover";
+import TaskCyclePopover from "../task-cycle-popover";
 import TaskDueDatePopover from "../task-due-date-popover";
+import TaskEstimatePopover from "../task-estimate-popover";
 import TaskLabelsPopover from "../task-labels-popover";
+import TaskMilestonePopover from "../task-milestone-popover";
 import TaskMovePopover from "../task-move-popover";
 import TaskPriorityPopover from "../task-priority-popover";
 import { TaskRecurrenceBadge } from "../task-recurrence-badge";
@@ -42,8 +51,20 @@ export function PropertyChips({
   className,
 }: PropertyChipsProps) {
   const { t } = useTranslation();
-  const { task, project, labels, status, assignee, dueStatus, canMoveTask } =
-    useTaskProperties(taskId, projectId, workspaceId);
+  const {
+    task,
+    project,
+    labels,
+    milestone,
+    cycle,
+    cycleName,
+    cyclesEnabled,
+    hasEstimate,
+    status,
+    assignee,
+    dueStatus,
+    canMoveTask,
+  } = useTaskProperties(taskId, projectId, workspaceId);
 
   if (!task) return null;
 
@@ -99,14 +120,12 @@ export function PropertyChips({
         <div className={cn(chip, "gap-0.5 px-1 hover:bg-accent/30")}>
           <TaskStartDatePopover task={task}>
             <button type="button" className={dateButton}>
-              <Calendar
-                className={cn(
-                  task.dueDate
-                    ? dueDateTextClass[dueStatus]
-                    : "text-muted-foreground",
-                )}
-              />
-              <span className="text-muted-foreground">
+              <Calendar className="text-muted-foreground" />
+              <span
+                className={
+                  task.startDate ? "text-foreground" : "text-muted-foreground"
+                }
+              >
                 {task.startDate
                   ? formatDateShort(task.startDate)
                   : t("tasks:properties.start")}
@@ -132,6 +151,48 @@ export function PropertyChips({
             </button>
           </TaskDueDatePopover>
         </div>
+        <TaskEstimatePopover task={task}>
+          <button
+            type="button"
+            data-task-action="estimate"
+            className={cn(chip, !hasEstimate && "text-muted-foreground")}
+          >
+            <Triangle className="text-muted-foreground" />
+            <span className="truncate tabular-nums">
+              {hasEstimate
+                ? t("tasks:estimate.pointsCount", {
+                    count: task.estimate as number,
+                  })
+                : t("tasks:estimate.label")}
+            </span>
+          </button>
+        </TaskEstimatePopover>
+        <TaskMilestonePopover task={task}>
+          <button
+            type="button"
+            data-task-action="milestone"
+            className={cn(chip, !milestone && "text-muted-foreground")}
+          >
+            <Milestone className="text-muted-foreground" />
+            <span className="max-w-36 truncate">
+              {milestone?.name ?? t("tasks:milestones.label")}
+            </span>
+          </button>
+        </TaskMilestonePopover>
+        {(cyclesEnabled || Boolean(cycle)) && (
+          <TaskCyclePopover task={task}>
+            <button
+              type="button"
+              data-task-action="cycle"
+              className={cn(chip, !cycleName && "text-muted-foreground")}
+            >
+              <IterationCw className="text-muted-foreground" />
+              <span className="max-w-36 truncate">
+                {cycleName ?? t("tasks:cycles.label")}
+              </span>
+            </button>
+          </TaskCyclePopover>
+        )}
         <TaskLabelsPopover task={task} workspaceId={workspaceId}>
           <button
             type="button"

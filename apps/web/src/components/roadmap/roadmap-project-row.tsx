@@ -84,6 +84,12 @@ export function RoadmapProjectRow({
             onOpen={() => onOpenMilestone(milestone.id)}
           />
         ))
+      ) : project.milestones.length > 0 ? (
+        <span className="absolute top-1/2 left-2 -translate-y-1/2 text-muted-foreground text-xs">
+          {t("tasks:milestones.unscheduledCount", {
+            count: project.milestones.length,
+          })}
+        </span>
       ) : (
         <span className="absolute top-1/2 left-2 -translate-y-1/2 text-muted-foreground text-xs">
           {t("workspace:roadmap.noMilestones")}

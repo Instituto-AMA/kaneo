@@ -6,19 +6,21 @@ type MilestoneTaskListProps = {
   tasks: Task[];
   projectId: string;
   onOpenTask: (taskId: string) => void;
+  emptyMessage?: string;
 };
 
 export function MilestoneTaskList({
   tasks,
   projectId,
   onOpenTask,
+  emptyMessage,
 }: MilestoneTaskListProps) {
   const { t } = useTranslation();
 
   if (tasks.length === 0) {
     return (
       <p className="px-3 py-3 text-xs text-muted-foreground">
-        {t("tasks:milestones.noTasks")}
+        {emptyMessage ?? t("tasks:milestones.noTasks")}
       </p>
     );
   }

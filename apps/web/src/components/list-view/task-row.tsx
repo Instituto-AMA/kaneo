@@ -5,6 +5,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { ChevronRight, Trash2Icon } from "lucide-react";
 import { type CSSProperties, useMemo, useState, memo } from "react";
 import { useTranslation } from "react-i18next";
+import { TaskSelectionCheckbox } from "@/components/bulk-selection/task-selection-checkbox";
 import {
   AlertDialog,
   AlertDialogClose,
@@ -111,6 +112,7 @@ function TaskRow({
   const isTaskSelected = useBulkSelectionStore((state) =>
     state.selectedTaskIds.has(task.id),
   );
+  const canSelect = useBulkSelectionStore((state) => state.canSelect);
   const isTaskFocused = useBulkSelectionStore(
     (state) =>
       state.focusedTaskId === task.id &&
@@ -210,17 +212,35 @@ function TaskRow({
         // The indent and the toggle sit beside the draggable region rather
         // than inside it: dnd-kit gives its activator role="button", and a
         // button nested in one is an ambiguous control for assistive tech.
-        "group/row flex items-stretch border-b border-border/50 transition-colors duration-150",
+        "group/row flex select-none items-stretch border-b border-border/50 transition-colors duration-150",
         (isDragging || isTaskDragging) && "opacity-50",
         isTaskSelected &&
           "bg-accent/60 shadow-sm ring-1 ring-inset ring-ring/30",
         isTaskFocused && "ring-1 ring-board-card-focus ring-inset",
       )}
     >
+      {(canSelect || isTaskSelected) && (
+        <div
+          className={cn(
+            "flex shrink-0 items-center pl-3",
+            isTaskSelected ? "bg-accent/45" : "group-hover/row:bg-accent/60",
+          )}
+        >
+          <TaskSelectionCheckbox
+            taskId={task.id}
+            taskTitle={task.title}
+            selected={isTaskSelected}
+            canSelect={canSelect}
+            onToggle={toggleSelection}
+            onSelectRange={selectRange}
+            className="touch-hitbox relative size-4 group-hover/row:opacity-100"
+          />
+        </div>
+      )}
       {showToggleColumn && (
         <div
           className={cn(
-            "flex shrink-0 items-center pl-3.5",
+            "flex shrink-0 items-center pl-1.5",
             isTaskSelected ? "bg-accent/45" : "group-hover/row:bg-accent/60",
           )}
         >

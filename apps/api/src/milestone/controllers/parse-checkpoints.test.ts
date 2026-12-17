@@ -12,6 +12,7 @@ describe("parseCheckpoints", () => {
     expect(parsed.map(({ name }) => name)).toEqual(["Migration", "Cutover"]);
     expect(parsed[0]?.id).toBe("keep");
     expect(parsed[0]?.date).toBe("2026-12-01T12:00:00.000Z");
+    expect(parsed[1]?.date).toBe("2026-12-20T12:00:00.000Z");
     expect(parsed[1]?.id).toMatch(/^[a-z0-9]{10,}$/);
   });
 

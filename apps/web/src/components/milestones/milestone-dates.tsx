@@ -28,7 +28,7 @@ export function MilestoneDates({
   const target = targetDate ? formatDateMedium(targetDate, locale) : null;
 
   return (
-    <div className="flex min-w-0 items-center gap-1.5">
+    <span className="flex min-w-0 items-center gap-1.5">
       <span className="truncate text-xs text-muted-foreground">
         {start && target
           ? t("tasks:milestones.dateRange", { start, end: target })
@@ -39,6 +39,6 @@ export function MilestoneDates({
           {t("tasks:milestones.overdue")}
         </Badge>
       ) : null}
-    </div>
+    </span>
   );
 }

@@ -1,4 +1,4 @@
-import { type ReactNode, useState } from "react";
+import type { ReactNode } from "react";
 import { OptionMenu } from "@/components/common/option-menu/option-menu";
 import type { OptionMenuItem } from "@/components/common/option-menu/option-menu-item";
 import {
@@ -11,9 +11,12 @@ import type { ShortcutId } from "@/lib/shortcuts/catalog";
 import { barButtonClass, barIconButtonClass } from "./bar-button-class";
 import { BarTooltip } from "./bar-tooltip";
 import type { BulkPicker } from "./bulk-request-store";
-import { useBulkPickerRequest } from "./use-bulk-picker-request";
+import {
+  type BulkPopoverControlProps,
+  useBulkPopoverState,
+} from "./use-bulk-popover-state";
 
-type BulkOptionPopoverProps = {
+type BulkOptionPopoverProps = BulkPopoverControlProps & {
   icon: ReactNode;
   label: string;
   placeholder: string;
@@ -23,7 +26,6 @@ type BulkOptionPopoverProps = {
   picker?: BulkPicker;
   shortcutId?: ShortcutId;
   showLabel?: boolean;
-  onDismiss?: () => void;
   returnFocus?: () => HTMLElement | null;
 };
 
@@ -38,40 +40,37 @@ export function BulkOptionPopover({
   shortcutId,
   showLabel = false,
   onDismiss,
+  onOpenStateChange,
   returnFocus,
+  disabled = false,
+  forceClose = false,
 }: BulkOptionPopoverProps) {
-  const [open, setOpen] = useState(false);
-  const { openedByRequest, openedManually } = useBulkPickerRequest(
+  const { open, onOpenChange, close, openedByRequest } = useBulkPopoverState({
     picker,
-    setOpen,
-  );
+    disabled,
+    forceClose,
+    onDismiss,
+    onOpenStateChange,
+  });
 
   const select = (value: string) => {
-    setOpen(false);
+    close();
     onSelect(value);
   };
 
   return (
-    <Popover
-      open={open}
-      onOpenChange={(next) => {
-        setOpen(next);
-        if (next) {
-          openedManually();
-          return;
-        }
-        onDismiss?.();
-      }}
-    >
+    <Popover open={open} onOpenChange={onOpenChange}>
       <BarTooltip
         label={label}
         shortcutId={shortcutId}
         onlyWhenCompact={showLabel}
+        disabled={open}
       >
         <PopoverTrigger
           render={
             <button
               type="button"
+              disabled={disabled}
               className={cn(
                 showLabel ? barButtonClass : barIconButtonClass,
                 className,

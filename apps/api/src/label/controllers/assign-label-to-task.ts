@@ -8,18 +8,10 @@ import {
   taskTable,
 } from "../../database/schema";
 import { publishEvent } from "../../events";
-import {
-  removeLabelFromGitea,
-  syncLabelToGitea,
-} from "../../plugins/gitea/utils/sync-label-to-gitea";
-import {
-  removeLabelFromGitHub,
-  syncLabelToGitHub,
-} from "../../plugins/github/utils/sync-label-to-github";
-import {
-  removeLabelFromGitlab,
-  syncLabelToGitlab,
-} from "../../plugins/gitlab/utils/sync-label-to-gitlab";
+import { removeLabelFromGitea } from "../../plugins/gitea/utils/sync-label-to-gitea";
+import { removeLabelFromGitHub } from "../../plugins/github/utils/sync-label-to-github";
+import { removeLabelFromGitlab } from "../../plugins/gitlab/utils/sync-label-to-gitlab";
+import { syncLabelToProviders } from "../sync-label-to-providers";
 import { assertProjectAccess } from "../../project-access/assert-project-access";
 
 type LabelRow = typeof labelTableType.$inferSelect;
@@ -181,15 +173,7 @@ async function assignLabelToTask(id: string, taskId: string, userId: string) {
     return taskLabel;
   }
 
-  syncLabelToGitHub(taskId, taskLabel.name, taskLabel.color).catch((error) => {
-    console.error("Failed to sync label to GitHub:", error);
-  });
-  syncLabelToGitea(taskId, taskLabel.name, taskLabel.color).catch((error) => {
-    console.error("Failed to sync label to Gitea:", error);
-  });
-  syncLabelToGitlab(taskId, taskLabel.name, taskLabel.color).catch((error) => {
-    console.error("Failed to sync label to GitLab:", error);
-  });
+  syncLabelToProviders(taskId, taskLabel.name, taskLabel.color);
 
   await publishEvent("task.label_assigned", {
     label: taskLabel,

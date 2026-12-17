@@ -52,6 +52,18 @@ describe("deriveProjectRange", () => {
       targetDate: date("2026-03-01T00:00:00.000Z"),
     });
   });
+
+  it("never produces an inverted range when single-date milestones mix start and target dates", () => {
+    expect(
+      deriveProjectRange([
+        { startDate: date("2026-05-01T12:00:00.000Z"), targetDate: null },
+        { startDate: null, targetDate: date("2026-04-01T12:00:00.000Z") },
+      ]),
+    ).toEqual({
+      startDate: date("2026-04-01T12:00:00.000Z"),
+      targetDate: date("2026-05-01T12:00:00.000Z"),
+    });
+  });
 });
 
 describe("sumProgress", () => {

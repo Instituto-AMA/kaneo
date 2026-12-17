@@ -31,7 +31,7 @@ export default function TaskCyclePopover({
 }: TaskCyclePopoverProps) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
-  const { data } = useGetProjectCycles(task.projectId);
+  const { data, isLoading, isError } = useGetProjectCycles(task.projectId);
   const { mutateAsync: updateTaskCycle } = useUpdateTaskCycle();
   const { canUpdateTasks } = useWorkspacePermission();
 
@@ -42,7 +42,35 @@ export default function TaskCyclePopover({
   const cycleFallback = (num: number) =>
     t("tasks:cycles.numberedTitle", { number: num });
 
+  const assignedCycle = task.cycleId
+    ? cycles.find((cycle) => cycle.id === task.cycleId)
+    : undefined;
+  const assignedIsOpen =
+    assignedCycle &&
+    (assignedCycle.id === current?.id ||
+      upcoming.some((cycle) => cycle.id === assignedCycle.id));
+
   const options: OptionMenuItem[] = [
+    {
+      value: "__none__",
+      label: t("tasks:cycles.noCycle"),
+      selected: !task.cycleId,
+      pinned: true,
+    },
+    ...(assignedCycle && !assignedIsOpen
+      ? [
+          {
+            value: assignedCycle.id,
+            label: formatCycleTitle(assignedCycle, cycleFallback),
+            hint: formatCycleDateRange(
+              assignedCycle.startsOn,
+              assignedCycle.endsOn,
+            ),
+            icon: <IterationCw className="size-4" />,
+            selected: true,
+          },
+        ]
+      : []),
     ...(current
       ? [
           {
@@ -64,12 +92,6 @@ export default function TaskCyclePopover({
       icon: <IterationCw className="size-4" />,
       selected: task.cycleId === cycle.id,
     })),
-    {
-      value: "__none__",
-      label: t("tasks:cycles.noCycle"),
-      selected: !task.cycleId,
-      pinned: true,
-    },
   ];
 
   const handleSelect = async (value: string) => {
@@ -96,6 +118,15 @@ export default function TaskCyclePopover({
           placeholder={t("tasks:cycles.searchPlaceholder")}
           options={options}
           onSelect={(value) => void handleSelect(value)}
+          status={
+            isLoading ? (
+              t("common:empty.loading")
+            ) : isError ? (
+              <span className="text-destructive-foreground">
+                {t("common:error.title")}
+              </span>
+            ) : undefined
+          }
         />
       </PopoverContent>
     </Popover>

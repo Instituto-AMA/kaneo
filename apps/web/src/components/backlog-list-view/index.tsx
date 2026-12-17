@@ -35,11 +35,13 @@ import { moveBacklogTask } from "./move-backlog-task";
 type BacklogListViewProps = {
   project?: ProjectWithTasks;
   disableDragDrop?: boolean;
+  canCreateTasks?: boolean;
 };
 
 function BacklogListView({
   project,
   disableDragDrop = false,
+  canCreateTasks: canCreate = true,
 }: BacklogListViewProps) {
   const { t } = useTranslation();
   const reduceMotion = useReducedMotion();
@@ -49,6 +51,9 @@ function BacklogListView({
     (state) => state.setAvailableTasks,
   );
   const clearFocus = useBacklogBulkSelectionStore((state) => state.clearFocus);
+  const clearSelection = useBacklogBulkSelectionStore(
+    (state) => state.clearSelection,
+  );
   const [activeId, setActiveId] = useState<UniqueIdentifier | null>(null);
   const [overColumnId, setOverColumnId] = useState<string | null>(null);
   const { isExpanded, toggleSection, toggleAllSections } = useCollapsedSections(
@@ -78,6 +83,12 @@ function BacklogListView({
   useEffect(() => {
     clearFocus();
   }, [clearFocus]);
+
+  useEffect(() => {
+    return () => {
+      clearSelection();
+    };
+  }, [project?.id, clearSelection]);
 
   const sensors = useSensors(
     useSensor(MouseSensor, {
@@ -223,8 +234,9 @@ function BacklogListView({
             tasks={plannedTasks}
             isExpanded={isExpanded("planned")}
             showDropIndicator={activeId !== null && overColumnId === "planned"}
+            disableDragDrop={disableDragDrop}
             onToggle={toggleSection}
-            onAddTask={openPlannedTaskModal}
+            onAddTask={canCreate ? openPlannedTaskModal : undefined}
           />
 
           <BacklogSection
@@ -234,6 +246,7 @@ function BacklogListView({
             tasks={archivedTasks}
             isExpanded={isExpanded("archived")}
             showDropIndicator={activeId !== null && overColumnId === "archived"}
+            disableDragDrop={disableDragDrop}
             onToggle={toggleSection}
           />
         </div>

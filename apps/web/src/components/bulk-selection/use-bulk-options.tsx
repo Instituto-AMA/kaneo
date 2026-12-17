@@ -1,6 +1,7 @@
+import { IterationCw, Milestone, Triangle, UserRoundX } from "lucide-react";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { IterationCw, Milestone, Triangle } from "lucide-react";
+import type { OptionMenuItem } from "@/components/common/option-menu/option-menu-item";
 import {
   formatCycleDateRange,
   formatCycleTitle,
@@ -12,10 +13,9 @@ import useGetProjectCycles from "@/hooks/queries/cycle/use-get-project-cycles";
 import useGetMilestones from "@/hooks/queries/milestone/use-get-milestones";
 import { getColumnIcon } from "@/lib/column";
 import { getInitials } from "@/lib/get-initials";
-import { getPriorityLabel } from "@/lib/i18n/domain";
+import { getPriorityLabel, getStatusDisplayLabel } from "@/lib/i18n/domain";
 import { resolveLabelColor } from "@/lib/label-color";
 import { getPriorityIcon } from "@/lib/priority";
-import type { OptionMenuItem } from "@/components/common/option-menu/option-menu-item";
 import type { BulkActions } from "./use-bulk-actions";
 
 const PRIORITIES = ["urgent", "high", "medium", "low", "no-priority"];
@@ -30,7 +30,7 @@ export function useBulkOptions(actions: BulkActions) {
   return useMemo(() => {
     const columnOptions: OptionMenuItem[] = columns.map((column) => ({
       value: column.id,
-      label: column.name,
+      label: getStatusDisplayLabel(column.id, column.name),
       icon: getColumnIcon(column.id, column.isFinal, column.icon),
     }));
     const priorityOptions: OptionMenuItem[] = PRIORITIES.map((priority) => ({
@@ -38,18 +38,26 @@ export function useBulkOptions(actions: BulkActions) {
       label: getPriorityLabel(priority),
       icon: getPriorityIcon(priority),
     }));
-    const memberOptions: OptionMenuItem[] = members.map((member) => ({
-      value: member.id,
-      label: member.name || t("common:people.someone"),
-      icon: (
-        <Avatar className="size-4">
-          <AvatarImage src={member.image ?? ""} alt="" />
-          <AvatarFallback className="text-[8px]">
-            {getInitials(member.name)}
-          </AvatarFallback>
-        </Avatar>
-      ),
-    }));
+    const memberOptions: OptionMenuItem[] = [
+      {
+        value: "unassigned",
+        label: t("tasks:assignee.unassigned"),
+        icon: <UserRoundX className="size-4 text-muted-foreground" />,
+        pinned: true,
+      },
+      ...members.map((member) => ({
+        value: member.id,
+        label: member.name || t("common:people.someone"),
+        icon: (
+          <Avatar className="size-4">
+            <AvatarImage src={member.image ?? ""} alt="" />
+            <AvatarFallback className="text-[8px]">
+              {getInitials(member.name)}
+            </AvatarFallback>
+          </Avatar>
+        ),
+      })),
+    ];
     const labelOptions: OptionMenuItem[] = labels.map((label) => ({
       value: label.id,
       label: label.name,
@@ -79,7 +87,11 @@ export function useBulkOptions(actions: BulkActions) {
       }),
     );
     const milestoneOptions: OptionMenuItem[] = [
-      { value: "none", label: t("tasks:milestones.noMilestone") },
+      {
+        value: "none",
+        label: t("tasks:milestones.noMilestone"),
+        pinned: true,
+      },
       ...milestones.map((milestone) => ({
         value: milestone.id,
         label: milestone.name,
@@ -91,7 +103,11 @@ export function useBulkOptions(actions: BulkActions) {
     const cycleFallback = (num: number) =>
       t("tasks:cycles.numberedTitle", { number: num });
     const cycleOptions: OptionMenuItem[] = [
-      { value: "none", label: t("tasks:cycles.noCycle") },
+      {
+        value: "none",
+        label: t("tasks:cycles.noCycle"),
+        pinned: true,
+      },
       ...(currentCycle
         ? [
             {
@@ -117,11 +133,6 @@ export function useBulkOptions(actions: BulkActions) {
     ];
     const estimateOptions: OptionMenuItem[] = [
       { value: "none", label: t("tasks:estimate.noEstimate") },
-      {
-        value: "0",
-        label: t("tasks:estimate.pointsCount", { count: 0 }),
-        icon: <Triangle className="size-4" />,
-      },
       ...ESTIMATE_SHORTCUT_POINTS.map((pts) => ({
         value: String(pts),
         label: t("tasks:estimate.pointsCount", { count: pts }),

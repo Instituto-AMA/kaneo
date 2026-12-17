@@ -31,13 +31,14 @@ export function moveBacklogTask(
   const ordered = destination.tasks
     .filter((task) => task.id !== activeId)
     .map(({ id, position }) => ({ id, position }));
-  const targetIndex =
-    source === destination && overId !== destination.status
+  const rawTargetIndex =
+    overId !== destination.status
       ? ordered.findIndex((task) => task.id === overId)
-      : ordered.length;
+      : -1;
+  const targetIndex = rawTargetIndex !== -1 ? rawTargetIndex : ordered.length;
   const index =
     source === destination &&
-    overId !== destination.status &&
+    rawTargetIndex !== -1 &&
     sourceIndex <= targetIndex
       ? targetIndex + 1
       : targetIndex;

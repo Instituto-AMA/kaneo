@@ -100,4 +100,15 @@ describe("createHistory", () => {
     await history.undo();
     expect((await history.undo()).status).toBe("empty");
   });
+
+  it("clears both undo and redo stacks", async () => {
+    const history = createHistory();
+    const { change } = counter();
+    history.record(change(0, 1));
+    history.record(change(1, 2));
+    await history.undo();
+    history.clear();
+    expect((await history.undo()).status).toBe("empty");
+    expect((await history.redo()).status).toBe("empty");
+  });
 });

@@ -15,7 +15,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { ContextMenu, ContextMenuTrigger } from "@/components/ui/context-menu";
 import { CardFieldList } from "@/components/custom-fields/card-field-list";
-import { CheckboxMark } from "@/components/custom-fields/checkbox-mark";
+import { TaskSelectionCheckbox } from "@/components/bulk-selection/task-selection-checkbox";
 import { AssigneeButton } from "@/components/task-chips/assignee-button";
 import { ChecklistChip } from "@/components/task-chips/checklist-chip";
 import { DueDateChip } from "@/components/task-chips/due-date-chip";
@@ -86,10 +86,15 @@ function TaskCardContent({
   const isTaskSelected = useBulkSelectionStore((state) =>
     state.selectedTaskIds.has(task.id),
   );
+  const canSelect = useBulkSelectionStore((state) => state.canSelect);
+  const toggleSelection = useBulkSelectionStore(
+    (state) => state.toggleSelection,
+  );
+  const selectRange = useBulkSelectionStore((state) => state.selectRange);
   const isTaskFocused = useBulkSelectionStore(
     (state) => state.focusedTaskId === task.id,
   );
-  const showIdRow = showTaskNumbers || showAssignees || isTaskSelected;
+  const showIdRow = showTaskNumbers || showAssignees;
 
   const cardFields = useTaskCardFields(task.projectId, task.id);
 
@@ -151,12 +156,19 @@ function TaskCardContent({
               isTaskFocused && "border-board-card-focus",
             )}
           >
-            {showIdRow && (
+            {showIdRow ? (
               <div className="flex h-4.5 items-center justify-between gap-2">
                 <div className="flex min-w-0 items-center gap-1.5">
-                  {isTaskSelected && (
-                    <CheckboxMark checked className="size-3.5 shrink-0" />
-                  )}
+                  <TaskSelectionCheckbox
+                    taskId={task.id}
+                    taskTitle={task.title}
+                    selected={isTaskSelected}
+                    canSelect={canSelect}
+                    onToggle={toggleSelection}
+                    onSelectRange={selectRange}
+                    stopPointerDown
+                    className="size-3.5 shrink-0 group-hover:opacity-100"
+                  />
                   {showTaskNumbers && (
                     <span
                       className={cn(
@@ -184,6 +196,17 @@ function TaskCardContent({
                   />
                 )}
               </div>
+            ) : (
+              <TaskSelectionCheckbox
+                taskId={task.id}
+                taskTitle={task.title}
+                selected={isTaskSelected}
+                canSelect={canSelect}
+                onToggle={toggleSelection}
+                onSelectRange={selectRange}
+                stopPointerDown
+                className="absolute top-2.5 right-2.5 z-10 size-4 group-hover:opacity-100"
+              />
             )}
 
             <div

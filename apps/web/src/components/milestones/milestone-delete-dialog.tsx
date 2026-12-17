@@ -10,6 +10,7 @@ type MilestoneDeleteDialogProps = {
   milestone: Milestone | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  onDeleted?: () => void;
 };
 
 export function MilestoneDeleteDialog({
@@ -17,6 +18,7 @@ export function MilestoneDeleteDialog({
   milestone,
   open,
   onOpenChange,
+  onDeleted,
 }: MilestoneDeleteDialogProps) {
   const { t } = useTranslation();
   const { mutateAsync: deleteMilestone, isPending: deleting } =
@@ -29,6 +31,7 @@ export function MilestoneDeleteDialog({
       await deleteMilestone({ id: milestone.id, projectId });
       toast.success(t("tasks:milestones.deleted"));
       onOpenChange(false);
+      onDeleted?.();
     } catch (error) {
       toast.error(errorMessage(error, t("tasks:milestones.deleteError")));
     }

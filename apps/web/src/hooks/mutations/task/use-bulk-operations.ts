@@ -1,35 +1,49 @@
-import { invalidateBulkTaskStatus } from "./invalidate-bulk-task-status";
-import { useBulkArchiveTasks } from "./use-bulk-archive-tasks";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { invalidateMyWork } from "@/lib/invalidate-my-work";
 import bulkOperation from "@/fetchers/task/bulk-operation";
-import deleteTask from "@/fetchers/task/delete-task";
+import { invalidateMyWork } from "@/lib/invalidate-my-work";
+import { invalidateBulkTaskStatus } from "./invalidate-bulk-task-status";
 import { removeTasksFromRelations } from "./remove-task-from-relations";
+import { useBulkArchiveTasks } from "./use-bulk-archive-tasks";
 
 export function useBulkOperations(projectId?: string) {
   const queryClientRef = useQueryClient();
 
-  const invalidateCommon = () => {
-    queryClientRef.invalidateQueries({ queryKey: ["tasks"] });
-    queryClientRef.invalidateQueries({ queryKey: ["projects"] });
+  const invalidateCommon = (taskIds?: string[]) => {
+    if (taskIds) {
+      for (const taskId of taskIds) {
+        void queryClientRef.invalidateQueries({ queryKey: ["task", taskId] });
+        void queryClientRef.invalidateQueries({
+          queryKey: ["activities", taskId],
+        });
+      }
+    }
+    void queryClientRef.invalidateQueries({ queryKey: ["tasks"] });
+    void queryClientRef.invalidateQueries({ queryKey: ["projects"] });
+    void queryClientRef.invalidateQueries({ queryKey: ["notifications"] });
     invalidateMyWork(queryClientRef);
   };
 
   const bulkDelete = useMutation({
-    mutationFn: async (taskIds: string[]) => {
-      await Promise.all(taskIds.map((id) => deleteTask(id)));
-    },
+    mutationFn: async (taskIds: string[]) =>
+      bulkOperation({ taskIds, operation: "delete" }),
     onSuccess: (_, taskIds) => {
+      for (const taskId of taskIds) {
+        queryClientRef.removeQueries({ queryKey: ["task", taskId] });
+        queryClientRef.removeQueries({ queryKey: ["activities", taskId] });
+      }
       removeTasksFromRelations(queryClientRef, taskIds);
       invalidateCommon();
-      queryClientRef.invalidateQueries({
+      void queryClientRef.invalidateQueries({
         queryKey: projectId ? ["milestones", projectId] : ["milestones"],
       });
-      queryClientRef.invalidateQueries({ queryKey: ["roadmap"] });
-      queryClientRef.invalidateQueries({
+      void queryClientRef.invalidateQueries({ queryKey: ["roadmap"] });
+      void queryClientRef.invalidateQueries({
         queryKey: projectId ? ["cycles", projectId] : ["cycles"],
       });
-      queryClientRef.invalidateQueries({ queryKey: ["cycle-report"] });
+      void queryClientRef.invalidateQueries({ queryKey: ["cycle-report"] });
+      void queryClientRef.invalidateQueries({
+        queryKey: ["workspace-insights"],
+      });
     },
   });
 
@@ -49,25 +63,23 @@ export function useBulkOperations(projectId?: string) {
       userId,
     }: {
       taskIds: string[];
-      userId: string;
-    }) => {
-      await bulkOperation({
+      userId: string | null;
+    }) =>
+      bulkOperation({
         taskIds,
         operation: "updateAssignee",
         value: userId,
-      });
-    },
-    onSuccess: invalidateCommon,
+      }),
+    onSuccess: (_, { taskIds }) => invalidateCommon(taskIds),
   });
 
   const bulkMoveToBacklog = useMutation({
-    mutationFn: async (taskIds: string[]) => {
-      await bulkOperation({
+    mutationFn: async (taskIds: string[]) =>
+      bulkOperation({
         taskIds,
         operation: "updateStatus",
         value: "planned",
-      });
-    },
+      }),
     onSuccess: (_, taskIds) => {
       invalidateBulkTaskStatus(queryClientRef, taskIds);
     },
@@ -80,13 +92,12 @@ export function useBulkOperations(projectId?: string) {
     }: {
       taskIds: string[];
       status: string;
-    }) => {
-      await bulkOperation({
+    }) =>
+      bulkOperation({
         taskIds,
         operation: "updateStatus",
         value: status,
-      });
-    },
+      }),
     onSuccess: (_, { taskIds }) => {
       invalidateBulkTaskStatus(queryClientRef, taskIds);
     },
@@ -99,14 +110,13 @@ export function useBulkOperations(projectId?: string) {
     }: {
       taskIds: string[];
       priority: string;
-    }) => {
-      await bulkOperation({
+    }) =>
+      bulkOperation({
         taskIds,
         operation: "updatePriority",
         value: priority,
-      });
-    },
-    onSuccess: invalidateCommon,
+      }),
+    onSuccess: (_, { taskIds }) => invalidateCommon(taskIds),
   });
 
   const bulkSetMilestone = useMutation({
@@ -116,19 +126,18 @@ export function useBulkOperations(projectId?: string) {
     }: {
       taskIds: string[];
       milestoneId: string | null;
-    }) => {
-      await bulkOperation({
+    }) =>
+      bulkOperation({
         taskIds,
         operation: "updateMilestone",
         value: milestoneId,
-      });
-    },
-    onSuccess: () => {
-      invalidateCommon();
-      queryClientRef.invalidateQueries({
+      }),
+    onSuccess: (_, { taskIds }) => {
+      invalidateCommon(taskIds);
+      void queryClientRef.invalidateQueries({
         queryKey: projectId ? ["milestones", projectId] : ["milestones"],
       });
-      queryClientRef.invalidateQueries({ queryKey: ["roadmap"] });
+      void queryClientRef.invalidateQueries({ queryKey: ["roadmap"] });
     },
   });
 
@@ -139,20 +148,21 @@ export function useBulkOperations(projectId?: string) {
     }: {
       taskIds: string[];
       cycleId: string | null;
-    }) => {
-      await bulkOperation({
+    }) =>
+      bulkOperation({
         taskIds,
         operation: "updateCycle",
         value: cycleId,
-      });
-    },
-    onSuccess: () => {
-      invalidateCommon();
-      queryClientRef.invalidateQueries({
+      }),
+    onSuccess: (_, { taskIds }) => {
+      invalidateCommon(taskIds);
+      void queryClientRef.invalidateQueries({
         queryKey: projectId ? ["cycles", projectId] : ["cycles"],
       });
-      queryClientRef.invalidateQueries({ queryKey: ["cycle-report"] });
-      queryClientRef.invalidateQueries({ queryKey: ["workspace-insights"] });
+      void queryClientRef.invalidateQueries({ queryKey: ["cycle-report"] });
+      void queryClientRef.invalidateQueries({
+        queryKey: ["workspace-insights"],
+      });
     },
   });
 
@@ -163,20 +173,21 @@ export function useBulkOperations(projectId?: string) {
     }: {
       taskIds: string[];
       estimate: number | null;
-    }) => {
-      await bulkOperation({
+    }) =>
+      bulkOperation({
         taskIds,
         operation: "updateEstimate",
         value: estimate === null ? null : String(estimate),
-      });
-    },
-    onSuccess: () => {
-      invalidateCommon();
-      queryClientRef.invalidateQueries({
+      }),
+    onSuccess: (_, { taskIds }) => {
+      invalidateCommon(taskIds);
+      void queryClientRef.invalidateQueries({
         queryKey: projectId ? ["cycles", projectId] : ["cycles"],
       });
-      queryClientRef.invalidateQueries({ queryKey: ["cycle-report"] });
-      queryClientRef.invalidateQueries({ queryKey: ["workspace-insights"] });
+      void queryClientRef.invalidateQueries({ queryKey: ["cycle-report"] });
+      void queryClientRef.invalidateQueries({
+        queryKey: ["workspace-insights"],
+      });
     },
   });
 
@@ -187,16 +198,15 @@ export function useBulkOperations(projectId?: string) {
     }: {
       taskIds: string[];
       labelId: string;
-    }) => {
-      await bulkOperation({
+    }) =>
+      bulkOperation({
         taskIds,
         operation: "addLabel",
         value: labelId,
-      });
-    },
-    onSuccess: () => {
-      invalidateCommon();
-      queryClientRef.invalidateQueries({ queryKey: ["labels"] });
+      }),
+    onSuccess: (_, { taskIds }) => {
+      invalidateCommon(taskIds);
+      void queryClientRef.invalidateQueries({ queryKey: ["labels"] });
     },
   });
 
@@ -207,16 +217,15 @@ export function useBulkOperations(projectId?: string) {
     }: {
       taskIds: string[];
       labelId: string;
-    }) => {
-      await bulkOperation({
+    }) =>
+      bulkOperation({
         taskIds,
         operation: "removeLabel",
         value: labelId,
-      });
-    },
-    onSuccess: () => {
-      invalidateCommon();
-      queryClientRef.invalidateQueries({ queryKey: ["labels"] });
+      }),
+    onSuccess: (_, { taskIds }) => {
+      invalidateCommon(taskIds);
+      void queryClientRef.invalidateQueries({ queryKey: ["labels"] });
     },
   });
 
@@ -227,17 +236,32 @@ export function useBulkOperations(projectId?: string) {
     }: {
       taskIds: string[];
       dueDate: string | null;
-    }) => {
-      await bulkOperation({
+    }) =>
+      bulkOperation({
         taskIds,
         operation: "updateDueDate",
         value: dueDate,
-      });
-    },
-    onSuccess: invalidateCommon,
+      }),
+    onSuccess: (_, { taskIds }) => invalidateCommon(taskIds),
   });
 
+  const isPending =
+    bulkDelete.isPending ||
+    bulkArchive.isPending ||
+    bulkChangeStatus.isPending ||
+    bulkAssign.isPending ||
+    bulkMoveToBacklog.isPending ||
+    bulkMoveToBoard.isPending ||
+    bulkPriority.isPending ||
+    bulkSetMilestone.isPending ||
+    bulkSetCycle.isPending ||
+    bulkSetEstimate.isPending ||
+    bulkAddLabel.isPending ||
+    bulkRemoveLabel.isPending ||
+    bulkDueDate.isPending;
+
   return {
+    isPending,
     bulkDelete: bulkDelete.mutateAsync,
     isDeleting: bulkDelete.isPending,
     bulkArchive: bulkArchive.mutateAsync,

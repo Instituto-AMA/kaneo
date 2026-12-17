@@ -10,7 +10,9 @@
 			"markAllRead": "Marcar tudo como lido",
 			"remove": "Remover",
 			"reset": "Redefinir",
-			"filter": "Filtrar"
+			"filter": "Filtrar",
+			"back": "Voltar",
+			"saving": "Salvando..."
 		},
 		"a11y": {
 			"toggleSidebar": "Alternar barra lateral"
@@ -160,7 +162,12 @@
 				"chooseProjectFirst": "Selecione um projeto primeiro",
 				"labelsSelected_one": "{{count}} etiqueta",
 				"labelsSelected_other": "{{count}} etiquetas",
-				"labelsSelected_many": "{{count}} etiquetas"
+				"labelsSelected_many": "{{count}} etiquetas",
+				"creating": "Criando...",
+				"noProjects": "Nenhum projeto disponível",
+				"removeLabel": "Remover etiqueta {{name}}",
+				"projectLockedByAssets": "Remova os anexos enviados antes de trocar o projeto",
+				"labelAttachPartialError": "Tarefa criada, mas algumas etiquetas não puderam ser anexadas"
 			}
 		},
 		"plugins": {
@@ -3939,7 +3946,11 @@
 			"duplicate": "Duplicar",
 			"archive": "Arquivar",
 			"markAsPlanned": "Marcar como planejado",
-			"delete": "Excluir..."
+			"delete": "Excluir...",
+			"moveToBacklogSuccess": "Tarefa movida para o backlog",
+			"archiveSuccess": "Tarefa arquivada",
+			"duplicateSuccess": "Tarefa duplicada",
+			"duplicateError": "Falha ao duplicar tarefa"
 		},
 		"bulk": {
 			"selectedCount": "{{count}} selecionado(s)",
@@ -3988,7 +3999,12 @@
 			"assigneePlaceholder": "Atribuir a…",
 			"labelPlaceholder": "Adicionar etiqueta…",
 			"removeLabelPlaceholder": "Remover etiqueta…",
-			"columnPlaceholder": "Mover para a coluna…"
+			"columnPlaceholder": "Mover para a coluna…",
+			"moveToPlanned": "Mover para planejadas",
+			"moveToPlannedSuccess_one": "{{count}} tarefa movida para planejadas",
+			"moveToPlannedSuccess_other": "{{count}} tarefas movidas para planejadas",
+			"toggleSelection": "Selecionar {{title}}",
+			"moveToPlannedSuccess_many": "{{count}} tarefas movidas para planejadas"
 		},
 		"editor": {
 			"table": {
@@ -4277,6 +4293,9 @@
 			"zoomQuarter": "Trimestre",
 			"zoomYear": "Ano",
 			"unscheduled": "Sem datas",
+			"unscheduledCount_one": "{{count}} sem data",
+			"unscheduledCount_other": "{{count}} sem data",
+			"unscheduledCount_many": "{{count}} sem data",
 			"unscheduledHint": "Defina uma data de início ou alvo para mostrar esta milestone na linha do tempo.",
 			"dateRange": "{{start}} – {{end}}",
 			"barStart": "Data de início de {{name}}",
@@ -4298,7 +4317,12 @@
 				"blocks": "Bloqueia",
 				"tasks": "Tarefas",
 				"completed": "Concluída"
-			}
+			},
+			"editDescription": "Atualize os detalhes, datas, checkpoints ou dependências deste marco.",
+			"nameRequired": "O nome do marco é obrigatório",
+			"addTask": "Adicionar tarefa",
+			"viewDetails": "Ver detalhes",
+			"removedFromMilestone": "Removida do marco"
 		},
 		"cycles": {
 			"pageTitle": "Ciclos",
@@ -4417,7 +4441,8 @@
 			"bulkSetSuccess_one": "Estimativa atualizada em {{count}} tarefa",
 			"bulkSetSuccess_many": "Estimativa atualizada em {{count}} tarefas",
 			"bulkSetSuccess_other": "Estimativa atualizada em {{count}} tarefas",
-			"updateError": "Não foi possível atualizar a estimativa da tarefa"
+			"updateError": "Não foi possível atualizar a estimativa da tarefa",
+			"rangeHint": "Digite um número inteiro de 0 a 100"
 		}
 	},
 	"invitations": {

@@ -1,4 +1,3 @@
-import { format } from "date-fns";
 import { CalendarIcon } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -10,6 +9,9 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { cn } from "@/lib/cn";
+import { formatDateMedium } from "@/lib/format";
+
+type DateBounds = { before?: Date; after?: Date };
 
 type MilestoneDateFieldProps = {
   id: string;
@@ -18,6 +20,9 @@ type MilestoneDateFieldProps = {
   onChange: (date: Date | null) => void;
   /** Names the button when no visible <Label> points at it. */
   ariaLabel?: string;
+  bounds?: DateBounds;
+  formatLimit?: (date: string) => string;
+  invalid?: boolean;
 };
 
 export function MilestoneDateField({
@@ -26,11 +31,14 @@ export function MilestoneDateField({
   value,
   onChange,
   ariaLabel,
+  bounds,
+  formatLimit,
+  invalid = false,
 }: MilestoneDateFieldProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [open, setOpen] = useState(false);
   const display = value
-    ? format(value, "yyyy-MM-dd")
+    ? formatDateMedium(value, i18n?.language)
     : t("tasks:milestones.noDate");
 
   return (
@@ -39,16 +47,18 @@ export function MilestoneDateField({
         <Button
           id={id}
           aria-label={ariaLabel ? `${ariaLabel}: ${display}` : undefined}
+          aria-invalid={invalid || undefined}
           type="button"
           variant="outline"
           size="sm"
           className={cn(
             "w-full justify-start font-normal",
             !value && "text-muted-foreground",
+            invalid && "border-destructive/64 text-destructive-foreground",
           )}
         >
           <CalendarIcon aria-hidden="true" />
-          {display}
+          <span className="truncate">{display}</span>
         </Button>
       </PopoverTrigger>
       <PopoverContent align="start" className="w-65 p-0">
@@ -58,6 +68,8 @@ export function MilestoneDateField({
           clearLabel={t("tasks:milestones.clearDate")}
           value={value}
           canClear={value !== null}
+          bounds={bounds}
+          formatLimit={formatLimit}
           onChange={(date) => {
             onChange(date);
             setOpen(false);

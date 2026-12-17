@@ -42,6 +42,12 @@
 						},
 						"filter": {
 							"type": "string"
+						},
+						"back": {
+							"type": "string"
+						},
+						"saving": {
+							"type": "string"
 						}
 					},
 					"required": [
@@ -53,7 +59,9 @@
 						"markAllRead",
 						"remove",
 						"reset",
-						"filter"
+						"filter",
+						"back",
+						"saving"
 					]
 				},
 				"a11y": {
@@ -602,6 +610,21 @@
 								},
 								"labelsSelected_other": {
 									"type": "string"
+								},
+								"creating": {
+									"type": "string"
+								},
+								"noProjects": {
+									"type": "string"
+								},
+								"removeLabel": {
+									"type": "string"
+								},
+								"projectLockedByAssets": {
+									"type": "string"
+								},
+								"labelAttachPartialError": {
+									"type": "string"
 								}
 							},
 							"required": [
@@ -642,7 +665,12 @@
 								"milestone",
 								"cycle",
 								"noOpenCycles",
-								"chooseProjectFirst"
+								"chooseProjectFirst",
+								"creating",
+								"noProjects",
+								"removeLabel",
+								"projectLockedByAssets",
+								"labelAttachPartialError"
 							]
 						}
 					},
@@ -16178,9 +16206,30 @@
 						},
 						"delete": {
 							"type": "string"
+						},
+						"moveToBacklogSuccess": {
+							"type": "string"
+						},
+						"archiveSuccess": {
+							"type": "string"
+						},
+						"duplicateSuccess": {
+							"type": "string"
+						},
+						"duplicateError": {
+							"type": "string"
 						}
 					},
-					"required": ["duplicate", "archive", "markAsPlanned", "delete"]
+					"required": [
+						"duplicate",
+						"archive",
+						"markAsPlanned",
+						"delete",
+						"moveToBacklogSuccess",
+						"archiveSuccess",
+						"duplicateSuccess",
+						"duplicateError"
+					]
 				},
 				"bulk": {
 					"type": "object",
@@ -16497,6 +16546,30 @@
 						},
 						"columnPlaceholder": {
 							"type": "string"
+						},
+						"moveToPlanned": {
+							"type": "string"
+						},
+						"moveToPlannedSuccess_one": {
+							"type": "string"
+						},
+						"moveToPlannedSuccess_zero": {
+							"type": "string"
+						},
+						"moveToPlannedSuccess_two": {
+							"type": "string"
+						},
+						"moveToPlannedSuccess_few": {
+							"type": "string"
+						},
+						"moveToPlannedSuccess_many": {
+							"type": "string"
+						},
+						"moveToPlannedSuccess_other": {
+							"type": "string"
+						},
+						"toggleSelection": {
+							"type": "string"
 						}
 					},
 					"required": [
@@ -16534,7 +16607,9 @@
 						"assigneePlaceholder",
 						"labelPlaceholder",
 						"removeLabelPlaceholder",
-						"columnPlaceholder"
+						"columnPlaceholder",
+						"moveToPlanned",
+						"toggleSelection"
 					]
 				},
 				"editor": {
@@ -17489,6 +17564,24 @@
 						"unscheduled": {
 							"type": "string"
 						},
+						"unscheduledCount_one": {
+							"type": "string"
+						},
+						"unscheduledCount_zero": {
+							"type": "string"
+						},
+						"unscheduledCount_two": {
+							"type": "string"
+						},
+						"unscheduledCount_few": {
+							"type": "string"
+						},
+						"unscheduledCount_many": {
+							"type": "string"
+						},
+						"unscheduledCount_other": {
+							"type": "string"
+						},
 						"unscheduledHint": {
 							"type": "string"
 						},
@@ -17566,6 +17659,21 @@
 								"tasks",
 								"completed"
 							]
+						},
+						"editDescription": {
+							"type": "string"
+						},
+						"nameRequired": {
+							"type": "string"
+						},
+						"addTask": {
+							"type": "string"
+						},
+						"viewDetails": {
+							"type": "string"
+						},
+						"removedFromMilestone": {
+							"type": "string"
 						}
 					},
 					"required": [
@@ -17655,7 +17763,12 @@
 						"due",
 						"filter",
 						"bulkSet",
-						"details"
+						"details",
+						"editDescription",
+						"nameRequired",
+						"addTask",
+						"viewDetails",
+						"removedFromMilestone"
 					]
 				},
 				"cycles": {
@@ -18168,6 +18281,9 @@
 						},
 						"updateError": {
 							"type": "string"
+						},
+						"rangeHint": {
+							"type": "string"
 						}
 					},
 					"required": [
@@ -18178,7 +18294,8 @@
 						"estimated",
 						"customPlaceholder",
 						"bulkSet",
-						"updateError"
+						"updateError",
+						"rangeHint"
 					]
 				}
 			},

@@ -24,18 +24,15 @@ function latest(dates: Date[]): Date | null {
 export function deriveProjectRange(
   milestones: MilestoneDates[],
 ): MilestoneDates {
-  const startDates = milestones
-    .map((milestone) => milestone.startDate)
-    .filter((date): date is Date => date !== null);
-  const targetDates = milestones
-    .map((milestone) => milestone.targetDate)
+  // Every milestone date (start or target) bounds the project so single-date
+  // milestones never invert or fall outside the derived project range.
+  const allDates = milestones
+    .flatMap((milestone) => [milestone.startDate, milestone.targetDate])
     .filter((date): date is Date => date !== null);
 
-  // A milestone without a start date still bounds the project, so the range
-  // falls back to the other date instead of leaving a gap.
   return {
-    startDate: earliest(startDates) ?? earliest(targetDates),
-    targetDate: latest(targetDates) ?? latest(startDates),
+    startDate: earliest(allDates),
+    targetDate: latest(allDates),
   };
 }
 

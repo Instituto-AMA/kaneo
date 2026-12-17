@@ -1,10 +1,11 @@
-import { useRestoreTaskFocus } from "@/components/project/task-view-keys/use-restore-task-focus";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { useNavigate } from "@tanstack/react-router";
 import { Trash2Icon } from "lucide-react";
 import { type CSSProperties, memo, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { TaskSelectionCheckbox } from "@/components/bulk-selection/task-selection-checkbox";
+import { useRestoreTaskFocus } from "@/components/project/task-view-keys/use-restore-task-focus";
 import {
   AlertDialog,
   AlertDialogClose,
@@ -16,28 +17,30 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { useDeleteTask } from "@/hooks/mutations/task/use-delete-task";
+import { useCachedProject } from "@/hooks/queries/task/use-cached-project";
 import useActiveWorkspace from "@/hooks/queries/workspace/use-active-workspace";
 import { useGetActiveWorkspaceUsers } from "@/hooks/queries/workspace-users/use-get-active-workspace-users";
 import { useTaskHoverPrefetch } from "@/hooks/use-task-hover-prefetch";
 import { cn } from "@/lib/cn";
+import { isTaskCompleted } from "@/lib/due-date-status";
 import { isKeyboardFocus } from "@/lib/is-keyboard-focus";
 import { isOwnDomEvent } from "@/lib/is-own-dom-event";
-import { isTaskCompleted } from "@/lib/due-date-status";
+import { EASE_OUT_CSS } from "@/lib/motion";
 import { toast } from "@/lib/toast";
 import useBacklogBulkSelectionStore from "@/store/backlog-bulk-selection";
-import { useCachedProject } from "@/hooks/queries/task/use-cached-project";
 import type Task from "@/types/task";
 import TaskCardContextMenuContent from "../kanban-board/task-card-context-menu/task-card-context-menu-content";
-import { ContextMenu, ContextMenuTrigger } from "../ui/context-menu";
 import { TaskRowBody } from "../list-view/task-row-body";
-import { EASE_OUT_CSS } from "@/lib/motion";
+import { ContextMenu, ContextMenuTrigger } from "../ui/context-menu";
 
 type BacklogTaskRowProps = {
   task: Task;
+  disableDragDrop?: boolean;
 };
 
 const BacklogTaskRow = memo(function BacklogTaskRow({
   task,
+  disableDragDrop = false,
 }: BacklogTaskRowProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -50,6 +53,7 @@ const BacklogTaskRow = memo(function BacklogTaskRow({
     isDragging,
   } = useSortable({
     id: task.id,
+    disabled: disableDragDrop,
     transition: { duration: 200, easing: EASE_OUT_CSS },
   });
 
@@ -58,7 +62,10 @@ const BacklogTaskRow = memo(function BacklogTaskRow({
   const projectColumns = useCachedProject((project) => project.columns);
   const taskIsCompleted = isTaskCompleted(task.status, projectColumns);
   const { data: workspace } = useActiveWorkspace();
-  const [isDeleteTaskModalOpen, setIsDeleteTaskModalOpen] = useState(false);
+  const [isDeleteTaskModalOpen, setIsDeleteTaskModalOpen] = useState<
+    boolean | null
+  >(null);
+  const [hasOpenedMenu, setHasOpenedMenu] = useState(false);
   const { mutateAsync: deleteTask } = useDeleteTask();
   const toggleSelection = useBacklogBulkSelectionStore(
     (state) => state.toggleSelection,
@@ -76,6 +83,7 @@ const BacklogTaskRow = memo(function BacklogTaskRow({
   const isTaskSelected = useBacklogBulkSelectionStore((state) =>
     state.selectedTaskIds.has(task.id),
   );
+  const canSelect = useBacklogBulkSelectionStore((state) => state.canSelect);
   const isTaskFocused = useBacklogBulkSelectionStore(
     (state) => state.focusedTaskId === task.id,
   );
@@ -155,21 +163,44 @@ const BacklogTaskRow = memo(function BacklogTaskRow({
       style={style}
       data-kaneo-sortable
       className={cn(
-        "border-b border-border/50 transition-colors duration-150",
+        "group/row flex select-none items-stretch border-b border-border/50 transition-colors duration-150",
         isDragging && "opacity-50",
         isTaskSelected &&
           "bg-accent/60 shadow-sm ring-1 ring-inset ring-ring/30",
         isTaskFocused && "ring-1 ring-board-card-focus ring-inset",
       )}
     >
-      <ContextMenu>
+      {(canSelect || isTaskSelected) && (
+        <div
+          className={cn(
+            "flex shrink-0 items-center pl-3",
+            isTaskSelected ? "bg-accent/45" : "group-hover/row:bg-accent/60",
+          )}
+        >
+          <TaskSelectionCheckbox
+            taskId={task.id}
+            taskTitle={task.title}
+            selected={isTaskSelected}
+            canSelect={canSelect}
+            onToggle={toggleSelection}
+            onSelectRange={selectRange}
+            className="touch-hitbox relative size-4 group-hover/row:opacity-100"
+          />
+        </div>
+      )}
+
+      <ContextMenu
+        onOpenChange={(open) => {
+          if (open) setHasOpenedMenu(true);
+        }}
+      >
         <ContextMenuTrigger asChild>
           {/* eslint-disable-next-line jsx-a11y/no-static-element-interactions -- false positive for onClick and onKeyDown */}
           <div
             onClick={handleClick}
             className={cn(
-              "group relative flex h-10 cursor-pointer items-center gap-3 px-3.5 outline-none transition-colors",
-              isTaskSelected ? "bg-accent/45" : "hover:bg-accent/60",
+              "group relative flex h-10 min-w-0 flex-1 cursor-pointer items-center gap-3 pr-3.5 pl-2 outline-none transition-colors",
+              isTaskSelected ? "bg-accent/45" : "group-hover/row:bg-accent/60",
             )}
             data-task-id={task.id}
             data-shortcut-surface
@@ -194,7 +225,7 @@ const BacklogTaskRow = memo(function BacklogTaskRow({
           </div>
         </ContextMenuTrigger>
 
-        {projectId && workspace && (
+        {hasOpenedMenu && projectId && workspace && (
           <TaskCardContextMenuContent
             task={task}
             taskCardContext={{
@@ -207,35 +238,37 @@ const BacklogTaskRow = memo(function BacklogTaskRow({
         )}
       </ContextMenu>
 
-      <AlertDialog
-        open={isDeleteTaskModalOpen}
-        onOpenChange={setIsDeleteTaskModalOpen}
-      >
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>{t("tasks:delete.title")}</AlertDialogTitle>
-            <AlertDialogDescription>
-              {t("tasks:delete.description")}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogClose render={<Button variant="outline" size="sm" />}>
-              {t("common:actions.cancel")}
-            </AlertDialogClose>
-            <AlertDialogClose
-              render={
-                <Button
-                  variant="destructive"
-                  size="sm"
-                  onClick={handleDeleteTask}
-                />
-              }
-            >
-              {t("tasks:delete.action")}
-            </AlertDialogClose>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      {isDeleteTaskModalOpen !== null && (
+        <AlertDialog
+          open={isDeleteTaskModalOpen}
+          onOpenChange={setIsDeleteTaskModalOpen}
+        >
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>{t("tasks:delete.title")}</AlertDialogTitle>
+              <AlertDialogDescription>
+                {t("tasks:delete.description")}
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogClose render={<Button variant="outline" size="sm" />}>
+                {t("common:actions.cancel")}
+              </AlertDialogClose>
+              <AlertDialogClose
+                render={
+                  <Button
+                    variant="destructive"
+                    size="sm"
+                    onClick={handleDeleteTask}
+                  />
+                }
+              >
+                {t("tasks:delete.action")}
+              </AlertDialogClose>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+      )}
     </div>
   );
 });

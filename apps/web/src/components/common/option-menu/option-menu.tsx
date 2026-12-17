@@ -13,6 +13,7 @@ type OptionMenuProps = {
   onQueryChange?: (query: string) => void;
   status?: ReactNode;
   inputHint?: ReactNode;
+  disableNumberShortcuts?: boolean;
 };
 
 export function OptionMenu({
@@ -23,6 +24,7 @@ export function OptionMenu({
   onQueryChange,
   status,
   inputHint,
+  disableNumberShortcuts = false,
 }: OptionMenuProps) {
   const { t } = useTranslation();
   const [query, setQuery] = useState("");
@@ -32,7 +34,7 @@ export function OptionMenu({
   );
 
   const selectByNumber = (key: string) => {
-    if (query || !/^[1-9]$/.test(key)) return false;
+    if (disableNumberShortcuts || query || !/^[1-9]$/.test(key)) return false;
     const option = filtered[Number(key) - 1];
     if (!option) return false;
     onSelect(option.value);
@@ -124,6 +126,7 @@ export function OptionMenu({
                       className="shrink-0 text-muted-foreground"
                     />
                   ) : (
+                    !disableNumberShortcuts &&
                     !query &&
                     index < 9 && (
                       <span

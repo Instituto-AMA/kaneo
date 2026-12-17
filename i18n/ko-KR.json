@@ -10,7 +10,9 @@
 			"markAllRead": "모두 읽음으로 표시",
 			"remove": "제거",
 			"reset": "재설정",
-			"filter": "필터"
+			"filter": "필터",
+			"back": "Back",
+			"saving": "Saving..."
 		},
 		"a11y": {
 			"toggleSidebar": "사이드바 토글"
@@ -158,7 +160,12 @@
 				"cycle": "Cycle",
 				"labelsSelected_other": "{{count}} labels",
 				"milestone": "Milestone",
-				"noOpenCycles": "No open cycles in this project"
+				"noOpenCycles": "No open cycles in this project",
+				"creating": "Creating...",
+				"labelAttachPartialError": "Task created, but some labels could not be attached",
+				"noProjects": "No projects available",
+				"projectLockedByAssets": "Remove uploaded attachments before changing project",
+				"removeLabel": "Remove label {{name}}"
 			}
 		},
 		"plugins": {
@@ -3843,7 +3850,11 @@
 			"duplicate": "복제",
 			"archive": "보관",
 			"markAsPlanned": "계획됨으로 표시",
-			"delete": "삭제..."
+			"delete": "삭제...",
+			"archiveSuccess": "Task archived",
+			"duplicateError": "Failed to duplicate task",
+			"duplicateSuccess": "Task duplicated",
+			"moveToBacklogSuccess": "Task moved to backlog"
 		},
 		"bulk": {
 			"selectedCount": "{{count}}개 선택됨",
@@ -3890,7 +3901,10 @@
 			"removeLabel": "Remove Label",
 			"removeLabelError": "Failed to remove label",
 			"removeLabelPlaceholder": "Remove label…",
-			"removeLabelSuccess": "Label removed from {{count}} tasks"
+			"removeLabelSuccess": "Label removed from {{count}} tasks",
+			"moveToPlanned": "Move to planned",
+			"moveToPlannedSuccess_other": "{{count}} tasks moved to planned",
+			"toggleSelection": "Select {{title}}"
 		},
 		"editor": {
 			"table": {
@@ -4125,7 +4139,13 @@
 				"open": "Open the details of {{name}}",
 				"progress": "Progress",
 				"tasks": "Tasks"
-			}
+			},
+			"addTask": "Add task",
+			"editDescription": "Update this milestone's details, dates, checkpoints, or dependencies.",
+			"nameRequired": "Milestone name is required",
+			"removedFromMilestone": "Removed from milestone",
+			"viewDetails": "View details",
+			"unscheduledCount_other": "{{count}} unscheduled"
 		},
 		"cycles": {
 			"addDescription": "Add description…",
@@ -4226,7 +4246,8 @@
 			"pointsCount_other": "{{count}} points",
 			"pointsShort_other": "{{count}} pts",
 			"unestimated": "Unestimated",
-			"updateError": "Couldn't update the task's estimate"
+			"updateError": "Couldn't update the task's estimate",
+			"rangeHint": "Enter a whole number from 0 to 100"
 		}
 	},
 	"invitations": {

@@ -53,4 +53,52 @@ describe.each(stores)("%s range selection", (_name, store) => {
     store.getState().selectRange("d");
     expect(store.getState().selectedTaskIds).toEqual(new Set(["d"]));
   });
+
+  it("prunes removed or filtered-out tasks from selection when available tasks change", () => {
+    store.getState().selectTasks(["a", "b", "c"]);
+    store.getState().setAvailableTasks(["b", "d"]);
+    expect(store.getState().selectedTaskIds).toEqual(new Set(["b"]));
+    expect(store.getState().isSelectMode).toBe(true);
+
+    store.getState().setAvailableTasks(["d", "e"]);
+    expect(store.getState().selectedTaskIds).toEqual(new Set());
+    expect(store.getState().isSelectMode).toBe(false);
+    expect(store.getState().selectionAnchorId).toBeNull();
+  });
+
+  it("clears anchor when deselecting the last task and avoids empty select mode", () => {
+    store.getState().toggleSelection("b");
+    store.getState().deselectTask("b");
+    expect(store.getState().selectionAnchorId).toBeNull();
+    expect(store.getState().isSelectMode).toBe(false);
+
+    store.getState().setAvailableTasks([]);
+    store.getState().selectAll();
+    expect(store.getState().isSelectMode).toBe(false);
+    store.getState().selectTasks([]);
+    expect(store.getState().isSelectMode).toBe(false);
+  });
+
+  it("clears and blocks selection when bulk permissions are unavailable", () => {
+    store.getState().selectTasks(["a", "b"]);
+    expect(store.getState().selectedTaskIds).toEqual(new Set(["a", "b"]));
+
+    store.getState().setCanSelect(false);
+    expect(store.getState().canSelect).toBe(false);
+    expect(store.getState().selectedTaskIds).toEqual(new Set());
+    expect(store.getState().isSelectMode).toBe(false);
+    expect(store.getState().selectionAnchorId).toBeNull();
+
+    store.getState().selectTask("a");
+    store.getState().toggleSelection("b");
+    store.getState().selectAll();
+    store.getState().selectRange("c");
+    store.getState().selectTasks(["d"]);
+    expect(store.getState().selectedTaskIds).toEqual(new Set());
+    expect(store.getState().isSelectMode).toBe(false);
+
+    store.getState().setCanSelect(true);
+    store.getState().selectTask("a");
+    expect(store.getState().selectedTaskIds).toEqual(new Set(["a"]));
+  });
 });

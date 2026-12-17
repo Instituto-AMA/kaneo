@@ -48,18 +48,27 @@ export function useBarDrag({
   const commitRef = useRef(onCommit);
   // The dates a keyboard adjustment has reached, before it is saved.
   const pendingRef = useRef<BarDragDates | null>(null);
+  const saveTokenRef = useRef(0);
+  const cleanupRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
     commitRef.current = onCommit;
   }, [onCommit]);
 
+  useEffect(() => {
+    return () => {
+      cleanupRef.current?.();
+    };
+  }, []);
+
   const save = useCallback((next: BarDragDates) => {
-    // Keep the new dates on screen until the save settles, so the bar does
-    // not jump back to its old dates while the request runs.
+    // Keep the new dates on screen until the latest save settles, so the bar
+    // does not jump back to its old dates while the request runs.
+    const token = ++saveTokenRef.current;
     setPreview(next);
-    void Promise.resolve(commitRef.current(next)).finally(() =>
-      setPreview(null),
-    );
+    void Promise.resolve(commitRef.current(next)).finally(() => {
+      if (saveTokenRef.current === token) setPreview(null);
+    });
   }, []);
 
   const beginDrag = useCallback(
@@ -70,6 +79,8 @@ export function useBarDrag({
       event.preventDefault();
       event.stopPropagation();
 
+      cleanupRef.current?.();
+      saveTokenRef.current += 1;
       const element = event.currentTarget;
       const originX = event.clientX;
       const origin: BarDragDates = { start: initial.start, end: initial.end };
@@ -111,12 +122,14 @@ export function useBarDrag({
         window.removeEventListener("pointerup", onPointerUp);
         window.removeEventListener("pointercancel", onPointerCancel);
         window.removeEventListener("keydown", onKeyDown);
+        cleanupRef.current = null;
         try {
           element.releasePointerCapture(event.pointerId);
         } catch {
           // The pointer was already released.
         }
       };
+      cleanupRef.current = cleanup;
 
       try {
         element.setPointerCapture(event.pointerId);

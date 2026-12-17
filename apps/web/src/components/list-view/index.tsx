@@ -48,6 +48,8 @@ type ListViewProps = {
   completeProject?: ProjectWithTasks;
   disableDragDrop?: boolean;
   disableCollectionActions?: boolean;
+  canCreateTasks?: boolean;
+  canUpdateTasks?: boolean;
 };
 
 function ListView({
@@ -56,6 +58,8 @@ function ListView({
   completeProject = project,
   disableDragDrop = false,
   disableCollectionActions = false,
+  canCreateTasks = true,
+  canUpdateTasks = true,
 }: ListViewProps) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
@@ -64,6 +68,7 @@ function ListView({
     (state) => state.setAvailableTasks,
   );
   const clearFocus = useBulkSelectionStore((state) => state.clearFocus);
+  const clearSelection = useBulkSelectionStore((state) => state.clearSelection);
   const { mutateAsync: bulkArchive, isPending: isArchiving } =
     useBulkArchiveTasks();
   const { mutate: reorder, isPending: isReordering } = useReorderTasks();
@@ -180,6 +185,12 @@ function ListView({
   useEffect(() => {
     clearFocus();
   }, [clearFocus]);
+
+  useEffect(() => {
+    return () => {
+      clearSelection();
+    };
+  }, [project.id, clearSelection]);
 
   const sensors = useSensors(
     useSensor(MouseSensor, {
@@ -394,6 +405,8 @@ function ListView({
                 Boolean(activeId) && overColumnId === column.id
               }
               disableCollectionActions={disableCollectionActions}
+              canCreate={canCreateTasks}
+              canArchive={canUpdateTasks}
               onToggle={toggleSection}
               onAddTask={handleAddTask}
               onArchive={handleArchiveClick}
@@ -439,8 +452,11 @@ function ListView({
       <CreateTaskModal
         open={isTaskModalOpen}
         projectId={project.id}
-        onClose={() => setIsTaskModalOpen(false)}
-        status={activeColumn ?? "done"}
+        onClose={() => {
+          setIsTaskModalOpen(false);
+          setActiveColumn(null);
+        }}
+        status={activeColumn ?? undefined}
       />
       <ArchiveTasksModal
         open={isArchiveModalOpen}

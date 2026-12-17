@@ -10,6 +10,7 @@ type TaskHeaderActionsProps = {
   projectId: string;
   workspaceId: string;
   deleteHandle: AlertDialogPrimitive.Handle<unknown>;
+  onOpenFullPage?: () => void;
 };
 
 export function TaskHeaderActions({
@@ -17,6 +18,7 @@ export function TaskHeaderActions({
   projectId,
   workspaceId,
   deleteHandle,
+  onOpenFullPage,
 }: TaskHeaderActionsProps) {
   const { t } = useTranslation();
   const actions = useTaskCopyActions({ taskId, projectId, workspaceId });
@@ -39,7 +41,12 @@ export function TaskHeaderActions({
       >
         <GitBranch />
       </HeaderIconButton>
-      <TaskMoreMenu actions={actions} deleteHandle={deleteHandle} />
+      <TaskMoreMenu
+        taskId={taskId}
+        actions={actions}
+        deleteHandle={deleteHandle}
+        onOpenFullPage={onOpenFullPage}
+      />
     </div>
   );
 }
