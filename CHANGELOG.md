@@ -1,3 +1,11 @@
+### Features
+
+- **web:** polish task creation, backlog transitions, bulk selection, and milestones UX: #7
+
+### Credits
+
+Huge thanks to @EvertonTomalok for helping!
+
 ## v0.1.0
 
 Initial automated semantic release for Instituto AMA.
