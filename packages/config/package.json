@@ -1,6 +1,6 @@
 {
 	"name": "@kaneo/config",
-	"version": "0.2.1",
+	"version": "0.2.2",
 	"description": "Typed configuration for self-hosted Kaneo instances",
 	"license": "MIT",
 	"author": "Kaneo (https://kaneo.app)",

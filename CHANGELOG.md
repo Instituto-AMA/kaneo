@@ -1,5 +1,9 @@
 ### Bug Fixes
 
+- **web:** stop bulk bar effect loop that froze the task sheet: [66bf575](https://github.com/Instituto-AMA/kaneo/commit/66bf5752989d2a5b8fc2d24a3ecadce42c519669)
+
+### Bug Fixes
+
 - **web:** eliminate updater modal flicker with isolated soft-reload: #8
 
 ### Credits
