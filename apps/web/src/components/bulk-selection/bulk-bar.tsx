@@ -92,15 +92,19 @@ export function BulkBar({
   });
 
   const request = useBulkRequestStore((state) => state.request);
+  const closeDeleteConfirm = actions.deleteConfirm.onOpenChange;
 
+  // Depend only on stable values: `actions` is rebuilt every render, and an
+  // effect that sets state on each run loops forever and starves transitions
+  // (the task sheet then stays stuck on the previously opened task).
   useEffect(() => {
     if (actions.count === 0) {
       openPickersRef.current = 0;
       useBulkRequestStore.getState().release();
       setCommandOpen(false);
-      actions.deleteConfirm.onOpenChange(false);
+      closeDeleteConfirm(false);
     }
-  }, [actions.count, actions.deleteConfirm]);
+  }, [actions.count, closeDeleteConfirm]);
 
   useEffect(() => {
     if (request !== "delete" || actions.count === 0) return;

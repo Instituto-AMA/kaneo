@@ -24,5 +24,8 @@ export const useBulkRequestStore = create<BulkRequestStore>((set) => ({
   temporaryTaskId: null,
   send: (request, temporaryTaskId) => set({ request, temporaryTaskId }),
   consume: () => set({ request: null }),
-  release: () => set({ temporaryTaskId: null }),
+  release: () =>
+    set((state) =>
+      state.temporaryTaskId === null ? state : { temporaryTaskId: null },
+    ),
 }));

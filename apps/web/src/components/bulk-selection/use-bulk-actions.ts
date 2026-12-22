@@ -11,7 +11,7 @@ import {
   TriangleIcon,
   UserRoundIcon,
 } from "lucide-react";
-import { createElement, useMemo, useRef, useState } from "react";
+import { createElement, useCallback, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { errorMessage } from "@/components/project/error-message";
 import { PriorityGlyph } from "@/components/task-chips/priority-glyph";
@@ -45,6 +45,10 @@ export function useBulkActions(
   const [deleteCount, setDeleteCount] = useState<number | null>(null);
   const [lastDeleteCount, setLastDeleteCount] = useState(0);
   const pendingRef = useRef(false);
+  // Stable so effects that close the dialog do not rerun on every render.
+  const onDeleteConfirmOpenChange = useCallback((open: boolean) => {
+    if (!open) setDeleteCount(null);
+  }, []);
 
   const { labels, removableLabels, hasArchivedSelected, allArchivedSelected } =
     useMemo(() => {
@@ -235,9 +239,7 @@ export function useBulkActions(
         setDeleteCount(count);
         setLastDeleteCount(count);
       },
-      onOpenChange: (open: boolean) => {
-        if (!open) setDeleteCount(null);
-      },
+      onOpenChange: onDeleteConfirmOpenChange,
       confirm: async () => {
         const ids = Array.from(selectedTaskIds);
         if (ids.length === 0 || pendingRef.current) return;
