@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
+import { CollapsibleDescription } from "@/components/editor/collapsible-description";
 import { getPublicProjectDescription } from "@/fetchers/task/get-description-pages";
 
 export function PublicProjectDescription({
@@ -41,6 +42,10 @@ export function PublicProjectDescription({
     );
   const text = project.descriptionDeferred ? query.data : project.description;
   return text ? (
-    <p className="text-xs text-muted-foreground truncate">{text}</p>
+    <CollapsibleDescription
+      content={text}
+      className="max-w-[70ch]"
+      proseClassName="[&_.kaneo-tiptap-content_.ProseMirror]:text-xs [&_.kaneo-tiptap-content_.ProseMirror]:leading-relaxed [&_.kaneo-tiptap-content_.ProseMirror]:text-muted-foreground"
+    />
   ) : null;
 }

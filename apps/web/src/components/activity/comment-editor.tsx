@@ -218,6 +218,14 @@ export default function CommentEditor({
     range?: SlashRange;
   } | null>(null);
   const [slashMenu, setSlashMenu] = useState<SlashMenuState | null>(null);
+  const slashMenuElementRef = useRef<HTMLDivElement | null>(null);
+  const isSlashMenuOpen = slashMenu !== null;
+  // Inside a scrolling container (a dialog body) the menu can open past the
+  // visible edge; bring it into view instead of leaving its end clipped.
+  useEffect(() => {
+    if (!isSlashMenuOpen) return;
+    slashMenuElementRef.current?.scrollIntoView({ block: "nearest" });
+  }, [isSlashMenuOpen]);
   const {
     highlighter: shikiHighlighter,
     highlighterRef: shikiHighlighterRef,
@@ -518,15 +526,24 @@ export default function CommentEditor({
     [openImagePicker, t],
   );
 
+  // Uploads need a task to attach to; without one the file command is hidden.
+  const availableSlashCommands = useMemo(
+    () =>
+      canUploadFiles
+        ? slashCommands
+        : slashCommands.filter((command) => command.id !== "file"),
+    [canUploadFiles, slashCommands],
+  );
+
   const filteredSlashCommands = useMemo(() => {
     const query = slashMenu?.query.trim().toLowerCase() || "";
-    if (!query) return slashCommands;
-    return slashCommands.filter(
+    if (!query) return availableSlashCommands;
+    return availableSlashCommands.filter(
       (command) =>
         command.label.toLowerCase().includes(query) ||
         command.search.includes(query),
     );
-  }, [slashCommands, slashMenu?.query]);
+  }, [availableSlashCommands, slashMenu?.query]);
 
   const slashMenuRef = useRef(slashMenu);
   slashMenuRef.current = slashMenu;
@@ -907,7 +924,9 @@ export default function CommentEditor({
 
   useEffect(() => {
     if (!editor) return;
-    editor.setEditable(!readOnly && !disabled);
+    // Silent: this runs before the value is loaded into a new editor, and an
+    // update here would report the still-empty document as the user's edit.
+    editor.setEditable(!readOnly && !disabled, false);
   }, [disabled, editor, readOnly]);
 
   useEffect(() => {
@@ -1528,15 +1547,17 @@ export default function CommentEditor({
               >
                 <Link2 className="size-3.5" />
               </Button>
-              <Button
-                type="button"
-                variant="ghost"
-                size="xs"
-                className="kaneo-comment-editor-bubble-btn"
-                onClick={() => openImagePicker(editor)}
-              >
-                <Paperclip className="size-3.5" />
-              </Button>
+              {canUploadFiles && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="xs"
+                  className="kaneo-comment-editor-bubble-btn"
+                  onClick={() => openImagePicker(editor)}
+                >
+                  <Paperclip className="size-3.5" />
+                </Button>
+              )}
             </>
           )}
         </BubbleMenu>
@@ -1583,6 +1604,7 @@ export default function CommentEditor({
       )}
       {slashMenu && !readOnly && !disabled && (
         <div
+          ref={slashMenuElementRef}
           className="kaneo-tiptap-slash-menu"
           style={{
             top: slashMenu.top,

@@ -12,7 +12,13 @@
 			"reset": "Redefinir",
 			"filter": "Filtrar",
 			"back": "Voltar",
-			"saving": "Salvando..."
+			"saving": "Salvando...",
+			"save": "Salvar",
+			"showMore": "Ver mais",
+			"showLess": "Ver menos"
+		},
+		"descriptionField": {
+			"tooLong": "A descrição passou do limite de 10.000 caracteres. Encurte para salvar."
 		},
 		"a11y": {
 			"toggleSidebar": "Alternar barra lateral"
@@ -4364,6 +4370,7 @@
 			"nameLabel": "Nome do ciclo",
 			"descriptionPlaceholder": "Objetivo ou resumo do ciclo…",
 			"addDescription": "Adicionar descrição…",
+			"editDescription": "Editar descrição",
 			"daysRemaining_one": "falta {{count}} dia",
 			"daysRemaining_many": "faltam {{count}} dias",
 			"daysRemaining_other": "faltam {{count}} dias",

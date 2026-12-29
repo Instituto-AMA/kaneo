@@ -1673,6 +1673,9 @@ input:-webkit-autofill:active {
   .kaneo-comment-editor-shell .kaneo-tiptap-slash-menu {
     position: absolute;
     z-index: 120;
+    /* Short viewports: scroll inside the menu instead of running off-screen. */
+    max-height: min(26rem, 60dvh);
+    overflow-y: auto;
     opacity: 1;
     background-color: var(--popover);
     background-image: none;

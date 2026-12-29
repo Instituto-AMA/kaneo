@@ -1,6 +1,7 @@
 import { PencilIcon, PlusIcon, Trash2Icon } from "lucide-react";
 import { useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { MarkdownRenderer } from "@/components/public-project/markdown-renderer";
 import CreateTaskModal from "@/components/shared/modals/create-task-modal";
 import { milestoneState } from "@/components/timeline/milestone-state";
 import { parseDate } from "@/components/timeline/parse-date";
@@ -198,9 +199,10 @@ export function MilestoneDetailsSheet({
               <MilestoneDetailsSection
                 title={t("tasks:milestones.description")}
               >
-                <p className="whitespace-pre-wrap text-pretty text-sm leading-relaxed">
-                  {shown.description}
-                </p>
+                <MarkdownRenderer
+                  content={shown.description}
+                  className="[&_.kaneo-tiptap-content_.ProseMirror]:text-sm [&_.kaneo-tiptap-content_.ProseMirror]:leading-relaxed"
+                />
               </MilestoneDetailsSection>
             ) : null}
 

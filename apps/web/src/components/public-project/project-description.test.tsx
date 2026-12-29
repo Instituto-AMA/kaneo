@@ -7,6 +7,12 @@ import { PublicProjectDescription } from "./project-description";
 vi.mock("@/fetchers/task/get-description-pages", () => ({
   getPublicProjectDescription: vi.fn(),
 }));
+// The rich renderer mounts a full editor; these tests cover loading only.
+vi.mock("@/components/editor/collapsible-description", () => ({
+  CollapsibleDescription: ({ content }: { content: string }) => (
+    <p>{content}</p>
+  ),
+}));
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));

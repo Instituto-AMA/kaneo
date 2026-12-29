@@ -7,6 +7,8 @@ import {
   useState,
 } from "react";
 import { useTranslation } from "react-i18next";
+import { DescriptionField } from "@/components/editor/description-field";
+import { isDescriptionTooLong } from "@/components/editor/description-limits";
 import {
   type BlockedByOption,
   blockedByOptions,
@@ -36,7 +38,6 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 import useCreateMilestone from "@/hooks/mutations/milestone/use-create-milestone";
 import useUpdateMilestone from "@/hooks/mutations/milestone/use-update-milestone";
 import useGetMilestones from "@/hooks/queries/milestone/use-get-milestones";
@@ -45,7 +46,6 @@ import { toast } from "@/lib/toast";
 import type { Milestone } from "@/types/milestone";
 
 const MAX_MILESTONE_NAME_LENGTH = 200;
-const MAX_MILESTONE_DESCRIPTION_LENGTH = 10_000;
 
 type MilestoneFormDialogProps = {
   projectId: string;
@@ -130,6 +130,8 @@ export function MilestoneFormDialog({
     );
   }, [formKey, milestone, projectMilestones]);
 
+  const descriptionTooLong = isDescriptionTooLong(description);
+
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (pending) return;
@@ -149,6 +151,8 @@ export function MilestoneFormDialog({
       return;
     }
     setInvalidDates(false);
+
+    if (descriptionTooLong) return;
 
     if (checkpoints.some(isIncompleteDraft)) {
       setShowCheckpointErrors(true);
@@ -271,16 +275,22 @@ export function MilestoneFormDialog({
               ) : null}
             </div>
             <div className="space-y-2">
-              <Label htmlFor={descriptionId}>
+              <Label id={descriptionId}>
                 {t("tasks:milestones.description")}
               </Label>
-              <Textarea
-                id={descriptionId}
+              <DescriptionField
+                labelledBy={descriptionId}
                 value={description}
-                maxLength={MAX_MILESTONE_DESCRIPTION_LENGTH}
+                projectId={projectId}
+                invalid={descriptionTooLong}
                 placeholder={t("tasks:milestones.descriptionPlaceholder")}
-                onChange={(event) => setDescription(event.target.value)}
+                onChange={setDescription}
               />
+              {descriptionTooLong ? (
+                <p role="alert" className="text-xs text-destructive-foreground">
+                  {t("common:descriptionField.tooLong")}
+                </p>
+              ) : null}
             </div>
             <div className="grid gap-5 sm:grid-cols-2">
               <div className="flex flex-col gap-2">

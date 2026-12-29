@@ -1,6 +1,8 @@
 import { ArrowRight, RotateCcw } from "lucide-react";
 import { type FormEvent, useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { DescriptionField } from "@/components/editor/description-field";
+import { isDescriptionTooLong } from "@/components/editor/description-limits";
 import { errorMessage } from "@/components/project/error-message";
 import { Button } from "@/components/ui/button";
 import {
@@ -16,7 +18,6 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
-import { Textarea } from "@/components/ui/textarea";
 import useUpdateCycle from "@/hooks/mutations/cycle/use-update-cycle";
 import { toast } from "@/lib/toast";
 import type { CycleWithProgress } from "@/types/cycle";
@@ -107,9 +108,11 @@ export function CycleEditDialog({
     }
   };
 
+  const descriptionTooLong = isDescriptionTooLong(description);
+
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!datesValid || isPending) return;
+    if (!datesValid || descriptionTooLong || isPending) return;
 
     try {
       await updateCycle({
@@ -172,16 +175,22 @@ export function CycleEditDialog({
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor={descId}>
+              <Label id={descId}>
                 {t("tasks:cycles.editDialog.descriptionLabel")}
               </Label>
-              <Textarea
-                id={descId}
-                rows={2}
+              <DescriptionField
+                labelledBy={descId}
                 value={description}
+                projectId={cycle.projectId}
+                invalid={descriptionTooLong}
                 placeholder={t("tasks:cycles.descriptionPlaceholder")}
-                onChange={(event) => setDescription(event.target.value)}
+                onChange={setDescription}
               />
+              {descriptionTooLong ? (
+                <p role="alert" className="text-destructive-foreground text-xs">
+                  {t("common:descriptionField.tooLong")}
+                </p>
+              ) : null}
             </div>
 
             <div className="space-y-2">

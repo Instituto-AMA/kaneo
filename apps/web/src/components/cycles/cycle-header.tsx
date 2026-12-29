@@ -10,6 +10,7 @@ import { toast } from "@/lib/toast";
 import type { CycleWithProgress } from "@/types/cycle";
 import type Task from "@/types/task";
 import { CycleBacklogPicker } from "./cycle-backlog-picker";
+import { CycleDescription } from "./cycle-description";
 import { CycleEditDialog } from "./cycle-edit-dialog";
 import {
   diffIsoDays,
@@ -46,16 +47,12 @@ export function CycleHeader({
 
   const [editingTitle, setEditingTitle] = useState(false);
   const [titleDraft, setTitleDraft] = useState(cycle.name ?? "");
-  const [editingDesc, setEditingDesc] = useState(false);
-  const [descDraft, setDescDraft] = useState(cycle.description ?? "");
   const [editDialogOpen, setEditDialogOpen] = useState(false);
 
   useEffect(() => {
     setEditingTitle(false);
     setTitleDraft(cycle.name ?? "");
-    setEditingDesc(false);
-    setDescDraft(cycle.description ?? "");
-  }, [cycle.id, cycle.name, cycle.description]);
+  }, [cycle.id, cycle.name]);
 
   const saveTitle = async () => {
     setEditingTitle(false);
@@ -63,17 +60,6 @@ export function CycleHeader({
     if (next === (cycle.name ?? null)) return;
     try {
       await updateCycle({ id: cycle.id, name: next });
-    } catch (error) {
-      toast.error(errorMessage(error, t("tasks:cycles.updateError")));
-    }
-  };
-
-  const saveDesc = async () => {
-    setEditingDesc(false);
-    const next = descDraft.trim() || null;
-    if (next === (cycle.description ?? null)) return;
-    try {
-      await updateCycle({ id: cycle.id, description: next });
     } catch (error) {
       toast.error(errorMessage(error, t("tasks:cycles.updateError")));
     }
@@ -182,52 +168,7 @@ export function CycleHeader({
         />
       )}
 
-      {editingDesc ? (
-        <textarea
-          autoFocus
-          rows={2}
-          value={descDraft}
-          placeholder={t("tasks:cycles.descriptionPlaceholder")}
-          aria-label={t("tasks:cycles.descriptionPlaceholder")}
-          onChange={(event) => setDescDraft(event.target.value)}
-          onBlur={() => void saveDesc()}
-          onKeyDown={(event) => {
-            if (event.key === "Escape") {
-              setEditingDesc(false);
-              setDescDraft(cycle.description ?? "");
-            } else if (
-              event.key === "Enter" &&
-              (event.metaKey || event.ctrlKey)
-            ) {
-              event.preventDefault();
-              void saveDesc();
-            }
-          }}
-          className="max-w-[70ch] rounded-md border border-ring bg-transparent px-2 py-1 text-[13px] text-foreground outline-none placeholder:text-muted-foreground"
-        />
-      ) : cycle.description ? (
-        canEditCycle ? (
-          <button
-            type="button"
-            onClick={() => setEditingDesc(true)}
-            className="-mx-1.5 max-w-[70ch] rounded-md px-1.5 py-0.5 text-left text-[13px] text-muted-foreground outline-none hover:bg-accent/50 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            {cycle.description}
-          </button>
-        ) : (
-          <p className="max-w-[70ch] text-[13px] text-muted-foreground">
-            {cycle.description}
-          </p>
-        )
-      ) : canEditCycle ? (
-        <button
-          type="button"
-          onClick={() => setEditingDesc(true)}
-          className="w-fit text-[12px] text-muted-foreground outline-none hover:text-foreground focus-visible:underline"
-        >
-          {t("tasks:cycles.addDescription")}
-        </button>
-      ) : null}
+      <CycleDescription cycle={cycle} canEdit={canEditCycle} />
     </header>
   );
 }

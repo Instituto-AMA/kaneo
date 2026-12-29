@@ -12,7 +12,13 @@
 			"reset": "Reset",
 			"filter": "Filter",
 			"back": "Back",
-			"saving": "Saving..."
+			"saving": "Saving...",
+			"save": "Save",
+			"showMore": "Show more",
+			"showLess": "Show less"
+		},
+		"descriptionField": {
+			"tooLong": "This description is over the 10,000 character limit. Shorten it to save."
 		},
 		"a11y": {
 			"toggleSidebar": "Toggle sidebar"
@@ -4272,6 +4278,7 @@
 			"nameLabel": "Cycle name",
 			"descriptionPlaceholder": "Cycle goal or summary…",
 			"addDescription": "Add description…",
+			"editDescription": "Edit description",
 			"daysRemaining_one": "{{count}} day left",
 			"daysRemaining_other": "{{count}} days left",
 			"startsInDays_one": "starts in {{count}} day",

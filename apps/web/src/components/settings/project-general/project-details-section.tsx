@@ -1,6 +1,7 @@
 import { type UseFormReturn, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { ProjectBackgroundRow } from "@/components/settings/project-general/project-background-row";
+import { ProjectDescriptionRow } from "@/components/settings/project-general/project-description-row";
 import type { ProjectFormValues } from "@/components/settings/project-general/project-form-values";
 import { ProjectIconPicker } from "@/components/settings/project-general/project-icon-picker";
 import { SettingsCard } from "@/components/settings/settings-card";
@@ -84,24 +85,10 @@ export function ProjectDetailsSection({
                 </SettingsFormRow>
               )}
             />
-            <FormField
-              control={form.control}
-              name="description"
-              render={({ field }) => (
-                <SettingsFormRow
-                  label={t("settings:projectGeneral.descriptionLabel")}
-                >
-                  <Input
-                    size="sm"
-                    className="sm:w-64"
-                    placeholder={t(
-                      "settings:projectGeneral.descriptionPlaceholder",
-                    )}
-                    disabled={!canEdit}
-                    {...field}
-                  />
-                </SettingsFormRow>
-              )}
+            <ProjectDescriptionRow
+              form={form}
+              projectId={project?.id}
+              canEdit={canEdit}
             />
             <SettingsRow
               title={t("settings:projectGeneral.iconLabel")}
