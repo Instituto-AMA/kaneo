@@ -245,7 +245,27 @@ export function useBulkOperations(projectId?: string) {
     onSuccess: (_, { taskIds }) => invalidateCommon(taskIds),
   });
 
+  const bulkSetParent = useMutation({
+    mutationFn: async ({
+      taskIds,
+      parentId,
+    }: {
+      taskIds: string[];
+      parentId: string | null;
+    }) =>
+      bulkOperation({
+        taskIds,
+        operation: "setParent",
+        value: parentId,
+      }),
+    onSuccess: (_, { taskIds }) => {
+      invalidateCommon(taskIds);
+      void queryClientRef.invalidateQueries({ queryKey: ["task-relations"] });
+    },
+  });
+
   const isPending =
+    bulkSetParent.isPending ||
     bulkDelete.isPending ||
     bulkArchive.isPending ||
     bulkChangeStatus.isPending ||
@@ -277,5 +297,6 @@ export function useBulkOperations(projectId?: string) {
     bulkAddLabel: bulkAddLabel.mutateAsync,
     bulkRemoveLabel: bulkRemoveLabel.mutateAsync,
     bulkDueDate: bulkDueDate.mutateAsync,
+    bulkSetParent: bulkSetParent.mutateAsync,
   };
 }

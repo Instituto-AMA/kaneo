@@ -12,7 +12,8 @@ type BulkOperationType =
   | "updateDueDate"
   | "updateMilestone"
   | "updateCycle"
-  | "updateEstimate";
+  | "updateEstimate"
+  | "setParent";
 
 async function bulkOperation({
   taskIds,

@@ -8,7 +8,8 @@ export type BulkPicker =
   | "dueDate"
   | "milestone"
   | "cycle"
-  | "estimate";
+  | "estimate"
+  | "parent";
 export type BulkRequest = BulkPicker | "delete";
 
 type BulkRequestStore = {

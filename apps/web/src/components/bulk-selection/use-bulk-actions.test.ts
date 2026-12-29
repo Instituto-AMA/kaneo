@@ -12,6 +12,9 @@ vi.mock("@/hooks/queries/task/use-cached-project", () => ({
 vi.mock("@/hooks/mutations/task/use-bulk-operations", () => ({
   useBulkOperations: () => ({ isDeleting: false }),
 }));
+vi.mock("@/hooks/mutations/task/use-create-task", () => ({
+  default: () => ({ mutateAsync: vi.fn(), isPending: false }),
+}));
 vi.mock("@/hooks/queries/workspace/use-active-workspace", () => ({
   default: () => ({ data: undefined }),
 }));
@@ -24,6 +27,7 @@ vi.mock("@/hooks/queries/label/use-get-labels-by-workspace", () => ({
 vi.mock("@/hooks/use-workspace-permission", () => ({
   useWorkspacePermission: () => ({
     canUpdateTasks: () => true,
+    canCreateTasks: () => true,
     canDeleteTasks: () => true,
     canAssignTasks: () => true,
     canUpdateLabels: () => true,

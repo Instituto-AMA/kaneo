@@ -18,7 +18,12 @@ export interface BulkSelectionState {
   clearSelection: () => void;
   selectAll: () => void;
   selectTasks: (taskIds: string[]) => void;
-  setAvailableTasks: (taskIds: string[]) => void;
+  /**
+   * `taskIds` are the rows a range or select-all walks. `selectableIds` may
+   * add tasks that stay selected without a row of their own, such as subtasks
+   * folded inside a board card.
+   */
+  setAvailableTasks: (taskIds: string[], selectableIds?: string[]) => void;
   getSelectedCount: () => number;
   isSelected: (taskId: string) => boolean;
   setFocusedTask: (taskId: string | null, rowId?: string | null) => void;
@@ -134,9 +139,9 @@ export function createBulkSelectionStore() {
         };
       }),
 
-    setAvailableTasks: (taskIds: string[]) =>
+    setAvailableTasks: (taskIds: string[], selectableIds = taskIds) =>
       set((state) => {
-        const available = new Set(taskIds);
+        const available = new Set(selectableIds);
         let changed = false;
         const pruned = new Set<string>();
         for (const id of state.selectedTaskIds) {

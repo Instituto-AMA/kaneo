@@ -14,15 +14,19 @@ type ProjectToolbarProps = {
   view: ProjectTaskView;
   display: ReactNode;
   actions?: ReactNode;
+  /** Board cards only: offer unfolding subtasks beneath their parent. */
+  showNestSubtasks?: boolean;
 };
 
 export function ProjectToolbar({
   view,
   display,
   actions,
+  showNestSubtasks = false,
 }: ProjectToolbarProps) {
   const { t } = useTranslation();
   const includeSubtasksId = useId();
+  const nestSubtasksId = useId();
   const hasSearch = view.search.trim() !== "";
   const hasAnyFilter = view.filters.activeFilterCount > 0 || hasSearch;
 
@@ -78,6 +82,18 @@ export function ProjectToolbar({
               onCheckedChange={view.filters.setIncludeSubtasks}
             />
           </div>
+          {showNestSubtasks && (
+            <div className="flex items-center justify-between gap-3">
+              <label htmlFor={nestSubtasksId} className="text-sm">
+                {t("tasks:display.nestSubtasks")}
+              </label>
+              <Switch
+                id={nestSubtasksId}
+                checked={view.filters.nestSubtasks}
+                onCheckedChange={view.filters.setNestSubtasks}
+              />
+            </div>
+          )}
           <Button
             type="button"
             variant="ghost"

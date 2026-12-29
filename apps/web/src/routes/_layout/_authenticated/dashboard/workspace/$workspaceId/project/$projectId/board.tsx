@@ -146,6 +146,7 @@ function RouteComponent() {
       toolbar={
         <ProjectToolbar
           view={view}
+          showNestSubtasks={viewMode === "board"}
           display={
             <>
               <DisplaySection>
@@ -231,6 +232,7 @@ function RouteComponent() {
                 key={projectId}
                 project={sortedProject}
                 completeProject={project}
+                nestSubtasks={filters.nestSubtasks}
                 disableCollectionActions={boardFetching || boardError}
                 disableDragDrop={
                   !canEdit ||

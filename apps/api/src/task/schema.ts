@@ -70,10 +70,11 @@ export const bulkUpdateBody = z.object({
     "updateMilestone",
     "updateCycle",
     "updateEstimate",
+    "setParent",
   ]),
   value: z.string().nullable().optional().openapi({
     description:
-      "The new value for the chosen operation. Unused by `delete`; null clears an assignee, due date, milestone, cycle or estimate.",
+      "The new value for the chosen operation. Unused by `delete`; null clears an assignee, due date, milestone, cycle, estimate or parent task. `setParent` takes the parent task id and replaces the parent each task had.",
   }),
 });
 

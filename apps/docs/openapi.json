@@ -13980,7 +13980,8 @@
                       "updateDueDate",
                       "updateMilestone",
                       "updateCycle",
-                      "updateEstimate"
+                      "updateEstimate",
+                      "setParent"
                     ]
                   },
                   "value": {
@@ -13988,7 +13989,7 @@
                       "string",
                       "null"
                     ],
-                    "description": "The new value for the chosen operation. Unused by `delete`; null clears an assignee, due date, milestone, cycle or estimate."
+                    "description": "The new value for the chosen operation. Unused by `delete`; null clears an assignee, due date, milestone, cycle, estimate or parent task. `setParent` takes the parent task id and replaces the parent each task had."
                   }
                 },
                 "required": [

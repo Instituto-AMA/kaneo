@@ -8,8 +8,11 @@ import {
   useEffect,
   useRef,
 } from "react";
+import useActiveWorkspace from "@/hooks/queries/workspace/use-active-workspace";
+import { useBoardSubtasksStore } from "@/store/board-subtasks";
 import useBulkSelectionStore from "@/store/bulk-selection";
 import type Task from "@/types/task";
+import { CardSubtasks } from "./card-subtasks";
 import TaskCardContent from "./task-card-content";
 import { useTaskCardClick } from "./use-task-card-click";
 import { useTaskHoverPrefetch } from "@/hooks/use-task-hover-prefetch";
@@ -55,6 +58,10 @@ function TaskCard({
   const hoverPrefetch = useTaskHoverPrefetch(task.id);
   const setFocusedTask = useBulkSelectionStore((state) => state.setFocusedTask);
   useRestoreTaskFocus(task.id, useBulkSelectionStore);
+  const subtasksOpen = useBoardSubtasksStore(
+    (state) => state.nested && state.expandedTaskId === task.id,
+  );
+  const { data: workspace } = useActiveWorkspace();
 
   const style: CSSProperties = {
     transform: CSS.Transform.toString(transform),
@@ -90,6 +97,9 @@ function TaskCard({
         isDragging={isDragging}
         onDragTouchStart={handleDragTouchStart}
       />
+      {subtasksOpen && !isDragging && workspace && (
+        <CardSubtasks task={task} workspaceId={workspace.id} />
+      )}
     </div>
   );
 }

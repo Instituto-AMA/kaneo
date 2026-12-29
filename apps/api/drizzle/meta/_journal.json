@@ -589,6 +589,13 @@
       "when": 1796220824908,
       "tag": "0083_cycle_manual_and_off",
       "breakpoints": true
+    },
+    {
+      "idx": 84,
+      "version": "7",
+      "when": 1798468095902,
+      "tag": "0084_subtasks_hidden_by_default",
+      "breakpoints": true
     }
   ]
 }

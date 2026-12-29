@@ -3987,6 +3987,15 @@
 			"labelModeRemove": "Remover",
 			"noLabelsToRemove": "Nenhuma etiqueta nas tarefas selecionadas",
 			"updateDueDateError": "Falha ao atualizar data de vencimento",
+			"setParent": "Definir tarefa mãe",
+			"parentPlaceholder": "Busque uma tarefa ou digite um novo título…",
+			"createParent": "Criar tarefa “{{title}}”",
+			"removeParent": "Sem tarefa mãe",
+			"setParentSuccess_one": "{{count}} tarefa virou subtarefa",
+			"setParentSuccess_other": "{{count}} tarefas viraram subtarefas",
+			"removeParentSuccess_one": "{{count}} tarefa deixou de ser subtarefa",
+			"removeParentSuccess_other": "{{count}} tarefas deixaram de ser subtarefas",
+			"setParentError": "Falha ao mudar a tarefa mãe",
 			"actions": "Ações",
 			"searchActions": "Buscar ações...",
 			"noActionsFound": "Nenhuma ação encontrada.",
@@ -4004,7 +4013,9 @@
 			"moveToPlannedSuccess_one": "{{count}} tarefa movida para planejadas",
 			"moveToPlannedSuccess_other": "{{count}} tarefas movidas para planejadas",
 			"toggleSelection": "Selecionar {{title}}",
-			"moveToPlannedSuccess_many": "{{count}} tarefas movidas para planejadas"
+			"moveToPlannedSuccess_many": "{{count}} tarefas movidas para planejadas",
+			"removeParentSuccess_many": "{{count}} tarefas deixaram de ser subtarefas",
+			"setParentSuccess_many": "{{count}} tarefas viraram subtarefas"
 		},
 		"editor": {
 			"table": {
@@ -4125,6 +4136,7 @@
 			"projectBackground": "Fundo do projeto",
 			"layout": "Layout",
 			"includeSubtasks": "Incluir subtarefas",
+			"nestSubtasks": "Subtarefas dentro da tarefa",
 			"useProjectDefault": "Usar o padrão do projeto"
 		},
 		"filterBar": {

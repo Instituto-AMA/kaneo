@@ -28,6 +28,7 @@ import { useProjectBackground } from "@/hooks/use-project-background";
 import { cn } from "@/lib/cn";
 import { EASE_OUT_CSS } from "@/lib/motion";
 import { useBackgroundStore } from "@/store/background";
+import { useBoardSubtasksStore } from "@/store/board-subtasks";
 import useBulkSelectionStore from "@/store/bulk-selection";
 import type { ProjectWithTasks } from "@/types/project";
 import BulkToolbar from "../bulk-selection/bulk-toolbar";
@@ -39,6 +40,8 @@ import { previewBoardMoves } from "./preview-board-moves";
 type KanbanBoardProps = {
   project: ProjectWithTasks;
   completeProject?: ProjectWithTasks;
+  /** Cards unfold their subtasks beneath them, one card at a time. */
+  nestSubtasks?: boolean;
   disableDragDrop?: boolean;
   disableCollectionActions?: boolean;
   sortedByNumber?: boolean;
@@ -48,6 +51,7 @@ type KanbanBoardProps = {
 function KanbanBoard({
   project,
   completeProject = project,
+  nestSubtasks = false,
   disableDragDrop = false,
   disableCollectionActions = false,
   sortedByNumber = false,
@@ -89,9 +93,27 @@ function KanbanBoard({
       const allTaskIds = project.columns.flatMap((column) =>
         column.tasks.map((task) => task.id),
       );
-      setAvailableTasks(allTaskIds);
+      // A subtask folded inside a card has no card of its own, yet it must
+      // stay selected while the viewer collapses one parent and opens another.
+      const nestedIds = nestSubtasks
+        ? [
+            ...completeProject.columns.flatMap((column) => column.tasks),
+            ...completeProject.plannedTasks,
+          ]
+            .filter((task) => task.isSubtask)
+            .map((task) => task.id)
+        : [];
+      setAvailableTasks(
+        allTaskIds,
+        nestedIds.length ? [...allTaskIds, ...nestedIds] : undefined,
+      );
     }
-  }, [project, setAvailableTasks]);
+  }, [project, completeProject, nestSubtasks, setAvailableTasks]);
+
+  useEffect(() => {
+    useBoardSubtasksStore.getState().setNested(nestSubtasks);
+    return () => useBoardSubtasksStore.getState().setNested(false);
+  }, [nestSubtasks]);
 
   useEffect(() => {
     clearFocus();
@@ -129,6 +151,8 @@ function KanbanBoard({
   };
 
   const handleDragStart = (event: DragStartEvent) => {
+    // An unfolded card changes height mid-drag and throws the drop targets off.
+    useBoardSubtasksStore.getState().collapse();
     setActiveId(event.active.id);
     const isFinal = event.active.data?.current?.isFinalColumn;
     setActiveIsFinal(typeof isFinal === "boolean" ? isFinal : undefined);

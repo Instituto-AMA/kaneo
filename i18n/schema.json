@@ -16508,6 +16508,57 @@
 						"updateDueDateError": {
 							"type": "string"
 						},
+						"setParent": {
+							"type": "string"
+						},
+						"parentPlaceholder": {
+							"type": "string"
+						},
+						"createParent": {
+							"type": "string"
+						},
+						"removeParent": {
+							"type": "string"
+						},
+						"setParentSuccess_one": {
+							"type": "string"
+						},
+						"setParentSuccess_zero": {
+							"type": "string"
+						},
+						"setParentSuccess_two": {
+							"type": "string"
+						},
+						"setParentSuccess_few": {
+							"type": "string"
+						},
+						"setParentSuccess_many": {
+							"type": "string"
+						},
+						"setParentSuccess_other": {
+							"type": "string"
+						},
+						"removeParentSuccess_one": {
+							"type": "string"
+						},
+						"removeParentSuccess_zero": {
+							"type": "string"
+						},
+						"removeParentSuccess_two": {
+							"type": "string"
+						},
+						"removeParentSuccess_few": {
+							"type": "string"
+						},
+						"removeParentSuccess_many": {
+							"type": "string"
+						},
+						"removeParentSuccess_other": {
+							"type": "string"
+						},
+						"setParentError": {
+							"type": "string"
+						},
 						"actions": {
 							"type": "string"
 						},
@@ -16595,6 +16646,11 @@
 						"labelModeRemove",
 						"noLabelsToRemove",
 						"updateDueDateError",
+						"setParent",
+						"parentPlaceholder",
+						"createParent",
+						"removeParent",
+						"setParentError",
 						"actions",
 						"searchActions",
 						"noActionsFound",
@@ -16863,6 +16919,9 @@
 						"includeSubtasks": {
 							"type": "string"
 						},
+						"nestSubtasks": {
+							"type": "string"
+						},
 						"useProjectDefault": {
 							"type": "string"
 						}
@@ -16876,6 +16935,7 @@
 						"projectBackground",
 						"layout",
 						"includeSubtasks",
+						"nestSubtasks",
 						"useProjectDefault"
 					]
 				},

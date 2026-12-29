@@ -101,7 +101,12 @@ export function useTaskFiltersWithLabelsSupport(
     null,
   );
   const includeSubtasks =
-    includeSubtasksOverride ?? project?.includeSubtasks ?? true;
+    includeSubtasksOverride ?? project?.includeSubtasks ?? false;
+  const [nestSubtasks, setNestSubtasks] = useStoredState<boolean>(
+    projectId ? `kaneo:nest-subtasks:${projectId}` : null,
+    (raw) => raw === true,
+    false,
+  );
   const weekStartsOn = useUserPreferencesStore((state) => state.weekStartsOn);
   const [filters, setFilters] = useStoredState(
     projectId ? `kaneo:board-filters:${projectId}` : null,
@@ -313,6 +318,8 @@ export function useTaskFiltersWithLabelsSupport(
     includeSubtasks,
     hasIncludeSubtasksOverride: includeSubtasksOverride !== null,
     setIncludeSubtasks,
+    nestSubtasks,
+    setNestSubtasks,
     customFieldValues: {
       ...customFieldValues,
       isLoading: !!effectiveFilters.customFields && customFieldValues.isLoading,

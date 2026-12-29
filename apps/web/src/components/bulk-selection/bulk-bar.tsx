@@ -5,6 +5,7 @@ import {
   ArrowUpToLine,
   CircleDot,
   IterationCw,
+  ListTree,
   Milestone,
   Trash2,
   UserRound,
@@ -30,6 +31,7 @@ import { BulkEstimatePopover } from "./bulk-estimate-popover";
 import { BulkLabelsPopover } from "./bulk-labels-popover";
 import { BulkMoreMenu } from "./bulk-more-menu";
 import { BulkOptionPopover } from "./bulk-option-popover";
+import { BulkParentPopover } from "./bulk-parent-popover";
 import { useBulkRequestStore } from "./bulk-request-store";
 import { toolbarPresenceClass } from "./toolbar-presence-class";
 import { useBulkActions } from "./use-bulk-actions";
@@ -257,6 +259,24 @@ export function BulkBar({
           value: "actions",
           label: t("tasks:bulk.actions"),
           items: [
+            ...(can.edit
+              ? [
+                  {
+                    value: "bulk-set-parent",
+                    label: t("tasks:bulk.setParent"),
+                    icon: <ListTree className="size-4 text-muted-foreground" />,
+                    // Opens the picker in the bar, keeping a selection that
+                    // was made only for this one action.
+                    onRun: () =>
+                      useBulkRequestStore
+                        .getState()
+                        .send(
+                          "parent",
+                          useBulkRequestStore.getState().temporaryTaskId,
+                        ),
+                  },
+                ]
+              : []),
             ...(variant === "board" && can.edit
               ? [
                   {
@@ -440,6 +460,19 @@ export function BulkBar({
               {can.edit && (
                 <BulkEstimatePopover
                   onSelect={(value) => void actions.setEstimate(value)}
+                  onDismiss={dismissTemporary}
+                  onOpenStateChange={handleOpenStateChange}
+                  returnFocus={focusedTaskElement}
+                  disabled={busy}
+                  forceClose={hidden}
+                />
+              )}
+              {can.edit && (
+                <BulkParentPopover
+                  candidates={actions.parentCandidates}
+                  canCreate={can.create}
+                  onSelect={(parentId) => void actions.setParent(parentId)}
+                  onCreate={(title) => void actions.createParent(title)}
                   onDismiss={dismissTemporary}
                   onOpenStateChange={handleOpenStateChange}
                   returnFocus={focusedTaskElement}

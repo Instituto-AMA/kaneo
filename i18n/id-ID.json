@@ -3868,7 +3868,14 @@
 			"removeLabelSuccess": "Label removed from {{count}} tasks",
 			"moveToPlanned": "Move to planned",
 			"moveToPlannedSuccess_other": "{{count}} tasks moved to planned",
-			"toggleSelection": "Select {{title}}"
+			"toggleSelection": "Select {{title}}",
+			"createParent": "Create task “{{title}}”",
+			"parentPlaceholder": "Search a task or type a new title…",
+			"removeParent": "No parent task",
+			"removeParentSuccess_other": "{{count}} tasks are no longer subtasks",
+			"setParent": "Set parent task",
+			"setParentError": "Failed to change the parent task",
+			"setParentSuccess_other": "{{count}} tasks turned into subtasks"
 		},
 		"editor": {
 			"table": {
@@ -3967,7 +3974,8 @@
 			"projectBackground": "Latar belakang proyek",
 			"layout": "Tata letak",
 			"includeSubtasks": "Sertakan subtugas",
-			"useProjectDefault": "Gunakan pengaturan bawaan proyek"
+			"useProjectDefault": "Gunakan pengaturan bawaan proyek",
+			"nestSubtasks": "Subtasks under their task"
 		},
 		"filterBar": {
 			"label": "Filter aktif",

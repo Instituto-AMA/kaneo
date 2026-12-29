@@ -4072,7 +4072,20 @@
 			"moveToPlannedSuccess_many": "{{count}} tasks moved to planned",
 			"moveToPlannedSuccess_one": "{{count}} task moved to planned",
 			"moveToPlannedSuccess_other": "{{count}} tasks moved to planned",
-			"toggleSelection": "Select {{title}}"
+			"toggleSelection": "Select {{title}}",
+			"createParent": "Create task “{{title}}”",
+			"parentPlaceholder": "Search a task or type a new title…",
+			"removeParent": "No parent task",
+			"removeParentSuccess_few": "{{count}} tasks are no longer subtasks",
+			"removeParentSuccess_many": "{{count}} tasks are no longer subtasks",
+			"removeParentSuccess_one": "{{count}} task is no longer a subtask",
+			"removeParentSuccess_other": "{{count}} tasks are no longer subtasks",
+			"setParent": "Set parent task",
+			"setParentError": "Failed to change the parent task",
+			"setParentSuccess_few": "{{count}} tasks turned into subtasks",
+			"setParentSuccess_many": "{{count}} tasks turned into subtasks",
+			"setParentSuccess_one": "{{count}} task turned into a subtask",
+			"setParentSuccess_other": "{{count}} tasks turned into subtasks"
 		},
 		"editor": {
 			"table": {
@@ -4204,7 +4217,8 @@
 			"projectBackground": "Фон проєкту",
 			"layout": "Макет",
 			"includeSubtasks": "Включати підзавдання",
-			"useProjectDefault": "Використовувати типове налаштування проєкту"
+			"useProjectDefault": "Використовувати типове налаштування проєкту",
+			"nestSubtasks": "Subtasks under their task"
 		},
 		"filterBar": {
 			"label": "Активні фільтри",

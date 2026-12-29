@@ -26,6 +26,20 @@ describe.each(stores)("%s range selection", (_name, store) => {
     expect(store.getState().selectionAnchorId).toBe("d");
   });
 
+  it("keeps a task without a row selected, but leaves it out of select-all", () => {
+    store.getState().setAvailableTasks(["a", "b"], ["a", "b", "nested"]);
+    store.getState().toggleSelection("nested");
+    store.getState().setAvailableTasks(["a", "b"], ["a", "b", "nested"]);
+    expect(store.getState().selectedTaskIds).toEqual(new Set(["nested"]));
+
+    store.getState().selectAll();
+    expect(store.getState().selectedTaskIds).toEqual(new Set(["a", "b"]));
+
+    store.getState().toggleSelection("nested");
+    store.getState().setAvailableTasks(["a", "b"]);
+    expect(store.getState().selectedTaskIds).toEqual(new Set(["a", "b"]));
+  });
+
   it("uses a plain clicked task as the anchor and falls back to the clicked task when the anchor disappears", () => {
     store.getState().setSelectionAnchor("b");
     store.getState().selectRange("d");

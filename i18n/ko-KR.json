@@ -3904,7 +3904,14 @@
 			"removeLabelSuccess": "Label removed from {{count}} tasks",
 			"moveToPlanned": "Move to planned",
 			"moveToPlannedSuccess_other": "{{count}} tasks moved to planned",
-			"toggleSelection": "Select {{title}}"
+			"toggleSelection": "Select {{title}}",
+			"createParent": "Create task “{{title}}”",
+			"parentPlaceholder": "Search a task or type a new title…",
+			"removeParent": "No parent task",
+			"removeParentSuccess_other": "{{count}} tasks are no longer subtasks",
+			"setParent": "Set parent task",
+			"setParentError": "Failed to change the parent task",
+			"setParentSuccess_other": "{{count}} tasks turned into subtasks"
 		},
 		"editor": {
 			"table": {
@@ -3967,7 +3974,8 @@
 			"projectBackground": "프로젝트 배경",
 			"layout": "레이아웃",
 			"includeSubtasks": "하위 작업 포함",
-			"useProjectDefault": "프로젝트 기본값 사용"
+			"useProjectDefault": "프로젝트 기본값 사용",
+			"nestSubtasks": "Subtasks under their task"
 		},
 		"filterBar": {
 			"label": "적용된 필터",

@@ -34,11 +34,13 @@ import { cn } from "@/lib/cn";
 import { isOwnDomEvent } from "@/lib/is-own-dom-event";
 import { isTaskCompleted } from "@/lib/due-date-status";
 import { toast } from "@/lib/toast";
+import { useBoardSubtasksStore } from "@/store/board-subtasks";
 import useBulkSelectionStore from "@/store/bulk-selection";
 import { useCachedProject } from "@/hooks/queries/task/use-cached-project";
 import { useUserPreferencesStore } from "@/store/user-preferences";
 import type Task from "@/types/task";
 import TaskCardContextMenuContent from "../task-card-context-menu/task-card-context-menu-content";
+import { SubtasksToggle } from "./subtasks-toggle";
 import { useTaskCardClick } from "./use-task-card-click";
 import { useTouchDragMenu } from "./use-touch-drag-menu";
 
@@ -95,6 +97,9 @@ function TaskCardContent({
     (state) => state.focusedTaskId === task.id,
   );
   const showIdRow = showTaskNumbers || showAssignees;
+  // The drag overlay is a copy of the card and must not carry its own toggle.
+  const nestSubtasks =
+    useBoardSubtasksStore((state) => state.nested) && !isDragging;
 
   const cardFields = useTaskCardFields(task.projectId, task.id);
 
@@ -229,7 +234,11 @@ function TaskCardContent({
                 <CycleChip task={task} />
                 <MilestoneChip task={task} />
                 <TaskRecurrenceBadge task={task} />
-                <SubtasksChip task={task} workspaceId={workspaceId} />
+                {nestSubtasks ? (
+                  <SubtasksToggle task={task} />
+                ) : (
+                  <SubtasksChip task={task} workspaceId={workspaceId} />
+                )}
                 {showTaskItemCounts && <ChecklistChip task={task} />}
                 <TaskPullRequests
                   externalLinks={task.externalLinks}
@@ -243,6 +252,13 @@ function TaskCardContent({
                   max={2}
                   className="contents"
                 />
+              </div>
+            )}
+            {taskIsCompleted && nestSubtasks && (
+              // Finished cards hide their chips, but their subtasks must
+              // still be reachable from the board.
+              <div className="mt-2.5 flex empty:hidden">
+                <SubtasksToggle task={task} />
               </div>
             )}
           </div>

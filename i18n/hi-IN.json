@@ -3936,7 +3936,16 @@
 			"moveToPlanned": "Move to planned",
 			"moveToPlannedSuccess_one": "{{count}} task moved to planned",
 			"moveToPlannedSuccess_other": "{{count}} tasks moved to planned",
-			"toggleSelection": "Select {{title}}"
+			"toggleSelection": "Select {{title}}",
+			"createParent": "Create task “{{title}}”",
+			"parentPlaceholder": "Search a task or type a new title…",
+			"removeParent": "No parent task",
+			"removeParentSuccess_one": "{{count}} task is no longer a subtask",
+			"removeParentSuccess_other": "{{count}} tasks are no longer subtasks",
+			"setParent": "Set parent task",
+			"setParentError": "Failed to change the parent task",
+			"setParentSuccess_one": "{{count}} task turned into a subtask",
+			"setParentSuccess_other": "{{count}} tasks turned into subtasks"
 		},
 		"editor": {
 			"table": {
@@ -4046,7 +4055,8 @@
 			"projectBackground": "प्रोजेक्ट पृष्ठभूमि",
 			"layout": "लेआउट",
 			"includeSubtasks": "उपकार्य शामिल करें",
-			"useProjectDefault": "प्रोजेक्ट का डिफ़ॉल्ट इस्तेमाल करें"
+			"useProjectDefault": "प्रोजेक्ट का डिफ़ॉल्ट इस्तेमाल करें",
+			"nestSubtasks": "Subtasks under their task"
 		},
 		"filterBar": {
 			"label": "सक्रिय फ़िल्टर",

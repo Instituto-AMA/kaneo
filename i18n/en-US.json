@@ -3957,6 +3957,15 @@
 			"labelModeRemove": "Remove",
 			"noLabelsToRemove": "No labels on selected tasks",
 			"updateDueDateError": "Failed to update due date",
+			"setParent": "Set parent task",
+			"parentPlaceholder": "Search a task or type a new title…",
+			"createParent": "Create task “{{title}}”",
+			"removeParent": "No parent task",
+			"setParentSuccess_one": "{{count}} task turned into a subtask",
+			"setParentSuccess_other": "{{count}} tasks turned into subtasks",
+			"removeParentSuccess_one": "{{count}} task is no longer a subtask",
+			"removeParentSuccess_other": "{{count}} tasks are no longer subtasks",
+			"setParentError": "Failed to change the parent task",
 			"actions": "Actions",
 			"searchActions": "Search actions...",
 			"noActionsFound": "No actions found.",
@@ -4032,6 +4041,7 @@
 			"projectBackground": "Project background",
 			"layout": "Layout",
 			"includeSubtasks": "Include Sub Tasks",
+			"nestSubtasks": "Subtasks under their task",
 			"useProjectDefault": "Use project default"
 		},
 		"filterBar": {

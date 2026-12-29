@@ -30,6 +30,7 @@ import { assertValidPriority } from "../validate-task-fields";
 import { assertMilestoneInProject } from "../assert-milestone-in-project";
 import { assertCycleInProject } from "../assert-cycle-in-project";
 import { assertValidEstimate } from "./update-task-estimate";
+import { bulkSetParent } from "./bulk-set-parent";
 
 type BulkOperation =
   | "updateStatus"
@@ -41,7 +42,8 @@ type BulkOperation =
   | "updateDueDate"
   | "updateMilestone"
   | "updateCycle"
-  | "updateEstimate";
+  | "updateEstimate"
+  | "setParent";
 
 async function bulkUpdateTasks({
   taskIds,
@@ -705,6 +707,16 @@ async function bulkUpdateTasks({
         await publishEvent("project.updated", { projectId });
       }
 
+      break;
+    }
+
+    case "setParent": {
+      updatedCount = await bulkSetParent({
+        tasks,
+        parentId: value?.trim() || null,
+        userId,
+        workspaceId,
+      });
       break;
     }
 

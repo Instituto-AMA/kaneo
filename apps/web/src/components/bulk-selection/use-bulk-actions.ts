@@ -3,6 +3,7 @@ import {
   CalendarDaysIcon,
   CircleDotIcon,
   IterationCwIcon,
+  ListTreeIcon,
   MilestoneIcon,
   SquareKanbanIcon,
   SquircleDashedIcon,
@@ -16,6 +17,7 @@ import { useTranslation } from "react-i18next";
 import { errorMessage } from "@/components/project/error-message";
 import { PriorityGlyph } from "@/components/task-chips/priority-glyph";
 import { useBulkOperations } from "@/hooks/mutations/task/use-bulk-operations";
+import useCreateTask from "@/hooks/mutations/task/use-create-task";
 import useGetLabelsByWorkspace from "@/hooks/queries/label/use-get-labels-by-workspace";
 import { useCachedProject } from "@/hooks/queries/task/use-cached-project";
 import useActiveWorkspace from "@/hooks/queries/workspace/use-active-workspace";
@@ -32,6 +34,8 @@ export function useBulkActions(
   const { t } = useTranslation();
   const project = useCachedProject();
   const operations = useBulkOperations(project?.id);
+  const { mutateAsync: createTask, isPending: isCreatingParent } =
+    useCreateTask();
   const { data: workspace } = useActiveWorkspace();
   const { data: members = [] } = useGetProjectMembers({
     workspaceId: workspace?.id ?? "",
@@ -40,8 +44,13 @@ export function useBulkActions(
   const { data: workspaceLabels = [] } = useGetLabelsByWorkspace(
     workspace?.id ?? "",
   );
-  const { canUpdateTasks, canDeleteTasks, canAssignTasks, canUpdateLabels } =
-    useWorkspacePermission();
+  const {
+    canUpdateTasks,
+    canDeleteTasks,
+    canAssignTasks,
+    canUpdateLabels,
+    canCreateTasks,
+  } = useWorkspacePermission();
   const [deleteCount, setDeleteCount] = useState<number | null>(null);
   const [lastDeleteCount, setLastDeleteCount] = useState(0);
   const pendingRef = useRef(false);
@@ -78,6 +87,27 @@ export function useBulkActions(
           selectedTaskIds.size > 0 && archivedCount === selectedTaskIds.size,
       };
     }, [workspaceLabels, selectedTaskIds, project]);
+
+  // Every other task of the project can adopt the selection. The server
+  // refuses the ones that would close a loop.
+  const parentCandidates = useMemo(
+    () =>
+      project
+        ? [
+            ...project.columns.flatMap((column) => column.tasks),
+            ...project.plannedTasks,
+          ]
+            .filter((task) => !selectedTaskIds.has(task.id))
+            .map((task) => ({
+              id: task.id,
+              label:
+                task.number == null
+                  ? task.title
+                  : `${project.slug}-${task.number} ${task.title}`,
+            }))
+        : [],
+    [project, selectedTaskIds],
+  );
 
   const count = selectedTaskIds.size;
 
@@ -116,8 +146,9 @@ export function useBulkActions(
 
   return {
     count,
-    isPending: operations.isPending,
+    isPending: operations.isPending || isCreatingParent,
     projectId: project?.id ?? "",
+    parentCandidates,
     columns: project?.columns ?? [],
     members,
     labels,
@@ -126,6 +157,7 @@ export function useBulkActions(
     allArchivedSelected,
     permissions: {
       edit: canUpdateTasks(),
+      create: canCreateTasks(),
       delete: canDeleteTasks(),
       assign: canAssignTasks(),
       labels: canUpdateLabels(),
@@ -220,6 +252,36 @@ export function useBulkActions(
         (n) => t("tasks:bulk.moveToBoardSuccess", { count: n }),
         SquareKanbanIcon,
         t("tasks:bulk.moveToBoardError"),
+        { clearAfter: true },
+      ),
+    setParent: (parentId: string | null) =>
+      run(
+        (taskIds) => operations.bulkSetParent({ taskIds, parentId }),
+        (n) =>
+          parentId
+            ? t("tasks:bulk.setParentSuccess", { count: n })
+            : t("tasks:bulk.removeParentSuccess", { count: n }),
+        ListTreeIcon,
+        t("tasks:bulk.setParentError"),
+        { clearAfter: true },
+      ),
+    createParent: (title: string) =>
+      run(
+        async (taskIds) => {
+          const status = project?.columns[0]?.id;
+          if (!project || !status) throw new Error("No column to create in");
+          const parent = await createTask({
+            title,
+            description: "",
+            projectId: project.id,
+            status,
+            priority: "no-priority",
+          });
+          await operations.bulkSetParent({ taskIds, parentId: parent.id });
+        },
+        (n) => t("tasks:bulk.setParentSuccess", { count: n }),
+        ListTreeIcon,
+        t("tasks:bulk.setParentError"),
         { clearAfter: true },
       ),
     archive: () =>
