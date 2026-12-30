@@ -1,3 +1,8 @@
+### Features
+
+- **web:** rich description editor for cycles, milestones and projects: [b67a16b](https://github.com/Instituto-AMA/kaneo/commit/b67a16b84df3d6bd266d73acc1a1bca952083990)
+- keep subtasks inside their parent and add bulk set-parent: [b8d566a](https://github.com/Instituto-AMA/kaneo/commit/b8d566a8f4f19aee14799758f0cb3c5de94f0411)
+
 ### Bug Fixes
 
 - **web:** stop bulk bar effect loop that froze the task sheet: [66bf575](https://github.com/Instituto-AMA/kaneo/commit/66bf5752989d2a5b8fc2d24a3ecadce42c519669)
